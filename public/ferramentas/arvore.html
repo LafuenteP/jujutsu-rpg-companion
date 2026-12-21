@@ -108,7 +108,7 @@ svg{position:relative;display:block;width:100%;height:auto}
 .legend .b::before{background:var(--c1);box-shadow:0 0 8px var(--c1)}
 .legend .c::before{border:2px dashed rgba(255,255,255,.3)}
 </style>
-<div class="below"><div class="info" id="info"></div>
+<div class="below"><div class="info" id="info" data-glossario></div>
 <div class="pts"><div class="n" id="pn">3</div><div class="t">Pontos de Treino</div>
     <div class="ctl"><button id="pm" aria-label="Menos um ponto">−</button><button id="pp" aria-label="Mais um ponto">+</button><button id="rs" aria-label="Esquecer tudo" style="width:auto;padding:0 10px">Zerar</button></div></div>
 </div>
@@ -254,5 +254,6 @@ function start(d){if(d&&typeof d.st==='number'&&d.learn){S={...S,...d}}draw()}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script src="/ferramentas/glossario.js"></script>
 </body>
 </html>

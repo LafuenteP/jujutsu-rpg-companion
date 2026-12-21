@@ -1,0 +1,38 @@
+{
+  "_como_usar": "Cada termo vira uma palavra colorida no site; mouse em cima ou toque mostra a explicação. 'formas' são as variações que também contam (regex, sem acento obrigatório). Categorias: condicao, zona, regra.",
+  "termos": [
+    { "nome": "No chão", "cat": "condicao", "formas": ["no chão"], "txt": "−2 nas defesas contra corpo a corpo. **Sai:** gastar 1 ação pra levantar." },
+    { "nome": "Atordoado", "cat": "condicao", "formas": ["atordoad[oa]s?"], "txt": "Perde **1 ação** no próximo turno. **Sai:** sozinho, depois desse turno." },
+    { "nome": "Sangrando", "cat": "condicao", "formas": ["sangrando", "sangramento"], "txt": "Perde **1 PV** no começo de cada turno. **Sai:** um aliado usa Medicina (1 ação, Normal 7), ou fim da cena." },
+    { "nome": "Lento", "cat": "condicao", "formas": ["lent[oa]s?"], "txt": "Andar custa **2 ações**. **Sai:** fim da cena, ou quando a fonte acaba." },
+    { "nome": "Cego", "cat": "condicao", "formas": ["ceg[oa]s?"], "txt": "**−2** em tudo que depende da visão. **Sai:** quando a fonte acaba." },
+    { "nome": "Surdo", "cat": "condicao", "formas": ["surd[oa]s?"], "txt": "Não ouve: **não recebe Ajudar** e não percebe nada pelo som. **Sai:** quando a fonte acaba." },
+    { "nome": "Zonzo", "cat": "condicao", "formas": ["zonz[oa]s?"], "txt": "**Cego e Surdo** ao mesmo tempo. **Sai:** depois de 2 rodadas." },
+    { "nome": "Agarrado", "cat": "condicao", "formas": ["agarrad[oa]s?"], "txt": "Não anda nem faz outras ações. Só pode **tentar se soltar** ou **atacar quem o agarra, com desvantagem**. **Sai:** 1 ação e vencer Força + Atletismo contra Força + Luta de quem agarra." },
+    { "nome": "Afastado", "cat": "condicao", "formas": ["afastad[oa]s?"], "txt": "Entre dois personagens na mesma zona: pra atacar **corpo a corpo** quem te afastou, gaste antes **1 ação pra Encurtar**. Não afeta ataques à distância nem técnicas. Armas de **duas mãos** ignoram. **Acaba:** ao Encurtar, ao mudar de zona, ou no fim do próximo turno de quem afastou." },
+    { "nome": "Ferida Grave", "cat": "condicao", "formas": ["feridas? graves?"], "txt": "**−1 passo** num atributo físico. **Sai:** dias de descanso ou Técnica Reversa." },
+    { "nome": "Ferido", "cat": "condicao", "formas": ["ferid[oa]s?(?! graves?)"], "txt": "Com **metade dos PV ou menos**. Conta como **Momento de Pressão**." },
+    { "nome": "Caído", "cat": "condicao", "formas": ["caíd[oa]s?"], "txt": "**0 PV.** A cada rodada, teste de **Vigor + Garra** (Normal 7). **3 sucessos** estabiliza, **3 falhas** morre. Não confundir com No chão." },
+
+    { "nome": "Paredes", "cat": "zona", "kj": "壁", "formas": ["paredes?"], "txt": "Quem está nessa zona pode ser **prensado** por um empurrão: **+1d4 de dano**." },
+    { "nome": "Borda alta", "cat": "zona", "kj": "崖", "formas": ["bordas? altas?"], "txt": "Quem está nessa zona pode ser **jogado pela borda** por um empurrão: cai na zona de baixo, fica **No chão** e sofre **1d6**." },
+    { "nome": "Estreita", "cat": "zona", "kj": "狭", "formas": ["estreitas?"], "txt": "No máximo **3 combatentes**. Armas de **duas mãos** e **pesadas** têm **−1 pra acertar**." },
+    { "nome": "Escura", "cat": "zona", "kj": "闇", "formas": ["escuras?"], "txt": "Quem não tem **Sentir Energia d6 ou mais** fica **Cego** contra quem está fora da sua zona." },
+    { "nome": "Cobertura", "cat": "zona", "kj": "遮", "formas": ["coberturas?"], "txt": "**+1 nas defesas** contra ataques à distância." },
+    { "nome": "Instável", "cat": "zona", "kj": "揺", "formas": ["instáve(l|is)"], "txt": "Entrar exige **Agilidade + Acrobacia** (Normal 7). Se falhar, fica **No chão**." },
+    { "nome": "Lotada", "cat": "zona", "kj": "群", "formas": ["lotadas?"], "txt": "Tem civis. Ataques que erram **podem acertar alguém** (o mestre decide)." },
+
+    { "nome": "Empurrão", "cat": "regra", "formas": ["empurr(ão|ões|ar|a|am|ado|ada|ados|adas)"], "txt": "Quem empurra escolhe **uma**: **Mover** pra uma zona vizinha · **Prensar** se a zona tem Paredes (+1d4) · **Pela borda** se tem Borda alta (cai, No chão, 1d6)." },
+    { "nome": "Encurtar", "cat": "regra", "formas": ["encurt(ar|a|ou|ando)"], "txt": "**1 ação:** chega perto de quem te deixou **Afastado**. Depois disso pode atacar corpo a corpo." },
+    { "nome": "Vantagem", "cat": "regra", "formas": ["vantagem"], "txt": "Rola o **dado da perícia duas vezes** e fica com o **melhor**. Não acumula; vantagem e desvantagem se anulam." },
+    { "nome": "Desvantagem", "cat": "regra", "formas": ["desvantagem"], "txt": "Rola o **dado da perícia duas vezes** e fica com o **pior**. Não acumula; vantagem e desvantagem se anulam." },
+    { "nome": "Golpe reforçado", "cat": "regra", "formas": ["golpes? reforçados?"], "txt": "**1 EA**, não gasta ação: **+1d4 de dano** e rola o **Dado Negro** (Black Flash)." },
+    { "nome": "Revestir", "cat": "regra", "formas": ["revestir"], "txt": "Ao ser atingido, gaste **1 EA** pra reduzir o dano em **1d4**. Todo feiticeiro sabe." },
+    { "nome": "Blitz", "cat": "regra", "formas": ["blitz"], "txt": "A partir do **segundo atacante diferente** contra o mesmo alvo, as defesas dele têm **−2** até o próximo turno dele. Não acumula." },
+    { "nome": "Momento de Pressão", "cat": "regra", "formas": ["momentos? de pressão"], "txt": "Momento decisivo da luta (por exemplo, estar **Ferido**). Só nele dá pra **despertar o Black Flash**." },
+    { "nome": "Dado maior", "cat": "regra", "formas": ["dado maior"], "txt": "Dos dois dados do ataque (atributo e perícia), o que deu **mais**." },
+    { "nome": "Dado menor", "cat": "regra", "formas": ["dado menor"], "txt": "Dos dois dados do ataque (atributo e perícia), o que deu **menos**." },
+    { "nome": "Dado Negro", "cat": "regra", "formas": ["dado negro"], "txt": "O **d20** rolado em todo **golpe reforçado**. É com ele que sai o **Black Flash**." },
+    { "nome": "Crítico", "cat": "regra", "formas": ["crític[oa]s?"], "txt": "**Dois dados iguais, de 5 pra cima.** No ataque, o dano usa os dois dados. Na defesa, ganha um contra-ataque de graça." }
+  ]
+}
