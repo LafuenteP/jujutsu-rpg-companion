@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roleta de Técnica Inata</title>
+<meta name="claude:search" content="Roleta animada para sortear a técnica inata de um personagem de RPG inspirado em Jujutsu Kaisen. O jogador gira uma faixa de cartas com kanji que desacelera até parar numa técnica, com chances diferentes por raridade e três re-rolls. Depois de escolher a técnica, uma lojinha de pontos distribui os seis atributos em dados de d4 a d10, com menos pontos para técnicas mais raras. Visual escuro com cores de raridade, parecido com abertura de caixa de jogos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0b10;--panel:#16141d;--line:#2a2733;--ink:#ece8f2;--mute:#9a94a8;--blue:#3f7bff;--red:#e0313e;
+--c0:#a9a6b2;--c1:#4cc76a;--c2:#3f8cff;--c3:#b05cff;--c4:#f5c242}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kj,.big{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:28px 20px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0}
+header p{margin:6px 0 0;color:var(--mute)}
+.mode{display:flex;border:1px solid var(--line);border-radius:999px;padding:4px;background:var(--panel)}
+.mode button{border:0;background:none;color:var(--mute);padding:10px 16px;border-radius:999px;min-height:44px}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<header>
+  <div>
+    <h1>Técnica Inata</h1>
+    <p>Escolha a origem e gire. Você tem 1 giro e 3 re-rolls, e fica com o último resultado.</p>
+  </div>
+</header>
+
+<style>
+.orig{max-width:1240px;margin:0 auto;padding:14px 20px 0}
+.orig h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:500}
+.ochips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.oc{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:52px;color:var(--ink);text-align:left}
+.oc .kj{font-size:26px;color:var(--mute);width:30px;text-align:center}
+.oc[aria-pressed=true]{border-color:var(--ink);background:#221f2c}
+.oc[aria-pressed=true] .kj{color:var(--red)}
+.oc:disabled:not([aria-pressed=true]){opacity:.35;cursor:default}
+.oinfo{margin:10px 0 0;font-size:14px;color:var(--mute);background:var(--panel);border-left:3px solid var(--red);border-radius:8px;padding:10px 14px}
+.oinfo b{color:var(--ink)}
+.pl{margin:6px 0 8px;padding-left:18px}
+.pl li{margin:2px 0}
+</style>
+<section class="orig" aria-label="Origem">
+  <h3>1. Escolha sua origem antes de girar</h3>
+  <div class="ochips" id="ochips"></div>
+  <p class="oinfo" id="oinfo"></p>
+</section>
+
+<style>
+.stage{position:relative;margin:18px 0 0;padding:34px 0;background:radial-gradient(ellipse at center,#1b1830 0,var(--bg) 70%);border-block:1px solid var(--line)}
+.win{position:relative;overflow:hidden;height:220px;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{position:absolute;left:0;top:10px;display:flex;gap:10px;will-change:transform}
+.card{flex:none;width:150px;height:200px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-bottom:6px solid var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;text-align:center;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--r) 30%,transparent),transparent 65%)}
+.card .kj{font-size:64px;line-height:1;position:relative;color:var(--r)}
+.card .nm{position:relative;font-size:13px;font-weight:700;margin-top:14px;line-height:1.25}
+.card img{position:relative;width:100%;height:110px;object-fit:cover;border-radius:8px}
+.pin{position:absolute;left:50%;top:18px;bottom:18px;width:3px;margin-left:-1.5px;background:var(--red);box-shadow:0 0 16px var(--red);z-index:2;border-radius:2px}
+.pin::before,.pin::after{content:"";position:absolute;left:50%;margin-left:-9px;border:9px solid transparent}
+.pin::before{top:-4px;border-top-color:var(--red)}
+.pin::after{bottom:-4px;border-bottom-color:var(--red)}
+.bar{max-width:1240px;margin:0 auto;padding:22px 20px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:center}
+#spin{background:var(--red);color:#fff;border:0;border-radius:12px;padding:16px 40px;font-size:20px;font-weight:700;min-height:56px;box-shadow:0 8px 30px -8px var(--red)}
+#spin:disabled{opacity:.45;cursor:default;box-shadow:none}
+.ghost{background:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-height:48px}
+#left{color:var(--mute);font-size:15px}
+#left b{color:var(--ink);font-size:20px}
+</style>
+<section class="stage" aria-label="Roleta">
+  <div class="win" id="win"><div class="track" id="track"></div></div>
+  <div class="pin" aria-hidden="true"></div>
+</section>
+<div class="bar">
+  <button id="spin">Girar</button>
+  <button class="ghost" id="keep" hidden>Ficar com esta</button>
+  <span id="left"><b>4</b> giros restantes</span>
+  <button class="ghost" id="sound" aria-pressed="true">Som: ligado</button>
+  <button class="ghost" id="reset">Novo personagem</button>
+</div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:28px 20px 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:20px;align-items:start;border-top:6px solid var(--r,var(--line))}
+.res.empty{display:block;color:var(--mute);text-align:center;padding:48px 24px}
+.res .big{font-size:96px;line-height:1;color:var(--r);text-align:center;text-shadow:0 0 30px color-mix(in srgb,var(--r) 60%,transparent)}
+.res.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--bg);background:var(--r);border-radius:999px;padding:2px 10px}
+.res h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:10px 0 4px}
+.res .who{color:var(--mute);font-size:14px;margin:0 0 12px}
+.res p{margin:0 0 10px}
+.res .cond{border-left:3px solid var(--r);padding-left:12px;color:var(--mute)}
+.res .cond b{color:var(--ink)}
+.res .note{background:color-mix(in srgb,var(--r) 14%,transparent);border-radius:10px;padding:10px 12px;font-size:15px}
+.final{margin-top:14px;font-weight:700;color:var(--r)}
+aside h3,.all h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:500}
+.hist{display:grid;gap:8px;margin-bottom:26px}
+.hi{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--r);border-radius:10px;padding:10px 12px;width:100%;text-align:left;color:var(--ink);min-height:56px}
+.hi .kj{font-size:28px;color:var(--r);width:36px;text-align:center}
+.hi small{display:block;color:var(--mute);font-size:13px}
+.hi.sel{background:color-mix(in srgb,var(--r) 18%,var(--panel));outline:2px solid var(--r)}
+.hi.slot{border-style:dashed;border-left-style:solid;color:var(--mute);border-left-color:var(--line)}
+.odds{display:grid;gap:8px}
+.od{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.od i{display:block;height:10px;border-radius:5px;background:var(--r)}
+.od span:last-child{text-align:right;color:var(--mute)}
+</style>
+<main>
+  <div class="res empty" id="res">Gire a roleta pra descobrir sua técnica inata.</div>
+  <aside>
+    <h3>Seus giros</h3>
+    <div class="hist" id="hist"></div>
+    <h3>Chances por raridade</h3>
+    <div class="odds" id="odds"></div>
+  </aside>
+</main>
+
+<style>
+.shop{max-width:1240px;margin:0 auto;padding:0 20px 32px}
+.shop[hidden]{display:none}
+.shop h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0 0 6px}
+.shop>p{color:var(--mute);margin:0 0 18px}
+.wallet{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.wallet div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+.wallet small{display:block;color:var(--mute);font-size:13px}
+.wallet b{font-size:28px;font-family:"Shippori Mincho B1",serif}
+.wallet .ok b{color:var(--c1)}
+.attrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.at{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.at .kj{font-size:40px;line-height:1;text-align:center;color:var(--blue)}
+.at:last-child .kj{color:var(--red)}
+.at strong{display:block;line-height:1.2}
+.at small{color:var(--mute);font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;line-height:1}
+.step button:disabled{opacity:.3;cursor:default}
+.step output{min-width:44px;text-align:center;font-size:22px;font-weight:700;font-family:"Shippori Mincho B1",serif}
+.price{margin-top:14px;color:var(--mute);font-size:14px}
+</style>
+<section class="shop" id="shop" hidden>
+  <h2>Lojinha de atributos</h2>
+  <p id="shopNote"></p>
+  <div class="wallet">
+    <div id="wLeft"><small>Pontos restantes</small><b id="pts">0</b></div>
+    <div><small>PV</small><b id="pv">12</b></div>
+    <div><small>EA máxima</small><b id="ea">8</b></div>
+    <div><small>Vazão (EA por ação)</small><b id="vz">2</b></div>
+  </div>
+  <div class="attrs" id="attrs"></div>
+  <p class="price">Preço total de cada dado: d6 = 1 · d8 = 2 · d10 = 4. Tudo começa em d4. Não dá pra comprar d12 na criação.</p>
+</section>
+
+<style>
+.all{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+summary{cursor:pointer;padding:14px 0;font-weight:700;min-height:44px}
+.tier{margin:10px 0 18px}
+.tier h4{margin:0 0 8px;color:var(--r)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.mini{display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 8px;border-radius:8px;background:var(--bg)}
+.mini .kj{color:var(--r);font-size:22px;width:28px;text-align:center}
+.foot{color:var(--mute);font-size:13px;margin-top:12px}
+</style>
+<section class="all">
+  <details>
+    <summary>Ver todas as técnicas da roleta</summary>
+    <div id="all"></div>
+    <p class="foot">Teste com as técnicas do vault. Sem imagens da obra: cada técnica tem um kanji. Para usar imagens próprias, preencha o campo img da técnica no código.</p>
+  </details>
+</section>
+
+<script>
+{
+/* Raridades: peso = chance em % */
+const R=[
+ {n:'Comum',c:'var(--c0)',w:50},
+ {n:'Incomum',c:'var(--c1)',w:30},
+ {n:'Rara',c:'var(--c2)',w:14},
+ {n:'Épica',c:'var(--c3)',w:5},
+ {n:'Lendária',c:'var(--c4)',w:1}
+];
+/* [nome, kanji, usuário na obra ('' se criada), o que faz, preço/condição, img opcional] */
+const T=[
+[ // Comum
+['Cabelo-Avião','飛','Hanyu','O cabelo vira um avião: voa e dá cabeçadas devastadoras.','O resto do corpo fica frágil.'],
+['Cabelo-Hélice','旋','Haba','O cabelo vira uma hélice ajustável pra voar.','Ângulo e velocidade exigem concentração.'],
+['Garras','爪','Chizuru Hari','Os dedos da mão viram garras.','Só uma mão.'],
+['Cauda de Escorpião','蠍','Remi','O cabelo vira uma cauda que perfura.','Alcance curto.'],
+['Técnica do Açúcar','糖','Rin Amai','Transforma o excesso de açúcar em matéria, como pudim.','Causa hipoglicemia.'],
+['Cola Rápida','膠','','Cospe uma substância que endurece no ar.','Quantidade limitada por cena.'],
+['Fôlego Sólido','息','','Solidifica o ar que expira em escudos e degraus.','O volume é de um fôlego.'],
+['Amolecer','柔','','Torna macio o que toca: o chão vira areia movediça.','Precisa tocar a superfície.'],
+['Enrijecer','硬','','Endurece objetos não vivos que toca.','Não funciona em seres vivos.'],
+['Fumaça','煙','','Cortina de fumaça que também esconde energia amaldiçoada.','Atrapalha a visão dos aliados também.'],
+['Bolha de Memória','泡','','Bolhas que estouram soltando um cheiro que você já sentiu. Distrai pessoas e atrai maldições.','Só cheiros que você conhece.'],
+['Polígrafo','偽','','Ao tocar alguém, sente se a pessoa mente pela oscilação da energia.','Precisa manter o toque.'],
+['Olho Distante','遠','','Enxerga a quilômetros, inclusive rastros de energia.','A visão periférica some enquanto usa.'],
+['Estômago de Ferro','食','','Come qualquer coisa. Engole maldições de grau 4 pra exorcizar.','Exagerar causa indigestão amaldiçoada.'],
+['Linha Branca','線','','Controla faixas e marcações pintadas na rua.','Só onde tem tinta.'],
+['Perfume do Sono','眠','','Exala um aroma que dá sono.','Raio pequeno, afeta aliados próximos.'],
+['Furto','盗','','Objetos pequenos que você vê voam pra sua mão.','Só o que cabe na mão.'],
+['Vertigem','眩','','O olhar fixo tira o equilíbrio do alvo.','Precisa manter contato visual.'],
+['Suor Ácido','酸','','Secreta ácido de viscosidade ajustável.','Corrói a própria roupa e equipamento.'],
+['Pele de Cristal','晶','','Cristais brotam da pele como armadura.','Quebram e levam um turno pra voltar.']
+],[ // Incomum
+['Coragem Ardente','炎','Ogi Zenin','Envolve a lâmina em chamas que imitam o corte.','Precisa de uma lâmina.'],
+['Mãos de Pedra','岩','Chojuro Zenin','Ergue mãos gigantes de pedra pra esmagar.','Precisa de chão de terra ou pedra.'],
+['Punhos Gigantes','拳','Jinichi Zenin','Punhos de energia acompanham seus socos.','Só junto com socos de verdade.'],
+['Olhar Paralisante','縛','Ranta Zenin','Imobiliza quem você encara.','Se quebrarem o olhar, seus olhos sofrem.'],
+['Técnica de Apodrecimento','腐','Eso e Kechizu','Sangue corrosivo que decompõe.','Precisa sangrar pra usar.'],
+['Amplificação Sonora','響','Yoshinobu Gakuganji','Seu corpo amplifica música em ondas de energia.','Precisa tocar um instrumento.'],
+['Manipulação de Ferramenta','箒','Momo Nishimiya','Controla uma ferramenta: voa e solta rajadas de vento.','Uma ferramenta por vez.'],
+['Explosão Corporal','爆','Iori Hazenoki','Detona partes do próprio corpo.','Machuca você.'],
+['Milagres','奇','Haruta Shigemo','Guarda pequenos milagres e gasta pra sobreviver a golpes fatais.','Esquece cada milagre guardado.'],
+['Heart Catch','掴','Larue','Uma mão virtual que agarra e arremessa à distância.','Uma mão por vez.'],
+['Canção de Oração','踊','Miguel Oduol','Dança uma batida que expulsa maldições e fortalece o corpo.','Precisa dançar.'],
+['Moon Dregs','月','Junpei Yoshino','Invoca um shikigami água-viva venenoso.','O shikigami é frágil.'],
+['Câmera','写','Nanako Hasaba','Manipula quem foi fotografado (Polaroid nos anos 80).','Precisa da foto.'],
+['Boneco','形','Mimiko Hasaba','O que acontece com o boneco acontece com o alvo.','Precisa do boneco ligado ao alvo.'],
+['Estancar','止','Arata Nitta','Impede que ferimentos piorem.','Não cura.'],
+['Ímã','磁','','Polariza alvos pra se atraírem ou repelirem.','Alcance curto (~4,5 m).'],
+['Riso','喜','','Um ataque de riso incontrolável trava o corpo do alvo.','O alvo precisa ver seu rosto.'],
+['Ricochete','返','','Coisas arremessadas contra você dão meia-volta.','Só objetos físicos, não técnicas.'],
+['Vibração','震','','Faz tremer o que toca, de tremelique a rachar parede.','Exagerar machuca seu corpo.'],
+['Mestre das Fibras','糸','','Controla tecido: as roupas do alvo viram armadilha.','Precisa de contato ou linha de visão.']
+],[ // Rara
+['Técnica da Proporção','比','Kento Nanami','Cria um ponto fraco na proporção 7:3 do alvo.','Precisa acertar o ponto exato.'],
+['Técnica do Boneco de Palha','釘','Nobara Kugisaki','Martelo, pregos e boneco como efígie pra ferir à distância.','Precisa do equipamento.'],
+['Construção','構','Mai Zenin / Yorozu','Cria matéria do nada.','Custo enorme de energia.'],
+['Manipulação de Marionete','傀','Kokichi Muta','Controla marionetes à distância.','Precisa construir as marionetes.'],
+['Formação de Gelo','氷','Uraume','Gera e controla gelo e frio.','Seu corpo esfria junto.'],
+['Manipulação do Céu','空','Takako Uro','Transforma o espaço vazio em superfície sólida.','Só no espaço aberto.'],
+['Descarga de Energia','放','Ryu Ishigori','Dispara rajadas de energia bruta.','Consome energia rápido.'],
+['Bestas Auspiciosas','獣','Takuma Ino','Com máscara, canaliza quatro bestas sagradas.','Precisa cobrir o rosto.'],
+['Pássaro Negro','烏','Mei Mei','Controla corvos e vê pelos olhos deles.','Precisa de corvos por perto.'],
+['Inverso','逆','Jiro Awasaka','Ataque forte fica fraco e ataque fraco fica forte.','Tem limite máximo e mínimo.'],
+['Coro Amaldiçoado','歌','Utahime Iori','Uma zona que amplia sua energia ou a de aliados.','Fica mais forte com ritual.'],
+['Antigravidade','浮','Kaori Itadori','Anula a gravidade em certo nível.','Concentração constante.'],
+['Encontro do Amor','恋','Kirara Hoshi','Marca energia com estrelas que se atraem numa ordem fixa.','A ordem das estrelas não pode quebrar.'],
+['Técnica de Clonagem','分','Usuário mascarado','Até 5 clones. Troca de lugar com qualquer um.','Os clones dividem sua energia.'],
+['Cajado de Guerra G','予','Charles Bernard','Uma lança que mostra o futuro de quem ela corta.','Precisa cortar primeiro.'],
+['Recriação Contratual','契','Reggie Star','Materializa o que está escrito em contratos e recibos.','Precisa do papel.'],
+['Teleporte','移','Ui Ui','Teleporta pessoas.','Precisa tocar quem vai.'],
+['Compressão','縮','','Comprime objetos ou pessoas numa esfera, sem ferir, e desfaz depois.','Precisa tocar. Alvo vivo resiste.'],
+['Onomatopeia','擬','','Escreve no ar sons de mangá (BAM! KRAAK!) que viram impacto físico.','Precisa gritar o som.'],
+['Olhar Anulador','消','','Enquanto você mantém o olhar fixo, o alvo não usa a técnica inata.','Piscar acaba com o efeito. Escuro e fumaça quebram o olhar.']
+],[ // Épica
+['Manipulação de Sangue','血','Clã Kamo','Controla o próprio sangue dentro e fora do corpo.','Sangue é recurso: perder demais é perigoso.'],
+['Feitiçaria de Projeção','映','Clã Zenin','Divide o segundo em 24 quadros. Quem você toca e não segue o ritmo congela.','Seus movimentos são planejados antes.'],
+['Fala Amaldiçoada','言','Clã Inumaki','Suas palavras viram ordens.','Ordens fortes ferem suas cordas vocais.'],
+['Boogie Woogie','拍','Aoi Todo','Troca posições com uma palma.','Precisa bater palmas.'],
+['Fúria Estelar','星','Yuki Tsukumo','Adiciona massa virtual a si mesmo.','Massa demais é difícil de controlar.'],
+['Besta Mítica Âmbar','雷','Hajime Kashimo','Seu corpo vira eletricidade pura.','Uso único: o corpo desmorona depois.'],
+['Pachinko','賭','Kinji Hakari','Um domínio de jogo de azar: no jackpot, fica quase imortal por um tempo.','Depende da sorte e do domínio.'],
+['Engrenagem','速','','Acelera ou desacelera o que está em movimento, até golpes e projéteis.','Não afeta o que está parado.']
+],[ // Lendária
+['Ilimitado','無','Clã Gojo','Traz o infinito à realidade: atrai, repele, distorce o espaço.','Sem os Six Eyes, o controle é quase impossível.'],
+['Dez Sombras','影','Clã Zenin','Invoca até dez shikigamis usando sombras.','Shikigami destruído não volta.'],
+['Espírito Amaldiçoado','霊','Suguru Geto','Absorve maldições derrotadas e as controla.','Engolir maldições tem gosto horrível.'],
+['Restrição Celestial','天','Toji / Maki','Sem técnica e sem energia, em troca de um corpo físico absurdo.','Você não usa energia amaldiçoada.'],
+['Six Eyes','眼','','Você vê energia amaldiçoada com perfeição e quase não desperdiça a sua.','Os Six Eyes têm dono. Você não é do Clã Gojo.'],
+['Receptáculo','器','','Seu corpo contém algo selado, e você pode pegar poder emprestado dele.','Algo lá dentro quer sair.'],
+['Relógio de Areia','時','','Para o tempo por um instante ou volta os últimos segundos.','O tempo cobra. Você só não sabe quanto.'],
+['Barreira Viva','界','','Sua técnica é barreira: você ergue domínios incompletos sem Expansão de Domínio.','Fora das suas barreiras, você é mais fraco.']
+]];
+const NOTE={
+'Ilimitado':'A lendária armadilha: o poder mais famoso do mundo jujutsu, sem os olhos que o tornam utilizável. O Clã Gojo vai querer saber de você.',
+'Restrição Celestial':'Você tirou a ausência. Nada de técnica: você é o corpo mais forte da sala.',
+'Dez Sombras':'Técnica herdada do Clã Zenin. Isso traz poder e política junto.',
+'Six Eyes':'Olhos que só deveriam existir no herdeiro do Clã Gojo. Eles vão querer saber quem você é.',
+'Receptáculo':'Fale com o mestre: vocês vão decidir juntos o que está selado em você.',
+'Relógio de Areia':'Pouquíssimos feiticeiros já tocaram no tempo. Nenhum deles envelheceu bem.',
+'Barreira Viva':'A cúpula do mundo jujutsu presta muita atenção em quem nasce com barreiras.',
+'Manipulação de Sangue':'Técnica herdada do Clã Kamo.','Feitiçaria de Projeção':'Técnica herdada do Clã Zenin.','Fala Amaldiçoada':'Técnica herdada do Clã Inumaki.'
+};
+
+const $=i=>document.getElementById(i);
+const track=$('track'),win=$('win'),spinB=$('spin'),res=$('res'),hist=$('hist');
+const STEP=160,CARD=150,TOTAL=4;
+let S={hist:[],chosen:null,locked:false,attr:[0,0,0,0,0,0],origin:'sem'},spinning=false,snd=true,ac=null;
+
+/* Origens: chances por raridade e técnicas favorecidas (peso ×5) */
+const W1=[50,30,14,5,1],W2=[40,30,20,8,2];
+const O={
+ sem:{n:'Sem linhagem',k:'民',w:W1,f:[],v:'+2 passos de perícia, nenhuma Regra de Clã.',p:'Sem manual da técnica. −2 em testes sociais com membros de clãs.'},
+ caida:{n:'Família caída',k:'落',w:W1,f:[],v:'Um objeto amaldiçoado de família.',p:'Inimigos antigos e dívidas. Os grandes clãs desprezam vocês.'},
+ zenin:{n:'Clã Zenin',k:'禪',w:W2,f:['Dez Sombras','Restrição Celestial','Feitiçaria de Projeção','Construção','Coragem Ardente','Mãos de Pedra','Punhos Gigantes','Olhar Paralisante'],v:'Ferramenta amaldiçoada do arsenal do clã. +1 passo em Luta ou Armas.',p:[['Força é tudo','Alguém mais fraco manda em você.','Desafiar essa pessoa.'],['O chefe chama','Uma vez por arco, o clã te dá uma tarefa.','Largar tudo e ir.']]},
+ kamo:{n:'Clã Kamo',k:'茂',w:W2,f:['Manipulação de Sangue','Técnica de Apodrecimento','Estancar','Explosão Corporal','Suor Ácido'],v:'+1 passo em Medicina.',p:[['Kamo não perde','Você perde na frente de outras pessoas.','Buscar revanche.'],['Herdeiro: ordem dos anciãos','Os anciãos mandam algo que prejudica seus amigos.','Obedecer.'],['Concubina: provar o valor','Alguém duvida que você mereça o nome Kamo.','Aceitar o desafio.']]},
+ gojo:{n:'Clã Gojo',k:'五',w:W2,f:['Ilimitado','Six Eyes','Teleporte','Antigravidade','Manipulação do Céu','Olho Distante'],v:'+1 passo em Saber Jujutsu e contatos na cúpula.',p:[['Relatório','Depois de uma missão, o clã quer saber tudo.','Contar tudo, até segredos dos amigos.'],['Dívida com um Zenin','Um Zenin te ajudou.','Pagar o favor logo.']]},
+ inumaki:{n:'Família Inumaki',k:'狗',w:W2,f:['Fala Amaldiçoada','Coro Amaldiçoado','Amplificação Sonora','Riso'],v:'A família protege os seus e ensina a viver com a técnica.',p:[['Palavras seguras','Você quer falar normalmente (só com Fala Amaldiçoada).','Usar só palavras seguras: −2 nos testes sociais da cena.'],['Segredo da família','Alguém de fora pergunta da família (sem Fala Amaldiçoada).','Guardar o segredo.'],['Proteger os seus','Alguém da família pede ajuda.','Ir ajudar.']]}
+};
+const org=()=>O[S.origin]||O.sem;
+const pickR=()=>{const w=org().w;let x=Math.random()*100;for(let i=0;i<w.length;i++){if((x-=w[i])<0)return i}return 0};
+const pickT=r=>{const f=org().f,ws=T[r].map(d=>f.includes(d[0])?5:1);let x=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<ws.length;i++){if((x-=ws[i])<0)return i}return 0};
+const roll=()=>{const r=pickR();return[r,pickT(r)]};
+const card=([r,t])=>{const d=T[r][t];return`<div class="card" style="--r:${R[r].c}">${d[5]?`<img src="${d[5]}" alt="">`:`<div class="kj">${d[1]}</div>`}<div class="nm">${d[0]}</div></div>`};
+
+function tick(){
+  if(!snd)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=900+Math.random()*200;
+  g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.05);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.06)}catch(e){}
+}
+function boom(r){
+  if(!snd)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  [0,4,7,12].slice(0,2+Math.min(r,2)).forEach((s,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=330*2**(s/12);
+  const t=ac.currentTime+i*.08;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.75)})}catch(e){}
+}
+
+function idle(){
+  const items=Array.from({length:30},roll);
+  track.style.transition='none';
+  track.innerHTML=items.map(card).join('');
+  track.style.transform=`translateX(${win.clientWidth/2-CARD/2-STEP*10}px)`;
+}
+
+function spin(){
+  if(spinning||S.hist.length>=TOTAL)return;
+  spinning=true;render();
+  const win_=roll(),K=52;
+  const items=Array.from({length:K+8},roll);
+  items[K]=win_;
+  if(Math.random()<.45&&win_[0]<4){const r=Math.min(4,win_[0]+1+(Math.random()<.3));items[K+(Math.random()<.5?1:-1)]=[r,pickT(r)]}
+  track.style.transition='none';
+  track.innerHTML=items.map(card).join('');
+  const W=win.clientWidth,start=W/2-CARD/2-STEP*2;
+  track.style.transform=`translateX(${start}px)`;
+  track.offsetWidth;
+  const jitter=(Math.random()-.5)*CARD*.8;
+  const end=W/2-CARD/2-STEP*K+jitter;
+  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  track.style.transition=`transform ${fast?.4:6.5}s cubic-bezier(.12,.72,.16,1)`;
+  track.style.transform=`translateX(${end}px)`;
+  let last=null,raf;
+  const loop=()=>{const m=new DOMMatrix(getComputedStyle(track).transform);const i=Math.floor((W/2-m.m41)/STEP);if(i!==last){if(last!==null)tick();last=i}raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);
+  const done=()=>{cancelAnimationFrame(raf);track.removeEventListener('transitionend',done);
+    spinning=false;S.hist.push(win_);
+    S.chosen=S.hist.length-1;
+    if(S.hist.length>=TOTAL)lock();
+    boom(win_[0]);save();render(true)};
+  track.addEventListener('transitionend',done);
+}
+
+function show(e,anim){
+  if(!e){res.className='res empty';res.removeAttribute('style');res.textContent='Gire a roleta pra descobrir sua técnica inata.';return}
+  const[r,t]=e,d=T[r][t];
+  res.className='res'+(anim?' pop':'');res.style.setProperty('--r',R[r].c);
+  const fin=S.locked;
+  res.innerHTML=`<div class="big">${d[1]}</div><div>
+   <span class="tag">${R[r].n}</span>
+   <h2>${d[0]}</h2>
+   <p class="who">${d[2]?'Na obra: '+d[2]:'Técnica original da campanha'}</p>
+   <p>${d[3]}</p>
+   <p class="cond"><b>Preço:</b> ${d[4]}</p>
+   ${NOTE[d[0]]?`<p class="note">${NOTE[d[0]]}</p>`:''}
+   ${S.origin==='zenin'&&(r===0||d[0]==='Restrição Celestial')?`<p class="note">Para o Clã Zenin isso é uma vergonha: você começa com 3 marcas, em <b>Desonra</b>.</p>`:''}
+   ${org().f.includes(d[0])?`<p class="who">Técnica da sua família.</p>`:''}
+   ${fin?`<p class="final">Técnica definitiva.</p>`:''}
+  </div>`;
+}
+
+/* Lojinha: orçamento inversamente proporcional à raridade */
+const AT=[['速','Agilidade'],['力','Força'],['体','Vigor'],['知','Intelecto'],['魅','Carisma'],['呪','Energia Amaldiçoada']];
+const DIE=['d4','d6','d8','d10'],FACE=[4,6,8,10],COST=[0,1,2,4],BUD=[10,9,8,7,6];
+const cur=()=>S.chosen!=null?S.hist[S.chosen]:null;
+const isRC=()=>{const e=cur();return!!e&&T[e[0]][e[1]][0]==='Restrição Celestial'};
+const base=i=>isRC()&&i<3?1:0;
+const budget=()=>isRC()?10:BUD[cur()[0]];
+const spent=()=>S.attr.reduce((s,a,i)=>s+COST[a]-COST[base(i)],0);
+function lock(){S.locked=true;S.attr=AT.map((_,i)=>base(i))}
+function shop(){
+  const sh=$('shop');sh.hidden=!S.locked;if(!S.locked)return;
+  const e=cur(),rc=isRC(),left=budget()-spent();
+  $('shopNote').textContent=rc?'Restrição Celestial: 10 pontos, Agilidade, Força e Vigor já começam em d6, e você não tem Energia Amaldiçoada.':`Técnica ${R[e[0]].n}: ${budget()} pontos. Quanto mais rara a técnica, menos pontos.`;
+  $('pts').textContent=left;$('wLeft').className=left===0?'ok':'';
+  const f=rc?0:FACE[S.attr[5]];
+  $('ea').textContent=f*2;$('pv').textContent=4+FACE[S.attr[2]]*2;$('vz').textContent=f/2;
+  $('attrs').innerHTML=AT.map(([k,n],i)=>{
+    const a=S.attr[i],lockEA=rc&&i===5;
+    const up=!lockEA&&a<3&&COST[a+1]-COST[a]<=left,down=!lockEA&&a>base(i);
+    return`<div class="at"><span class="kj">${k}</span><span><strong>${n}</strong><small>${lockEA?'travada em zero':a<3?'próximo: +'+(COST[a+1]-COST[a])+(COST[a+1]-COST[a]>1?' pontos':' ponto'):'máximo na criação'}</small></span>
+    <span class="step"><button data-i="${i}" data-d="-1" aria-label="Diminuir ${n}" ${down?'':'disabled'}>−</button><output>${lockEA?'—':DIE[a]}</output><button data-i="${i}" data-d="1" aria-label="Aumentar ${n}" ${up?'':'disabled'}>+</button></span></div>`}).join('');
+}
+$('attrs').addEventListener('click',ev=>{const b=ev.target.closest('button[data-i]');if(!b||b.disabled)return;S.attr[+b.dataset.i]+=+b.dataset.d;save();shop()});
+$('keep').addEventListener('click',()=>{if(spinning||!S.hist.length||S.locked)return;lock();save();render(true);$('shop').scrollIntoView({behavior:'smooth',block:'start'})});
+
+function render(anim){
+  const n=S.hist.length,left=TOTAL-n;
+  $('left').innerHTML=S.locked?'Técnica escolhida':`<b>${left}</b> ${left===1?'giro restante':'giros restantes'}`;
+  spinB.disabled=spinning||left===0||S.locked;
+  spinB.textContent=S.locked?'Técnica definida':n===0?'Girar':left?'Re-roll':'Sem giros';
+  $('keep').hidden=!n||S.locked||spinning;
+  shop();
+  origins();
+  const lab=['Giro','Re-roll 1','Re-roll 2','Re-roll 3'];
+  hist.innerHTML=lab.map((l,i)=>{const e=S.hist[i];
+    if(!e)return`<div class="hi slot"><span class="kj">·</span><span>${l}</span></div>`;
+    const d=T[e[0]][e[1]];
+    return`<div class="hi${i===S.chosen?' sel':''}" style="--r:${R[e[0]].c}"><span class="kj">${d[1]}</span><span>${d[0]}<small>${l} · ${R[e[0]].n}${i<S.chosen?' · descartada':''}</small></span></div>`}).join('');
+  show(S.chosen!=null?S.hist[S.chosen]:null,anim);
+}
+
+spinB.addEventListener('click',spin);
+$('reset').addEventListener('click',()=>{if(spinning)return;S.hist=[];S.chosen=null;S.locked=false;S.attr=[0,0,0,0,0,0];save();idle();render()});
+$('sound').addEventListener('click',e=>{snd=!snd;e.currentTarget.setAttribute('aria-pressed',snd);e.currentTarget.textContent='Som: '+(snd?'ligado':'desligado')});
+
+function origins(){
+  const used=S.hist.length>0||spinning;
+  $('ochips').innerHTML=Object.entries(O).map(([id,o])=>`<button class="oc" data-o="${id}" aria-pressed="${S.origin===id}" ${used?'disabled':''}><span class="kj">${o.k}</span><span>${o.n}</span></button>`).join('');
+  const o=org();
+  const pr=Array.isArray(o.p)?`<b>Pressões do clã</b> (quando acontecer, honre o clã ou ganhe 1 marca de Desonra; 3 marcas = Desonra):<ul class="pl">${o.p.map(([n,q,h])=>`<li><b>${n}.</b> ${q} Honrar: ${h}</li>`).join('')}</ul>`:`<b>Penalidade:</b> ${o.p}<br>`;
+  $('oinfo').innerHTML=`<b>Vantagem:</b> ${o.v}<br>${pr}${o.f.length?`<b>Técnicas favorecidas (×5):</b> ${o.f.join(', ')}`:''}${used?'<br><i>A origem fica travada depois do primeiro giro.</i>':''}`;
+  const w=o.w;
+  $('odds').innerHTML=R.map((r,i)=>`<div class="od" style="--r:${r.c}"><span>${r.n}</span><i style="width:${Math.max(w[i]*2,2)}%"></i><span>${w[i]}%</span></div>`).join('');
+}
+$('ochips').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||b.disabled)return;S.origin=b.dataset.o;save();origins();idle()});
+$('all').innerHTML=R.map((r,i)=>`<div class="tier" style="--r:${r.c}"><h4>${r.n} · ${T[i].length} técnicas · ${r.w}%</h4><div class="grid">${T[i].map(d=>`<div class="mini"><span class="kj">${d[1]}</span>${d[0]}</div>`).join('')}</div></div>`).join('');
+
+function save(){window.claude?.hot?.snapshot?.(()=>S)}
+function start(d){if(d&&Array.isArray(d.hist)){S.hist=d.hist.slice(0,TOTAL);S.chosen=S.hist.length?S.hist.length-1:null;S.locked=!!d.locked&&S.hist.length>0;S.attr=Array.isArray(d.attr)&&d.attr.length===6?d.attr:[0,0,0,0,0,0]}if(d&&O[d.origin])S.origin=d.origin;idle();render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+addEventListener('resize',()=>{if(!spinning)idle()});
+}
+</script>
+</body>
+</html>

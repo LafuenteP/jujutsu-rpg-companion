@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painéis de Zona</title>
+<meta name="claude:search" content="Ferramenta de mestre de RPG para montar painéis de zonas de combate num estilo mangá e anime. Cada zona vira um painel vertical inclinado com a arte do local, retícula, linhas de velocidade e os kanji das características do terreno, como paredes, borda alta e escuridão. Tem modo de apresentação em tela cheia para mostrar aos jogadores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08070b;--panel:#15131b;--line:#2b2834;--ink:#f1edf6;--mute:#9c96a9;--red:#e0313e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,.nm,.kj{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #3f7bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1400px;margin:0 auto;padding:20px 20px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
+header p{margin:4px 0 0;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.b{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px}
+.b.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+body.show header,body.show .editor,body.show .note{display:none}
+</style>
+<header>
+  <div>
+    <h1>Painéis de Zona</h1>
+    <p>Monte as zonas do combate e mostre pros jogadores.</p>
+  </div>
+  <div class="btns">
+    <button class="b" id="add">+ Zona</button>
+    <button class="b main" id="show">Apresentar</button>
+  </div>
+</header>
+
+<style>
+.stage{position:relative;height:min(78vh,720px);min-height:420px;background:#000;overflow:hidden}
+body.show .stage{height:100vh;min-height:0}
+.pn{--c:#19c9e6;position:absolute;overflow:hidden;container-type:size}
+.pn .in{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 70%,var(--c),color-mix(in srgb,var(--c) 35%,#000) 70%,#000)}
+.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(1.05)}
+.pn .tint{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,transparent),color-mix(in srgb,var(--c) 55%,#000) 75%,#000);mix-blend-mode:color;opacity:.95}
+.pn .glow{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 75%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%);mix-blend-mode:screen;opacity:.55}
+.pn .tone{position:absolute;inset:0;background-image:radial-gradient(#000 22%,transparent 24%);background-size:7px 7px;mix-blend-mode:multiply;opacity:.35;-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%)}
+.pn .spd{position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(255,255,255,.55) 0 .35deg,transparent .35deg 4deg);-webkit-mask:radial-gradient(closest-side,transparent 45%,#000 95%);mask:radial-gradient(closest-side,transparent 45%,#000 95%);opacity:.18;mix-blend-mode:screen}
+.pn .ink{position:absolute;inset:0;box-shadow:inset 0 0 0 3px #000,inset 0 0 90px 20px #000}
+.pn .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:62cqmin;color:rgba(255,255,255,.08);font-family:"Shippori Mincho B1",serif;user-select:none}
+.pn .nm{position:absolute;left:12%;right:12%;bottom:9%;font-size:clamp(22px,13cqmin,64px);line-height:1;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 24px var(--c)}
+.tr{position:absolute;top:9%;right:12%;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tg{display:flex;align-items:center;gap:8px;background:#fff;color:#000;border:3px solid #000;padding:3px 10px 3px 6px;transform:rotate(-3deg);box-shadow:4px 4px 0 #000}
+.tg:nth-child(even){transform:rotate(2deg)}
+.tg .kj{font-size:clamp(20px,9cqmin,38px);line-height:1}
+.tg span{font-weight:700;font-size:13px}
+.exit{position:fixed;top:12px;right:12px;z-index:5;display:none;opacity:.35}
+.exit:hover,.exit:focus-visible{opacity:1}
+body.show .exit{display:block}
+</style>
+<section class="stage" id="stage" aria-label="Painéis das zonas"></section>
+<button class="b exit" id="exit">Sair (Esc)</button>
+
+<style>
+.editor{max-width:1400px;margin:0 auto;padding:24px 20px 50px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px;display:grid;gap:12px}
+.card label.t{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
+.card input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px}
+.file{display:flex;gap:8px;flex-wrap:wrap}
+.file label{display:inline-flex;align-items:center;justify-content:center;border:1px dashed var(--mute);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;color:var(--ink)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.cols{display:flex;gap:8px;flex-wrap:wrap}
+.cols button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;background:var(--k)}
+.cols button[aria-pressed=true]{border-color:#fff}
+.trs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.trs button{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 8px;min-height:44px;text-align:left;font-size:14px}
+.trs button .kj{font-size:22px}
+.trs button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.note{max-width:1400px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+</style>
+<section class="editor" id="ed" aria-label="Editar zonas"></section>
+<p class="note">De 1 a 6 zonas: os painéis se reenquadram sozinhos. Exemplo inicial (Beco, Telhado, Rua). As imagens ficam só neste navegador. Use artes próprias ou feitas pra campanha.</p>
+
+<script>
+{
+const TR=[['壁','Paredes'],['崖','Borda alta'],['狭','Estreita'],['闇','Escura'],['遮','Cobertura'],['揺','Instável'],['群','Lotada']];
+const COL=['#19c9e6','#ff7a1a','#d23cff','#ff3148','#39d98a','#ffd21f','#7d8cff'];
+const KEY='paineis-zona-v1';
+const def=()=>({zones:[
+ {id:1,name:'Beco',color:COL[0],img:'',traits:['Paredes','Estreita']},
+ {id:2,name:'Telhado',color:COL[1],img:'',traits:['Borda alta']},
+ {id:3,name:'Rua',color:COL[2],img:'',traits:['Cobertura','Lotada']}
+]});
+let S=def(),show=false;
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({zones:S.zones.map(z=>({...z,img:''}))}))}catch(_){}}
+}
+
+/* Layouts: polígonos em % do palco, com as faixas pretas entre eles */
+const L={
+1:[[[0,0],[100,0],[100,100],[0,100]]],
+2:[[[0,0],[100,0],[100,41],[0,57]],[[0,59],[100,43],[100,100],[0,100]]],
+3:[[[0,0],[33.4,0],[29.4,100],[0,100]],[[34.6,0],[69.4,0],[65.4,100],[30.6,100]],[[70.6,0],[100,0],[100,100],[66.6,100]]],
+4:[[[0,0],[52.4,0],[49.5,48.4],[0,51.4]],[[53.6,0],[100,0],[100,45.4],[50.7,48.4]],[[0,52.6],[49.5,49.6],[46.4,100],[0,100]],[[50.7,49.6],[100,46.6],[100,100],[47.6,100]]],
+5:[[[0,0],[54.4,0],[51.4,44.3],[0,46.4]],[[55.6,0],[100,0],[100,42.4],[52.6,44.3]],[[0,47.6],[32.4,46.3],[29.4,100],[0,100]],[[33.6,46.2],[67.4,44.9],[64.4,100],[30.6,100]],[[68.6,44.9],[100,43.6],[100,100],[65.6,100]]],
+6:[[[0,0],[33.4,0],[31.4,48.1],[0,49.4]],[[34.6,0],[67.4,0],[65.4,46.8],[32.6,48.1]],[[68.6,0],[100,0],[100,45.4],[66.6,46.8]],[[0,50.6],[31.4,49.3],[29.4,100],[0,100]],[[32.6,49.3],[65.4,48.0],[63.4,100],[30.6,100]],[[66.6,48.0],[100,46.6],[100,100],[64.6,100]]]
+};
+const mob=()=>matchMedia('(max-width:700px)').matches;
+function stack(n){ /* celular: empilhado com cortes inclinados */
+  const out=[],h=100/n,g=.8,sl=Math.min(6,h*.25);
+  for(let i=0;i<n;i++){
+    const t=i*h,b=(i+1)*h,odd=i%2;
+    const tl=i?t+(odd?sl:0)+g:0, tr=i?t+(odd?0:sl)+g:0;
+    const bl=i<n-1?b+(odd?0:sl)-g:100, br=i<n-1?b+(odd?sl:0)-g:100;
+    out.push([[0,tl],[100,tr],[100,br],[0,bl]]);
+  }
+  return out;
+}
+function place(el,poly){
+  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0,h=y1-y0;
+  el.style.left=x0+'%';el.style.top=y0+'%';el.style.width=w+'%';el.style.height=h+'%';
+  el.style.clipPath=poly.length&&w&&h?`polygon(${poly.map(([x,y])=>`${((x-x0)/w*100).toFixed(2)}% ${((y-y0)/h*100).toFixed(2)}%`).join(',')})`:'none';
+}
+function frame(){
+  const n=S.zones.length,m=mob()&&n>1,polys=m?stack(n):L[n];
+  $('stage').style.height=m&&!show?(n*230)+'px':'';
+  [...$('stage').children].forEach((el,i)=>place(el,polys[i]));
+}
+addEventListener('resize',()=>frame());
+function stage(){
+  $('stage').innerHTML=S.zones.map(z=>`<div class="pn" style="--c:${z.color}">
+    <div class="in">${z.img?`<img src="${z.img}" alt="">`:`<div class="wm">域</div>`}
+      <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
+      <div class="tr">${z.traits.map(t=>`<div class="tg"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
+      <div class="nm">${esc(z.name)}</div>
+    </div></div>`).join('');
+  frame();
+}
+
+function editor(){
+  $('ed').innerHTML=S.zones.map((z,i)=>`<div class="card" style="--c:${z.color}" data-i="${i}">
+    <div><label class="t" for="n${z.id}">Nome da zona</label><input type="text" id="n${z.id}" data-f="name" value="${esc(z.name)}" maxlength="24"></div>
+    <div class="file"><label>${z.img?'Trocar arte':'Escolher arte'}<input type="file" accept="image/*" data-f="img"></label>${z.img?`<button class="b" data-a="noimg">Tirar arte</button>`:''}</div>
+    <div><span class="t" style="font-size:13px;color:var(--mute)">Cor</span><div class="cols">${COL.map(c=>`<button style="--k:${c}" data-a="col" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${z.color===c}"></button>`).join('')}</div></div>
+    <div><span class="t" style="font-size:13px;color:var(--mute)">Características</span><div class="trs">${TR.map(([k,n])=>`<button data-a="tr" data-t="${n}" aria-pressed="${z.traits.includes(n)}"><span class="kj">${k}</span>${n}</button>`).join('')}</div></div>
+    <div class="row">
+      <span>${i>0?`<button class="b" data-a="left" aria-label="Mover pra esquerda">←</button>`:''}${i<S.zones.length-1?` <button class="b" data-a="right" aria-label="Mover pra direita">→</button>`:''}</span>
+      ${S.zones.length>1?`<button class="b" data-a="del">Remover</button>`:''}
+    </div>
+  </div>`).join('');
+  $('add').disabled=S.zones.length>=6;
+}
+
+function all(){stage();editor();save();window.claude?.hot?.snapshot?.(()=>S)}
+
+$('ed').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=+b.closest('.card').dataset.i,z=S.zones[i],a=b.dataset.a;
+  if(a==='col')z.color=b.dataset.c;
+  if(a==='tr'){const t=b.dataset.t;z.traits=z.traits.includes(t)?z.traits.filter(x=>x!==t):[...z.traits,t].slice(-3)}
+  if(a==='noimg')z.img='';
+  if(a==='del')S.zones.splice(i,1);
+  if(a==='left'&&i>0)[S.zones[i-1],S.zones[i]]=[S.zones[i],S.zones[i-1]];
+  if(a==='right'&&i<S.zones.length-1)[S.zones[i+1],S.zones[i]]=[S.zones[i],S.zones[i+1]];
+  all();
+});
+$('ed').addEventListener('input',e=>{
+  const t=e.target;if(t.dataset.f!=='name')return;
+  S.zones[+t.closest('.card').dataset.i].name=t.value;stage();save();window.claude?.hot?.snapshot?.(()=>S);
+});
+$('ed').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.f!=='img'||!t.files[0])return;
+  const i=+t.closest('.card').dataset.i,f=t.files[0],r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{
+    const m=1100,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    S.zones[i].img=c.toDataURL('image/jpeg',.85);all();};im.src=r.result;};
+  r.readAsDataURL(f);
+});
+$('add').addEventListener('click',()=>{
+  if(S.zones.length>=6)return;
+  const id=Math.max(0,...S.zones.map(z=>z.id))+1;
+  S.zones.push({id,name:'Nova zona',color:COL[S.zones.length%COL.length],img:'',traits:[]});all();
+});
+const setShow=v=>{show=v;document.body.classList.toggle('show',v);frame();
+  if(v){try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(e){}}
+  else{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}};
+$('show').addEventListener('click',()=>setShow(true));
+$('exit').addEventListener('click',()=>setShow(false));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&show)setShow(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&show)setShow(false)});
+
+function start(d){
+  if(d&&Array.isArray(d.zones))S=d;
+  else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
+  stage();editor();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Árvore de Estilos</title>
+<meta name="claude:search" content="Protótipo de árvore de habilidades para um RPG inspirado em Jujutsu Kaisen. Cada estilo de luta, como Boxe, Karatê e Judô, tem três caminhos que saem de um centro em arcos concêntricos, com nós que se acendem ao serem aprendidos com Pontos de Treino. Painel de detalhes no canto e fundo animado com GIF opcional em baixa opacidade, estilo árvore de talentos de videogame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09080c;--panel:rgba(14,12,19,.86);--line:#2c2936;--ink:#f1edf6;--mute:#9d97aa;--c0:#19c9e6;--c1:#ff7a1a;--c2:#d23cff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.kj{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,label:focus-within{outline:3px solid #3f7bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 20px 10px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0}
+header p{margin:4px 0 0;color:var(--mute)}
+.tabs{max-width:1240px;margin:0 auto;padding:6px 20px 14px;display:flex;gap:8px;overflow-x:auto}
+.tabs button{flex:none;display:flex;align-items:center;gap:8px;background:#15131b;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:8px 14px;min-height:44px}
+.tabs button .kj{font-size:22px;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tabs button[aria-selected=true] .kj{color:var(--bg)}
+</style>
+<header>
+  <div>
+    <h1>Árvore de Estilos</h1>
+    <p>Protótipo do guia digital. Clique num nó pra ver a habilidade aqui embaixo.</p>
+  </div>
+</header>
+<nav class="tabs" id="tabs" role="tablist" aria-label="Estilos"></nav>
+
+<style>
+.stage{position:relative;max-width:1240px;margin:0 auto;border-block:1px solid var(--line);overflow:hidden;background:radial-gradient(70% 90% at 30% 50%,#1b1826,#09080c 75%)}
+.bg{position:absolute;inset:0;pointer-events:none}
+.bg .anim{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 20% 50%,color-mix(in srgb,var(--pc) 60%,transparent) 0 .5deg,transparent .5deg 6deg);opacity:.12;animation:spin 60s linear infinite;-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 90%);mask:radial-gradient(closest-side,transparent 20%,#000 90%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bg .gif{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;filter:grayscale(1) contrast(1.3)}
+.bg .tint{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 80%,color-mix(in srgb,var(--pc) 35%,transparent),transparent 70%);mix-blend-mode:screen}
+.bg .wm{position:absolute;right:3%;bottom:-6%;font-size:min(46vw,420px);line-height:1;color:rgba(255,255,255,.035)}
+svg{position:relative;display:block;width:100%;height:auto}
+.web{stroke:rgba(255,255,255,.07);stroke-width:1.2}
+.ln{fill:none;stroke:rgba(255,255,255,.28);stroke-width:2}
+.ln.on{stroke:var(--k);stroke-width:5;filter:drop-shadow(0 0 6px var(--k))}
+.nd{cursor:pointer}
+.nd circle.o{fill:#0e0c13;stroke:rgba(255,255,255,.45);stroke-width:2.5;transition:r .2s}
+.nd.lock{cursor:default}
+.nd.lock circle.o{stroke:rgba(255,255,255,.22);fill:#0b0a0f}
+.nd.av circle.o{stroke:#fff}
+.nd.on circle.o{fill:var(--k);stroke:#fff;filter:drop-shadow(0 0 10px var(--k))}
+.nd.sel circle.h{stroke:var(--k);stroke-width:3;fill:none}
+.nd text{fill:#fff;font-family:"Shippori Mincho B1",serif;font-size:22px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.lock text{fill:rgba(255,255,255,.25)}
+.nd.on text{fill:#000}
+.lb{fill:var(--mute);font-size:14px;font-weight:700;font-family:"Zen Kaku Gothic New",sans-serif}
+.lb.on{fill:#fff;font-weight:700}
+.pl{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-size:19px;fill:var(--k)}
+.og circle{fill:#0e0c13;stroke:#fff;stroke-width:3}
+.og text{fill:#fff;font-family:"Shippori Mincho B1",serif;font-size:46px;text-anchor:middle;dominant-baseline:central}
+.info{position:relative;margin:0 auto;max-width:760px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--k,#fff);border-radius:12px;padding:16px 18px;backdrop-filter:blur(4px)}
+.info h2{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;font-size:24px;line-height:1.15;margin:4px 0 6px}
+.info .pth{font-size:13px;color:var(--k,var(--mute));font-weight:700}
+.info .meta{font-size:13px;color:var(--mute);margin-bottom:8px}
+.info p{margin:0 0 12px;font-size:15px}
+.info b{color:#fff}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+.act button,.act label{border:1px solid var(--line);background:#1b1924;color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;font-size:14px;display:inline-flex;align-items:center}
+.act button.go{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.act button:disabled{opacity:.45;cursor:default}
+.act input{position:absolute;opacity:0;width:1px;height:1px}
+.pts{flex:none;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.pts .n{font-family:"Shippori Mincho B1",serif;font-size:40px;line-height:1;color:#fff}
+.pts .t{font-size:12px;color:var(--mute);border-top:2px solid var(--c1);padding-top:4px;margin-top:4px}
+.pts .ctl{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.pts .ctl button{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:#1b1924;color:var(--ink)}
+.below{max-width:1240px;margin:0 auto;padding:14px 20px 0;display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.below .info{flex:1 1 320px;margin:0;max-width:none}
+
+</style>
+<section class="stage" id="stage" aria-label="Árvore">
+  <div class="bg" id="bg"></div>
+  <svg id="svg" viewBox="0 0 1000 640" role="img" aria-label="Árvore de habilidades do estilo"></svg>
+</section>
+
+<style>
+.foot{max-width:1240px;margin:0 auto;padding:14px 20px 50px;color:var(--mute);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:14px 22px;margin-bottom:8px;font-size:14px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
+.legend .a::before{background:#0e0c13}
+.legend .b::before{background:var(--c1);box-shadow:0 0 8px var(--c1)}
+.legend .c::before{border:2px dashed rgba(255,255,255,.3)}
+</style>
+<div class="below"><div class="info" id="info"></div>
+<div class="pts"><div class="n" id="pn">3</div><div class="t">Pontos de Treino</div>
+    <div class="ctl"><button id="pm" aria-label="Menos um ponto">−</button><button id="pp" aria-label="Mais um ponto">+</button><button id="rs" aria-label="Esquecer tudo" style="width:auto;padding:0 10px">Zerar</button></div></div>
+</div>
+<section class="foot">
+  <div class="legend"><span class="a">Disponível</span><span class="b">Aprendido</span><span class="c">Ainda não escrito</span></div>
+  <p>Regras: o nível 2 de um caminho exige o nível 1 do mesmo caminho, e cada nó custa pontos igual ao nível. No site final, cada habilidade pode ter um GIF de fundo, escolhido pelo mestre.</p>
+</section>
+
+<script>
+{
+const D=[{"name": "Boxe", "kj": "拳", "concept": "Pés leves, guarda alta, combinações rápidas.", "per": "Luta", "paths": [{"icon": "🥊", "name": "Pugilista", "desc": "Força, pressão e nocaute.", "nodes": [{"lv": 1, "name": "Afundar a Mão", "fx": "uma vez por turno, quando um soco seu acertar, o dano usa o **dado maior** (no lugar do menor), e o alvo **não pode usar Revestir** contra esse golpe."}, {"lv": 2, "name": "Faro de Sangue", "fx": "seus socos ganham **+1 pra acertar alvos Feridos**. Quando um soco seu deixa um alvo **Ferido**, ele fica **Zonzo** por 2 rodadas."}]}, {"icon": "🛡️", "name": "Guarda Baixa", "desc": "Contra-ataque e provocação.", "nodes": [{"lv": 1, "name": "Esquiva Afiada", "fx": "você **Esquiva** (速 Agilidade + Reflexos) com **vantagem**."}, {"lv": 2, "name": "Isca", "fx": "quando for atacado corpo a corpo, você pode **não defender**. Se o ataque **não passar do seu Valor de Isca**, ele erra e você dá um **soco de graça** com o **dado maior** no dano. Se passar, você leva o golpe sem defesa. **Valor de Isca = metade da soma das faces de Agilidade e Reflexos** (d6 + d6 = 6; d8 + d6 = 7; d8 + d8 = 8). Anote na ficha."}]}, {"icon": "🌀", "name": "Peek-a-boo", "desc": "Esquiva rítmica e agressão por dentro.", "nodes": [{"lv": 1, "name": "Pêndulo", "fx": "cada esquiva bem-sucedida te dá **+1 no próximo ataque**, acumulando até +2, até o fim do seu próximo turno."}, {"lv": 2, "name": "Dempsey Roll", "fx": "Passiva. cada soco **seguido** que acerta o mesmo alvo soma **+1 de dano acumulativo** (2º soco +1, 3º +2, 4º +3...), **sem limite**. A sequência continua entre turnos e **zera** se você errar, trocar de alvo ou a cena acabar."}]}]}, {"name": "Karatê", "kj": "空", "concept": "A mão vazia. Disciplina, precisão e um golpe que decide a luta.", "per": "Luta", "paths": [{"icon": "🎯", "name": "Shotokan", "desc": "Distância, golpes lineares e o golpe único que decide tudo.", "nodes": [{"lv": 1, "name": "Ikken Hissatsu", "fx": "\"um golpe, uma vitória\". se for o **único ataque do seu turno**, o ataque tem **vantagem**, e o dano usa o **dado maior** (no lugar do menor). É precisão, não força bruta."}, {"lv": 2, "name": "Zanshin", "fx": "quando o Ikken Hissatsu **acerta**, você escolhe: o alvo fica **No chão** ou é **empurrado pra uma zona vizinha**. Quando **erra**, você ganha **+2 na próxima defesa** (você nunca baixa a guarda)."}]}, {"icon": "🪨", "name": "Kyokushin", "desc": "Contato pleno. Apanhar, aguentar e devolver.", "nodes": [{"lv": 1, "name": "Corpo Condicionado", "fx": "Passiva. todo golpe corpo a corpo que você recebe causa **−1 de dano**, sem gastar EA."}, {"lv": 2, "name": "Osu!", "fx": "Passiva. enquanto estiver **Ferido**, a redução do Corpo Condicionado sobe pra **−2**, e seus socos e chutes ganham **+1 de dano**."}]}, {"icon": "☯️", "name": "Goju-ryu", "desc": "Duro e suave. Respiração, defesa curta e energia no contra-ataque.", "nodes": [{"lv": 1, "name": "Respiração Sanchin", "fx": "enquanto estiver em **Guarda**, você **não pode ser derrubado nem empurrado** e ganha **+1 a mais pra Aparar** (+3 no total)."}, {"lv": 2, "name": "Tensho", "fx": "quando você **Apara com sucesso**, seu próximo ataque contra esse inimigo (até o fim do seu próximo turno) é um **golpe reforçado de graça**: +1d4 de dano e Dado Negro, **sem gastar EA**."}]}]}, {"name": "Judô", "kj": "柔", "concept": "O caminho suave. Usar a força do outro contra ele.", "per": "Luta", "paths": [{"icon": "🌪️", "name": "Nage-waza (projeção)", "desc": "Usar o impulso do inimigo e transformar uma queda em duas.", "nodes": [{"lv": 1, "name": "Tomoe Nage", "fx": "uma vez por rodada, quando um inimigo **entra na sua zona**, você pode tentar **Derrubar** esse inimigo **sem gastar ação**, usando o impulso dele. Você **rola normalmente** contra a defesa dele."}, {"lv": 2, "name": "Uchi Mata", "fx": "quando você derruba um alvo, pode **jogá-lo contra outro inimigo** na mesma zona: **os dois ficam No chão** e os dois sofrem o **dado menor** da sua rolagem como dano."}]}, {"icon": "🔒", "name": "Katame-waza (imobilização)", "desc": "Agarrar, prender e apertar até acabar.", "nodes": [{"lv": 1, "name": "Osaekomi", "fx": "quem tenta se soltar do seu agarrão rola com **−2**, e você pode **Andar arrastando** o alvo Agarrado."}, {"lv": 2, "name": "Shime-waza (estrangulamento)", "fx": "no começo do seu turno, um alvo **Agarrado** por você perde **1d4 PV**. Se ele estiver **Ferido**, também fica **Atordoado**."}]}, {"icon": "🔄", "name": "Kaeshi-waza (contra-ataque)", "desc": "Esperar o golpe e devolvê-lo.", "nodes": [{"lv": 1, "name": "Kuzushi", "fx": "quando você **Apara com sucesso** um ataque corpo a corpo, o atacante fica **No chão**."}, {"lv": 2, "name": "Kaeshi", "fx": "quando você **Apara com sucesso**, o atacante também **sofre o dano do próprio golpe**: o **dado menor** do ataque dele (sem somar nada)."}]}]}, {"name": "Sumô", "kj": "相", "concept": "Peso, base e impacto. Ninguém tira um rikishi do lugar.", "per": "Luta", "paths": [{"icon": "👐", "name": "Oshi-zumō (empurrar)", "desc": "Mãos abertas, pressão pra frente, ninguém fica parado na sua frente.", "nodes": [{"lv": 1, "name": "Tsuppari", "fx": "quando um golpe desarmado seu acerta, você pode **empurrar o alvo pra uma zona vizinha**, além do dano."}, {"lv": 2, "name": "Oshidashi", "fx": "quando você empurra um alvo, pode **ir junto** (Andar sem gastar ação). Vale a regra de **Empurrão** (mover, prensar na parede ou jogar pela borda)"}]}, {"icon": "🎗️", "name": "Yotsu-zumō (o cinto)", "desc": "Agarrar pelo cinto e não soltar mais.", "nodes": [{"lv": 1, "name": "Mawashi", "fx": "seus agarrões **causam dano** como um soco (**dado menor + metade da Força**), além de deixar o alvo Agarrado. Dá pra **reforçar** (+1d4 e Dado Negro)."}, {"lv": 2, "name": "Dois Braços", "fx": "você pode manter **dois inimigos Agarrados ao mesmo tempo**, um em cada braço."}]}, {"icon": "🏔️", "name": "Rikishi (o corpo)", "desc": "O tanque. Um corpo que é muralha pros aliados.", "nodes": [{"lv": 1, "name": "Corpo de Rikishi", "fx": "+4 PV máximos**."}, {"lv": 2, "name": "Montanha", "fx": "se você **não andou** no seu turno, até o seu próximo turno ninguém te **derruba, empurra nem agarra**, e os aliados na sua zona ganham **+1 nas defesas contra ataques à distância**."}]}]}, {"name": "Kung Fu", "kj": "武", "concept": "Estilos inspirados em animais e em mestres excêntricos. Fluidez e imprevisibilidade.", "per": "Luta", "paths": [{"icon": "🐯", "name": "Tigre", "desc": "Força bruta e garras que rasgam.", "nodes": [{"lv": 1, "name": "Garra de Tigre", "fx": "quando seu golpe desarmado acerta um alvo **Ferido**, ele também fica **Sangrando**."}, {"lv": 2, "name": "Salto do Tigre", "fx": "se você estiver numa zona com **Borda alta** ou **Paredes**, pode usar o impulso pra **saltar na zona vizinha e atacar desarmado** com **1 ação só**. Esse ataque tem **vantagem**. Uma vez por turno"}]}, {"icon": "🦗", "name": "Louva-a-deus", "desc": "Prender os braços do inimigo e bater onde ele não pode se defender.", "nodes": [{"lv": 1, "name": "Gancho do Louva-a-deus", "fx": "você pode **Aparar com 速 Agilidade + Luta**. Quando apara com sucesso, o atacante fica **Agarrado** por você."}, {"lv": 2, "name": "Pontos Fracos", "fx": "seus ataques contra um alvo **Agarrado** por você têm **vantagem**."}]}, {"icon": "🍶", "name": "Bêbado (Zui Quan)", "desc": "Cambaleante, imprevisível e impossível de ler.", "nodes": [{"lv": 1, "name": "Passos Cambaleantes", "fx": "a **Blitz** não funciona contra você, e estar **No chão** não te dá −2 nas defesas."}, {"lv": 2, "name": "Imprevisível", "fx": "no começo do seu turno, role **1d4**. Com 1 ou 2, você ganha **+1 nos ataques**. Com 3 ou 4, ganha **+1 nas defesas**. Dura até o seu próximo turno."}]}]}, {"name": "Taekwondo", "kj": "脚", "concept": "O caminho dos pés. Chutes altos, giros e mobilidade.", "per": "Luta", "paths": [{"icon": "🌀", "name": "Dollyo (giros)", "desc": "Bater e sair. Ninguém consegue segurar quem não fica parado.", "nodes": [{"lv": 1, "name": "Bate e Sai", "fx": "quando um chute seu acerta, você pode **Andar pra uma zona vizinha sem gastar ação**."}, {"lv": 2, "name": "Giro de 360", "fx": "ataque de **2 ações** contra **todos os inimigos na sua zona**. Você rola uma vez, e cada um defende. Dano: **dado menor + metade da Agilidade**."}]}, {"icon": "⚡", "name": "Competição", "desc": "Velocidade de quem treinou pra marcar ponto antes do outro piscar.", "nodes": [{"lv": 1, "name": "Tempo de Reação", "fx": "sua iniciativa tem **vantagem**, e no **primeiro turno de cada combate** você tem **4 ações**."}, {"lv": 2, "name": "Chute Duplo", "fx": "uma vez por turno, quando um chute seu acerta, você pode **chutar outro inimigo da mesma zona sem gastar ação**, com **desvantagem**."}]}, {"icon": "🦵", "name": "Distância", "desc": "Os pés alcançam mais longe que os punhos. Quem quer chegar perto paga por isso.", "nodes": [{"lv": 1, "name": "Pernas Longas", "fx": "quando seu chute acerta, o alvo fica **Afastado** de você"}, {"lv": 2, "name": "Muralha de Chutes", "fx": "uma vez por rodada, quando um inimigo **Afastado** de você gasta a ação pra **Encurtar**, você **chuta ele de graça** no caminho."}]}]}, {"name": "Lâminas", "kj": "刀", "concept": "Facas, tantō, katana, nodachi. O fio decide a luta.", "per": "Armas", "paths": [{"icon": "⚡", "name": "Iaijutsu (o saque)", "desc": "A luta acaba no momento em que a lâmina sai da bainha.", "nodes": [{"lv": 1, "name": "Saque Relâmpago", "fx": "sacar e atacar são **uma ação só**. Se a lâmina estava **embainhada** no começo do seu turno, esse ataque tem **vantagem**."}, {"lv": 2, "name": "Nōtō (embainhar)", "fx": "embainhar a lâmina **não gasta ação** (normalmente custa 1 ação, como Interagir), e o ataque do Saque Relâmpago que acerta deixa o alvo **Sangrando**."}]}, {"icon": "🗡️", "name": "Kenjutsu (esgrima)", "desc": "A esgrima clássica das escolas de espada. Postura e técnica.", "nodes": [{"lv": 1, "name": "Kamae (postura)", "fx": "no começo do seu turno, escolha uma postura até o próximo turno: **Jōdan** (+1 de dano com lâmina) ou **Chūdan** (+1 pra Aparar com lâmina)."}, {"lv": 2, "name": "Desarmar", "fx": "quando seu ataque com lâmina acerta, você pode, **no lugar do dano**, fazer a arma do alvo **cair** na zona. Pegar de volta custa 1 ação (Interagir)."}]}, {"icon": "⚔️", "name": "Nitōryū (duas lâminas)", "desc": "Uma lâmina em cada mão. Ataque e defesa ao mesmo tempo.", "nodes": [{"lv": 1, "name": "Duas Lâminas", "fx": "com uma lâmina **Leve** em cada mão, uma vez por turno, depois de atacar com uma, você ataca com a outra **sem gastar ação** (o dano usa o dado menor)."}, {"lv": 2, "name": "Guarda Cruzada", "fx": "com duas lâminas, sua **Guarda** dá **+3** nas defesas (no lugar de +2), e você pode **Aparar ataques à distância**."}]}]}, {"name": "Hastes", "kj": "棒", "concept": "Bō, yari, naginata. Quem controla a distância controla a luta.", "per": "Armas", "paths": [{"icon": "🔱", "name": "Yari (lança)", "desc": "A ponta chega antes de tudo. Ninguém se aproxima sem permissão.", "nodes": [{"lv": 1, "name": "Ponta da Lança", "fx": "quando seu ataque com a haste acerta, o alvo fica **Afastado** de você."}, {"lv": 2, "name": "Empalar", "fx": "quando seu ataque com a haste acerta um alvo que está **Afastado** de você, ele também fica **Sangrando**."}]}, {"icon": "🪵", "name": "Bō (bastão)", "desc": "Sem fio, só controle. Alavanca e equilíbrio.", "nodes": [{"lv": 1, "name": "Alavanca", "fx": "quando seu ataque com o bō acerta, além do dano, o alvo faz o **teste de zona Instável** (速 Agilidade + Acrobacia, Normal 7), **mesmo que a zona não seja Instável**. Se falhar, fica **No chão**. Se a zona **for** Instável, o teste tem desvantagem"}, {"lv": 2, "name": "Golpe nas Juntas", "fx": "quando você acerta um alvo **No chão**, ele também fica **Lento**."}]}, {"icon": "🌙", "name": "Naginata (lâmina longa)", "desc": "Cortes em arco que pegam mais de um inimigo.", "nodes": [{"lv": 1, "name": "Arco da Naginata", "fx": "uma vez por turno, quando seu ataque acerta, **um segundo inimigo da mesma zona** também precisa se defender do **mesmo resultado** da sua rolagem. Se falhar, sofre só o **dado menor** (sem somar nada)."}, {"lv": 2, "name": "Corte Baixo", "fx": "quando seu ataque com a naginata acerta, você pode cortar as pernas: o alvo fica **Lento**."}]}]}, {"name": "Arremesso", "kj": "投", "concept": "Kunai, shuriken, facas, pregos. Acertar antes de ser alcançado.", "per": "Pontaria", "paths": [{"icon": "🌑", "name": "Sombra (o ponto cego)", "desc": "Atacar de onde ninguém vê.", "nodes": [{"lv": 1, "name": "Ponto Cego", "fx": "seus arremessos feitos de uma zona **Escura** ou com **Cobertura** têm **vantagem**"}, {"lv": 2, "name": "Kunai no Olho", "fx": "quando seu arremesso acerta um alvo **Ferido**, ele fica **Cego** até o fim do seu próximo turno."}]}, {"icon": "🎯", "name": "Apoio (abrir caminho pro grupo)", "desc": "O arremessador não precisa derrubar ninguém: ele prepara a luta pros outros.", "nodes": [{"lv": 1, "name": "Abrir a Blitz", "fx": "seus arremessos **contam pra Blitz mesmo quando erram**. Um arremesso seu já deixa o alvo com −2 pros próximos atacantes"}, {"lv": 2, "name": "Fogo de Supressão", "fx": "1 ação. Escolha um inimigo que você consegue ver. Até o seu próximo turno, se ele **Andar** ou **Encurtar**, você faz um **arremesso de graça** contra ele."}]}, {"icon": "呪", "name": "Lâmina Viva (energia no projétil)", "desc": "Arremessos carregados de energia amaldiçoada.", "nodes": [{"lv": 1, "name": "Retorno", "fx": "seus arremessos **reforçados voltam pra sua mão**. Você nunca fica sem a arma e não precisa sacar de novo."}, {"lv": 2, "name": "Detonar", "fx": "uma vez por turno, quando um arremesso reforçado acerta, gaste **+1 EA** pra ele explodir: o alvo fica **Surdo** até o fim do seu próximo turno e é **empurrado** (regra de Empurrão: mover, prensar ou jogar pela borda)"}]}]}];
+const PC=['var(--c0)','var(--c1)','var(--c2)'];
+const O=[90,320],LX=[230,375,520,665,810],LY=[130,320,510];
+const rnd=(a)=>{const x=Math.sin(a*12.9898)*43758.5453;return x-Math.floor(x)};
+const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=t=>{t=String(t);t=t.replace(/^(\*\*)?([a-zà-ú])/,(m,b,c)=>(b||'')+c.toUpperCase()).replace(/\. ([a-zà-ú])/g,(m,c)=>'. '+c.toUpperCase());return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
+let S={st:0,sel:null,pts:3,learn:{}},gifs={};
+const key=(s,p,l)=>`${s}|${p}|${l}`;
+const pos=(p,l)=>{const sd=S.st*100+p*10+l;return[LX[l-1]+(rnd(sd)-.5)*50,LY[p]+(rnd(sd+.5)-.5)*70]};
+const node=(p,l)=>D[S.st].paths[p]?.nodes.find(n=>n.lv===l);
+const has=(p,l)=>!!S.learn[key(S.st,p,l)];
+const canLearn=(p,l)=>node(p,l)&&!has(p,l)&&(l===1||has(p,l-1))&&S.pts>=l;
+
+function tabs(){
+  $('tabs').innerHTML=D.map((d,i)=>`<button role="tab" aria-selected="${i===S.st}" data-i="${i}"><span class="kj">${d.kj}</span>${d.name}</button>`).join('');
+}
+function svg(){
+  const d=D[S.st];let h='';
+  /* fios da teia: decorativos, não são pré-requisitos */
+  for(let l=1;l<=5;l++){for(let p=0;p<2;p++){const A=pos(p,l),B=pos(p+1,l);h+=`<line class="web" data-a="${p},${l}" data-b="${p+1},${l}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;}
+    if(l<5)for(let p=0;p<3;p++){const q=p+(l%2?1:-1);if(q<0||q>2)continue;const A=pos(p,l),B=pos(q,l+1);h+=`<line class="web" data-a="${p},${l}" data-b="${q},${l+1}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;}}
+  d.paths.forEach((pt,p)=>{
+    const k=PC[p];
+    for(let l=1;l<=5;l++){const A=l===1?O:pos(p,l-1),B=pos(p,l),on=has(p,l);
+      h+=`<line class="ln ${on?'on':''}" style="--k:${k}" data-a="${l===1?'o':p+','+(l-1)}" data-b="${p},${l}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;}
+  });
+  d.paths.forEach((pt,p)=>{
+    const k=PC[p],n5=pos(p,5);
+    h+=`<text class="pl" style="--k:${k}" data-n="${p},5" data-dx="34" data-dy="6" x="${n5[0]+34}" y="${n5[1]+6}" text-anchor="start">${esc(pt.name.replace(/\s*\(.*\)/,''))}</text>`;
+    for(let l=1;l<=5;l++){const [x,y]=pos(p,l),n=node(p,l),on=has(p,l),sel=S.sel&&S.sel[0]===p&&S.sel[1]===l;
+      const cls=!n?'lock':on?'on':(l===1||has(p,l-1))?'av':'';const r=n?(sel?33:29):17;
+      h+=`<g class="nd ${cls} ${sel?'sel':''}" style="--k:${k}" data-p="${p}" data-l="${l}" ${n?'tabindex="0" role="button"':''} aria-label="${n?esc(n.name):'Nível '+l+', ainda não escrito'}">
+        ${sel?`<circle class="h" data-n="${p},${l}" cx="${x}" cy="${y}" r="40"/>`:''}<circle class="o" data-n="${p},${l}" cx="${x}" cy="${y}" r="${r}"/><text data-n="${p},${l}" x="${x}" y="${y}">${n?l:''}</text></g>`;
+      if(n)h+=`<text class="lb ${on?'on':''}" data-n="${p},${l}" data-dy="48" x="${x}" y="${y+48}" text-anchor="middle">${esc(n.name.length>20?n.name.slice(0,19)+'…':n.name)}</text>`;
+    }
+  });
+  h+=`<g class="og"><circle cx="${O[0]}" cy="${O[1]}" r="52"/><text x="${O[0]}" y="${O[1]-2}">${d.kj}</text></g>`;
+  $('svg').innerHTML=h;
+}
+/* flutuar: cada nó balança devagar e as linhas acompanham. Arrastar: puxa com resistência e volta como mola */
+const off=(p,l,t)=>{if(!motion)return[0,0];const ph=(S.st*7+p*3+l)*1.7;return[Math.sin(t*.6+ph)*5,Math.cos(t*.5+ph*1.3)*5]};
+let offs={},mouse=null,justDragged=false;
+const pull=id=>offs[id]||{x:0,y:0};
+const near=id=>{const [p,l]=id.split(',').map(Number);const o={x:0,y:0};[[p,l-1],[p,l+1]].forEach(([q,m])=>{if(m<1||m>5)return;const n=offs[q+','+m];if(n){o.x+=n.x*.3;o.y+=n.y*.3}});return o};
+const at=(id,t)=>{if(id==='o')return O;const [p,l]=id.split(',').map(Number),b=pos(p,l),o=off(p,l,t),d=pull(id),n=near(id);return[b[0]+o[0]+d.x+n.x,b[1]+o[1]+d.y+n.y]};
+function float(ts){
+  const t=ts/1000;
+  for(const id in offs){const o=offs[id];
+    o.vx=((o.vx||0)-o.x*.09)*.86;o.vy=((o.vy||0)-o.y*.09)*.86;o.x+=o.vx;o.y+=o.vy;
+    const m=Math.hypot(o.x,o.y);if(m>55){o.x*=55/m;o.y*=55/m}
+    if(Math.abs(o.x)<.05&&Math.abs(o.y)<.05&&Math.abs(o.vx)<.05&&Math.abs(o.vy)<.05)delete offs[id];}
+  $('svg').querySelectorAll('[data-n]').forEach(el=>{const [x,y]=at(el.dataset.n,t),dy=+(el.dataset.dy||0),dx=+(el.dataset.dx||0);
+    if(el.tagName==='circle'){el.setAttribute('cx',x);el.setAttribute('cy',y)}else{el.setAttribute('x',x+dx);el.setAttribute('y',y+dy)}});
+  $('svg').querySelectorAll('line[data-a]').forEach(el=>{const A=at(el.dataset.a,t),B=at(el.dataset.b,t);
+    el.setAttribute('x1',A[0]);el.setAttribute('y1',A[1]);el.setAttribute('x2',B[0]);el.setAttribute('y2',B[1])});
+  requestAnimationFrame(float);
+}
+const toSvg=e=>{const m=$('svg').getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
+/* ondas: o cursor empurra os nós por onde passa, na direção do movimento */
+$('svg').addEventListener('pointermove',e=>{
+  const [x,y]=toSvg(e);
+  if(mouse){const vx=x-mouse.x,vy=y-mouse.y;
+    for(let p=0;p<3;p++)for(let l=1;l<=5;l++){const [bx,by]=pos(p,l),d=Math.hypot(bx-x,by-y);if(d>160)continue;
+      const f=(1-d/160)**2,id=p+','+l,o=offs[id]||(offs[id]={x:0,y:0,vx:0,vy:0});
+      o.vx+=vx*f*.32;o.vy+=vy*f*.32;}}
+  mouse={x,y};
+});
+$('svg').addEventListener('pointerleave',()=>{mouse=null});
+
+requestAnimationFrame(float);
+function info(){
+  const d=D[S.st];
+  if(!S.sel){$('info').style.removeProperty('--k');$('info').innerHTML=`<div class="pth">${d.per}</div><h2>${esc(d.name)}</h2><p>${esc(d.concept)}</p><p class="meta">Três caminhos, cinco níveis. Escolha um nó.</p>`;return}
+  const [p,l]=S.sel,pt=d.paths[p],n=node(p,l),k=PC[p];
+  $('info').style.setProperty('--k',k);
+  let btn;
+  if(has(p,l))btn=`<button disabled>Aprendido ✓</button><button data-a="forget">Esquecer</button>`;
+  else if(l>1&&!has(p,l-1))btn=`<button disabled>Exige o nível ${l-1} de ${esc(pt.name.replace(/\s*\(.*\)/,''))}</button>`;
+  else btn=`<button class="go" data-a="learn" ${canLearn(p,l)?'':'disabled'}>Aprender (${l} ${l>1?'pontos':'ponto'})</button>`;
+  $('info').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>${esc(n.name)}</h2><div class="meta">Nível ${l} · custa ${l} ${l>1?'pontos':'ponto'}</div><p>${md(n.fx)}</p>
+    <div class="act">${btn}</div>`;
+}
+function bg(){
+  const s=S.sel,pc=s?PC[s[0]]:'var(--c1)',g=s&&gifs[key(S.st,s[0],s[1])];
+  $('stage').style.setProperty('--pc',pc);
+  $('bg').innerHTML=`${g?`<img class="gif" src="${g}" alt="">`:`<div class="anim"></div>`}<div class="tint"></div><div class="wm kj">${D[S.st].kj}</div>`;
+}
+function draw(){tabs();svg();info();bg();$('pn').textContent=S.pts;window.claude?.hot?.snapshot?.(()=>S)}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.st=+b.dataset.i;S.sel=null;draw()});
+const pick=e=>{if(justDragged)return;const g=e.target.closest('.nd');if(!g||g.classList.contains('lock'))return;S.sel=[+g.dataset.p,+g.dataset.l];draw()};
+$('svg').addEventListener('click',pick);
+$('svg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('info').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [p,l]=S.sel,k=key(S.st,p,l);
+  if(b.dataset.a==='learn'&&canLearn(p,l)){S.learn[k]=1;S.pts-=l}
+  if(b.dataset.a==='forget'&&has(p,l)){for(let x=5;x>=l;x--){const kk=key(S.st,p,x);if(S.learn[kk]){delete S.learn[kk];S.pts+=x}}}
+  draw()});
+$('pm').addEventListener('click',()=>{S.pts=Math.max(0,S.pts-1);draw()});
+$('pp').addEventListener('click',()=>{S.pts=Math.min(99,S.pts+1);draw()});
+$('rs').addEventListener('click',()=>{let back=0;Object.keys(S.learn).forEach(k=>{if(k.startsWith(S.st+'|')){back+=+k.split('|')[2];delete S.learn[k]}});S.pts+=back;draw()});
+
+function start(d){if(d&&typeof d.st==='number'&&d.learn){S={...S,...d}}draw()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
