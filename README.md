@@ -22,3 +22,13 @@ npm run dev
 ## Deploy
 
 Vercel, importando este repositório (preset **Vite**). Cada push na `main` atualiza o site.
+
+## GIFs de fundo da Árvore
+
+1. Coloque o GIF em `public/gifs/` (ex.: `boxe.gif`).
+2. Em `public/gifs/gifs.json`, escreva o nome do arquivo:
+   - em `"estilo"`, para o fundo do estilo inteiro;
+   - no nome de uma habilidade, para o fundo quando ela é selecionada.
+3. Commit + push. Campo vazio = sem GIF (aparecem os raios).
+
+Dica: GIFs leves (até ~3 MB) carregam rápido no celular.

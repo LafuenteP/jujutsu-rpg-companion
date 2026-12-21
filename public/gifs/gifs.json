@@ -1,0 +1,84 @@
+{
+  "_como_usar": "Coloque os GIFs nesta pasta (public/gifs) e escreva o nome do arquivo aqui. 'estilo' = fundo do estilo. Nome de habilidade = fundo quando ela é selecionada. Vazio = sem GIF (aparecem os raios).",
+  "Boxe": {
+    "estilo": "",
+    "Afundar a Mão": "",
+    "Faro de Sangue": "",
+    "Esquiva Afiada": "",
+    "Isca": "",
+    "Pêndulo": "",
+    "Dempsey Roll": ""
+  },
+  "Karatê": {
+    "estilo": "",
+    "Ikken Hissatsu": "",
+    "Zanshin": "",
+    "Corpo Condicionado": "",
+    "Osu!": "",
+    "Respiração Sanchin": "",
+    "Tensho": ""
+  },
+  "Judô": {
+    "estilo": "",
+    "Tomoe Nage": "",
+    "Uchi Mata": "",
+    "Osaekomi": "",
+    "Shime-waza (estrangulamento)": "",
+    "Kuzushi": "",
+    "Kaeshi": ""
+  },
+  "Sumô": {
+    "estilo": "",
+    "Tsuppari": "",
+    "Oshidashi": "",
+    "Mawashi": "",
+    "Dois Braços": "",
+    "Corpo de Rikishi": "",
+    "Montanha": ""
+  },
+  "Kung Fu": {
+    "estilo": "",
+    "Garra de Tigre": "",
+    "Salto do Tigre": "",
+    "Gancho do Louva-a-deus": "",
+    "Pontos Fracos": "",
+    "Passos Cambaleantes": "",
+    "Imprevisível": ""
+  },
+  "Taekwondo": {
+    "estilo": "",
+    "Bate e Sai": "",
+    "Giro de 360": "",
+    "Tempo de Reação": "",
+    "Chute Duplo": "",
+    "Pernas Longas": "",
+    "Muralha de Chutes": ""
+  },
+  "Lâminas": {
+    "estilo": "",
+    "Saque Relâmpago": "",
+    "Nōtō (embainhar)": "",
+    "Kamae (postura)": "",
+    "Desarmar": "",
+    "Duas Lâminas": "",
+    "Guarda Cruzada": ""
+  },
+  "Hastes": {
+    "estilo": "",
+    "Ponta da Lança": "",
+    "Empalar": "",
+    "Alavanca": "",
+    "Golpe nas Juntas": "",
+    "Arco da Naginata": "",
+    "Corte Baixo": ""
+  },
+  "Arremesso": {
+    "estilo": "",
+    "Ponto Cego": "",
+    "Kunai no Olho": "",
+    "Abrir a Blitz": "",
+    "Fogo de Supressão": "",
+    "Retorno": "",
+    "Detonar": ""
+  }
+}
