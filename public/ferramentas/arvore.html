@@ -46,7 +46,7 @@ header p{margin:4px 0 0;color:var(--mute)}
 <style>
 .stage{position:relative;max-width:1240px;margin:0 auto;border-block:1px solid var(--line);overflow:hidden;background:radial-gradient(70% 90% at 30% 50%,#1b1826,#09080c 75%)}
 .bg{position:absolute;inset:0;pointer-events:none;transform:translateZ(0)}
-.bg .anim{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 20% 50%,color-mix(in srgb,var(--pc) 60%,transparent) 0 .5deg,transparent .5deg 6deg);opacity:.12;animation:spin 60s linear infinite;-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 90%);mask:radial-gradient(closest-side,transparent 20%,#000 90%)}
+.bg .anim{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 20% 50%,color-mix(in srgb,var(--pc) 60%,transparent) 0 .5deg,transparent .5deg 6deg);opacity:.12;animation:spin 60s linear infinite;-webkit-mask:radial-gradient(closest-side,transparent 20%,#000 90%);mask:radial-gradient(closest-side,transparent 20%,#000 90%);will-change:transform;transform:translateZ(0);backface-visibility:hidden}
 @keyframes spin{to{transform:rotate(360deg)}}
 .bg .gif{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.16;filter:grayscale(1) contrast(1.3)}
 .bg .tint{position:absolute;inset:0;background:radial-gradient(70% 70% at 50% 80%,color-mix(in srgb,var(--pc) 35%,transparent),transparent 70%);opacity:.8}
@@ -158,36 +158,49 @@ function svg(){
   h+=`<g class="og"><circle cx="${O[0]}" cy="${O[1]}" r="52"/><text x="${O[0]}" y="${O[1]-2}">${d.kj}</text></g>`;
   $('svg').innerHTML=h;
 }
-/* flutuar: cada nó balança devagar e as linhas acompanham. Arrastar: puxa com resistência e volta como mola */
+/* flutuar: cada nó balança devagar e as linhas acompanham.
+   Ondas: o mouse empurra os nós por onde passa. Tudo calculado 1 vez por quadro. */
 const off=(p,l,t)=>{if(!motion)return[0,0];const ph=(S.st*7+p*3+l)*1.7;return[Math.sin(t*.6+ph)*5,Math.cos(t*.5+ph*1.3)*5]};
-let offs={},mouse=null,justDragged=false,els=null;
-const pull=id=>offs[id]||{x:0,y:0};
-const near=id=>{const [p,l]=id.split(',').map(Number);const o={x:0,y:0};[[p,l-1],[p,l+1]].forEach(([q,m])=>{if(m<1||m>5)return;const n=offs[q+','+m];if(n){o.x+=n.x*.3;o.y+=n.y*.3}});return o};
-const at=(id,t)=>{if(id==='o')return O;const [p,l]=id.split(',').map(Number),b=pos(p,l),o=off(p,l,t),d=pull(id),n=near(id);return[b[0]+o[0]+d.x+n.x,b[1]+o[1]+d.y+n.y]};
-function float(ts){
-  const t=ts/1000;
-  for(const id in offs){const o=offs[id];
-    o.vx=((o.vx||0)-o.x*.09)*.86;o.vy=((o.vy||0)-o.y*.09)*.86;o.x+=o.vx;o.y+=o.vy;
-    const m=Math.hypot(o.x,o.y);if(m>55){o.x*=55/m;o.y*=55/m}
-    if(Math.abs(o.x)<.05&&Math.abs(o.y)<.05&&Math.abs(o.vx)<.05&&Math.abs(o.vy)<.05)delete offs[id];}
-  if(!els||els.svg!==$('svg').firstElementChild){els={svg:$('svg').firstElementChild,n:[...$('svg').querySelectorAll('[data-n]')],l:[...$('svg').querySelectorAll('line[data-a]')]}}
-  els.n.forEach(el=>{const [x,y]=at(el.dataset.n,t),dy=+(el.dataset.dy||0),dx=+(el.dataset.dx||0);
-    if(el.tagName==='circle'){el.setAttribute('cx',x);el.setAttribute('cy',y)}else{el.setAttribute('x',x+dx);el.setAttribute('y',y+dy)}});
-  els.l.forEach(el=>{const A=at(el.dataset.a,t),B=at(el.dataset.b,t);
-    el.setAttribute('x1',A[0]);el.setAttribute('y1',A[1]);el.setAttribute('x2',B[0]);el.setAttribute('y2',B[1])});
-  requestAnimationFrame(float);
+let offs={},ptr=null,last=null,justDragged=false,els=null,prevT=0,visible=true;
+const PUSH=.12,MAXOFF=28,RAIO=150;
+function ondas(dt){
+  if(!ptr)return;
+  const m=$('svg').getScreenCTM();if(!m)return;
+  const q=new DOMPoint(ptr.x,ptr.y).matrixTransform(m.inverse()),x=q.x,y=q.y;
+  if(last){const vx=x-last.x,vy=y-last.y;
+    if(vx||vy)for(let p=0;p<3;p++)for(let l=1;l<=5;l++){const [bx,by]=pos(p,l),d=Math.hypot(bx-x,by-y);if(d>RAIO)continue;
+      const f=(1-d/RAIO)**2,id=p+','+l,o=offs[id]||(offs[id]={x:0,y:0,vx:0,vy:0});
+      o.vx+=vx*f*PUSH;o.vy+=vy*f*PUSH;}}
+  last={x,y};
 }
-const toSvg=e=>{const m=$('svg').getScreenCTM();if(!m)return[0,0];const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[p.x,p.y]};
-/* ondas: o cursor empurra os nós por onde passa, na direção do movimento */
-$('svg').addEventListener('pointermove',e=>{
-  const [x,y]=toSvg(e);
-  if(mouse){const vx=x-mouse.x,vy=y-mouse.y;
-    for(let p=0;p<3;p++)for(let l=1;l<=5;l++){const [bx,by]=pos(p,l),d=Math.hypot(bx-x,by-y);if(d>160)continue;
-      const f=(1-d/160)**2,id=p+','+l,o=offs[id]||(offs[id]={x:0,y:0,vx:0,vy:0});
-      o.vx+=vx*f*.32;o.vy+=vy*f*.32;}}
-  mouse={x,y};
-});
-$('svg').addEventListener('pointerleave',()=>{mouse=null});
+function float(ts){
+  requestAnimationFrame(float);
+  if(!visible)return;
+  const t=ts/1000,dt=Math.min(3,(ts-(prevT||ts))/16.67)||1;prevT=ts;
+  ondas(dt);
+  const k=1-Math.pow(1-.09,dt),damp=Math.pow(.86,dt);
+  for(const id in offs){const o=offs[id];
+    o.vx=(o.vx-o.x*k)*damp;o.vy=(o.vy-o.y*k)*damp;o.x+=o.vx*dt;o.y+=o.vy*dt;
+    const mm=Math.hypot(o.x,o.y);if(mm>MAXOFF){o.x*=MAXOFF/mm;o.y*=MAXOFF/mm}
+    if(Math.abs(o.x)<.05&&Math.abs(o.y)<.05&&Math.abs(o.vx)<.05&&Math.abs(o.vy)<.05)delete offs[id];}
+  if(!els||els.svg!==$('svg').firstElementChild){els={svg:$('svg').firstElementChild,
+    n:[...$('svg').querySelectorAll('[data-n]')].map(el=>({el,id:el.dataset.n,c:el.tagName==='circle',dx:+(el.dataset.dx||0),dy:+(el.dataset.dy||0)})),
+    l:[...$('svg').querySelectorAll('line[data-a]')].map(el=>({el,a:el.dataset.a,b:el.dataset.b}))}}
+  // posição de cada nó: 1 conta por nó por quadro
+  const P={o:O};
+  for(let p=0;p<3;p++)for(let l=1;l<=5;l++){const id=p+','+l,b=pos(p,l),o=off(p,l,t),d=offs[id]||{x:0,y:0};let nx=0,ny=0;
+    for(const m of [l-1,l+1]){const n=offs[p+','+m];if(n){nx+=n.x*.3;ny+=n.y*.3}}
+    P[id]=[b[0]+o[0]+d.x+nx,b[1]+o[1]+d.y+ny];}
+  for(const n of els.n){const [x,y]=P[n.id];
+    if(n.c){n.el.setAttribute('cx',x.toFixed(1));n.el.setAttribute('cy',y.toFixed(1))}else{n.el.setAttribute('x',(x+n.dx).toFixed(1));n.el.setAttribute('y',(y+n.dy).toFixed(1))}}
+  for(const n of els.l){const A=P[n.a],B=P[n.b];
+    n.el.setAttribute('x1',A[0].toFixed(1));n.el.setAttribute('y1',A[1].toFixed(1));n.el.setAttribute('x2',B[0].toFixed(1));n.el.setAttribute('y2',B[1].toFixed(1))}
+}
+// o mouse só guarda a posição; o cálculo acontece no quadro
+$('svg').addEventListener('pointermove',e=>{ptr={x:e.clientX,y:e.clientY}},{passive:true});
+$('svg').addEventListener('pointerleave',()=>{ptr=null;last=null});
+// pausa quando a árvore sai da tela
+if('IntersectionObserver' in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe($('svg'));
 
 requestAnimationFrame(float);
 function info(){
