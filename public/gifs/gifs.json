@@ -2,10 +2,10 @@
   "_como_usar": "Coloque os GIFs nesta pasta (public/gifs) e escreva o nome do arquivo aqui. 'estilo' = fundo do estilo. Nome de habilidade = fundo quando ela é selecionada. Vazio = sem GIF (aparecem os raios).",
   "Boxe": {
     "estilo": "",
-    "Afundar a Mão": "",
-    "Faro de Sangue": "",
+    "Afundar a Mão": "SocoPesado.gif",
+    "Faro de Sangue": "FaroDeSangue.gif",
     "Esquiva Afiada": "Esquivo.gif",
-    "Isca": "",
+    "Isca": "isca.gif",
     "Pêndulo": "IppoPendulo.gif",
     "Dempsey Roll": "Dempsey.gif"
   },
