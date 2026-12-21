@@ -31,4 +31,4 @@ Vercel, importando este repositório (preset **Vite**). Cada push na `main` atua
    - no nome de uma habilidade, para o fundo quando ela é selecionada.
 3. Commit + push. Campo vazio = sem GIF (aparecem os raios).
 
-Dica: GIFs leves (até ~3 MB) carregam rápido no celular.
+O build converte cada GIF em um MP4 leve (`public/gifs/_video/`, gerado sozinho, fora do git), já em preto e branco e apagado. Um GIF de 2 MB vira ~40 KB e roda liso. Pra converter na sua máquina: `npm run gifs`.
