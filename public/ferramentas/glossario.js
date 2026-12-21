@@ -1,4 +1,7 @@
-/* Glossário: deixa colorido todo termo de regra (condição, zona, regra) dentro de
+/* Glossário. Dois modos:
+   1) Texto: dentro de [data-glossario], cada termo vira uma palavra colorida.
+   2) Rótulo pronto: qualquer elemento com data-termo="Nome" ganha a explicação sem mudar o visual.
+   Glossário: deixa colorido todo termo de regra (condição, zona, regra) dentro de
    elementos com o atributo data-glossario. Mouse em cima, foco ou toque mostram a explicação.
    Os termos vêm de /data/glossario.json. Conteúdo que muda (painéis) é marcado de novo sozinho. */
 (() => {
@@ -73,8 +76,12 @@
     }
   }
 
+  const idx = (el) => el.dataset.termo !== undefined && /^\d+$/.test(el.dataset.termo) && el.classList.contains('termo')
+    ? +el.dataset.termo
+    : termos.findIndex((t) => t.nome.toLowerCase() === String(el.dataset.termo).toLowerCase())
+  const ALVO = '.termo,[data-termo]'
   const mostrar = (b) => {
-    const t = termos[+b.dataset.termo]
+    const t = termos[idx(b)]
     if (!t) return
     if (aberto && aberto !== b) aberto.setAttribute('aria-expanded', 'false')
     aberto = b
@@ -98,13 +105,15 @@
   }
 
   // mouse e teclado
-  document.addEventListener('pointerover', (e) => { const b = e.target.closest?.('.termo'); if (b && e.pointerType === 'mouse') mostrar(b) })
-  document.addEventListener('pointerout', (e) => { const b = e.target.closest?.('.termo'); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) esconder() })
-  document.addEventListener('focusin', (e) => { const b = e.target.closest?.('.termo'); if (b) mostrar(b) })
-  document.addEventListener('focusout', (e) => { if (e.target.closest?.('.termo')) esconder() })
+  document.addEventListener('pointerover', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse') mostrar(b) })
+  document.addEventListener('pointerout', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) esconder() })
+  document.addEventListener('focusin', (e) => { const b = e.target.closest?.(ALVO); if (b) mostrar(b) })
+  document.addEventListener('focusout', (e) => { if (e.target.closest?.(ALVO)) esconder() })
   // toque: abre/fecha; tocar fora fecha
   document.addEventListener('click', (e) => {
-    const b = e.target.closest?.('.termo')
+    const b = e.target.closest?.(ALVO)
+    // rótulo que já é um botão (ex.: ligar/desligar característica) continua funcionando normal
+    if (b && !b.classList.contains('termo') && b.matches('button,a,input,[data-a]')) { esconder(); return }
     if (b) { e.preventDefault(); e.stopPropagation(); aberto === b ? esconder() : mostrar(b); return }
     if (aberto) esconder()
   }, true)

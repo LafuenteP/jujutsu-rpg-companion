@@ -61,7 +61,7 @@ body.show .stage{height:100vh;min-height:0}
 .pn .wm{position:absolute;inset:0;display:grid;place-items:center;font-size:62cqmin;color:rgba(255,255,255,.08);font-family:"Shippori Mincho B1",serif;user-select:none}
 .pn .nm{position:absolute;left:12%;right:12%;bottom:9%;font-size:clamp(22px,13cqmin,64px);line-height:1;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 24px var(--c)}
 .tr{position:absolute;top:9%;right:12%;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.tg{display:flex;align-items:center;gap:8px;background:#fff;color:#000;border:3px solid #000;padding:3px 10px 3px 6px;transform:rotate(-3deg);box-shadow:4px 4px 0 #000}
+.tg{cursor:help;display:flex;align-items:center;gap:8px;background:#fff;color:#000;border:3px solid #000;padding:3px 10px 3px 6px;transform:rotate(-3deg);box-shadow:4px 4px 0 #000}
 .tg:nth-child(even){transform:rotate(2deg)}
 .tg .kj{font-size:clamp(20px,9cqmin,38px);line-height:1}
 .tg span{font-weight:700;font-size:13px}
@@ -148,7 +148,7 @@ function stage(){
   $('stage').innerHTML=S.zones.map(z=>`<div class="pn" style="--c:${z.color}">
     <div class="in">${z.img?`<img src="${z.img}" alt="">`:`<div class="wm">域</div>`}
       <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
-      <div class="tr">${z.traits.map(t=>`<div class="tg"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
+      <div class="tr">${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
       <div class="nm">${esc(z.name)}</div>
     </div></div>`).join('');
   frame();
@@ -159,7 +159,7 @@ function editor(){
     <div><label class="t" for="n${z.id}">Nome da zona</label><input type="text" id="n${z.id}" data-f="name" value="${esc(z.name)}" maxlength="24"></div>
     <div class="file"><label>${z.img?'Trocar arte':'Escolher arte'}<input type="file" accept="image/*" data-f="img"></label>${z.img?`<button class="b" data-a="noimg">Tirar arte</button>`:''}</div>
     <div><span class="t" style="font-size:13px;color:var(--mute)">Cor</span><div class="cols">${COL.map(c=>`<button style="--k:${c}" data-a="col" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${z.color===c}"></button>`).join('')}</div></div>
-    <div><span class="t" style="font-size:13px;color:var(--mute)">Características</span><div class="trs">${TR.map(([k,n])=>`<button data-a="tr" data-t="${n}" aria-pressed="${z.traits.includes(n)}"><span class="kj">${k}</span>${n}</button>`).join('')}</div></div>
+    <div><span class="t" style="font-size:13px;color:var(--mute)">Características</span><div class="trs">${TR.map(([k,n])=>`<button data-a="tr" data-t="${n}" data-termo="${n}" aria-pressed="${z.traits.includes(n)}"><span class="kj">${k}</span>${n}</button>`).join('')}</div></div>
     <div class="row">
       <span>${i>0?`<button class="b" data-a="left" aria-label="Mover pra esquerda">←</button>`:''}${i<S.zones.length-1?` <button class="b" data-a="right" aria-label="Mover pra direita">→</button>`:''}</span>
       ${S.zones.length>1?`<button class="b" data-a="del">Remover</button>`:''}
@@ -215,5 +215,6 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script src="/ferramentas/glossario.js"></script>
 </body>
 </html>
