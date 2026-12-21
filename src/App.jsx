@@ -1,6 +1,6 @@
 const ferramentas = [
   { kanji: '術', nome: 'Roleta de Técnica', desc: 'Escolha a origem, gire a roleta e monte os atributos.', href: '/ferramentas/roleta.html' },
-  { kanji: '拳', nome: 'Árvore de Estilos', desc: 'Os 9 estilos de luta e seus caminhos.', href: '/ferramentas/arvore.html' },
+  { kanji: '拳', nome: 'Árvore de Estilos', desc: 'Os 9 estilos de luta numa constelação. Dê zoom num estilo e aprenda as habilidades.', href: '/ferramentas/arvore.html' },
   { kanji: '域', nome: 'Painéis de Zona', desc: 'Monte o campo de batalha em zonas (uso do mestre).', href: '/ferramentas/zonas.html' },
 ]
 

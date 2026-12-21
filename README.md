@@ -23,12 +23,12 @@ npm run dev
 
 Vercel, importando este repositório (preset **Vite**). Cada push na `main` atualiza o site.
 
-## GIFs de fundo da Árvore
+## GIFs da Árvore
 
-1. Coloque o GIF em `public/gifs/` (ex.: `boxe.gif`).
+1. Coloque o GIF em `public/gifs/` (ex.: `dempsey.gif`).
 2. Em `public/gifs/gifs.json`, escreva o nome do arquivo:
-   - em `"estilo"`, para o fundo do estilo inteiro;
-   - no nome de uma habilidade, para o fundo quando ela é selecionada.
-3. Commit + push. Campo vazio = sem GIF (aparecem os raios).
+   - no nome de uma habilidade: aparece no quadradinho do painel quando ela é selecionada;
+   - em `"estilo"`: aparece quando o estilo está aberto e a habilidade não tem GIF próprio.
+3. Commit + push. Campo vazio = sem vídeo (aparece o kanji do estilo).
 
-O build converte cada GIF em um MP4 leve (`public/gifs/_video/`, gerado sozinho, fora do git), já em preto e branco e apagado. Um GIF de 2 MB vira ~40 KB e roda liso. Pra converter na sua máquina: `npm run gifs`.
+O build converte cada GIF em MP4 leve (`public/gifs/_video/`, gerado sozinho, fora do git): uma versão colorida pequena pro painel. Um GIF de 25 MB vira ~200 KB. Pra converter na sua máquina: `npm run gifs`.
