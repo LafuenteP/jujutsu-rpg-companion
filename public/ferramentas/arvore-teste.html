@@ -30,23 +30,36 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 .anel.d{stroke-dasharray:3 10;stroke:rgba(232,163,60,.35)}
 @keyframes gira{to{transform:rotate(360deg)}}
 .raio{stroke:rgba(232,163,60,.16);stroke-width:1.5}
-.ln{stroke:rgba(255,255,255,.18);stroke-width:2;fill:none}
-.ln.on{stroke:var(--k);stroke-width:3.5}
-.lg{stroke:var(--k);stroke-width:12;opacity:.18;stroke-linecap:round}
+.ln{stroke:rgba(255,255,255,.1);stroke-width:2;fill:none}
+.zoom .est.ativo .ln{stroke:rgba(255,255,255,.2)}
+.ln.on,.zoom .est.ativo .ln.on{stroke:var(--k);stroke-width:4}
+.lg{stroke:var(--k);stroke-width:14;opacity:.25;stroke-linecap:round}
 
 .est{cursor:pointer}
 .zoom .est{opacity:.12}
 .zoom .est.ativo{opacity:1}
-.hub circle.b{fill:#120f17;stroke:var(--gold);stroke-width:2.5}
-.hub circle.g{fill:var(--gold);opacity:.12}
-.hub text{fill:#fff;font-size:44px;text-anchor:middle;dominant-baseline:central}
+.hub circle.b{fill:#120f17;stroke:rgba(232,163,60,.35);stroke-width:2}
+.hub circle.g{fill:var(--gold);opacity:0}
+.hub text{fill:rgba(255,255,255,.45);font-size:44px;text-anchor:middle;dominant-baseline:central}
+/* estilo com algo aprendido: aceso */
+.est.tem .hub circle.b,.est.ativo .hub circle.b{stroke:var(--gold);stroke-width:2.5}
+.est.tem .hub circle.g{opacity:.16}
+.est.tem .hub text,.est.ativo .hub text{fill:#fff}
+.hub .nm{opacity:.55}.est.tem .hub .nm{opacity:1}
 .hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;fill:var(--gold);paint-order:stroke;stroke:#0b0910;stroke-width:7px;stroke-linejoin:round}
 .zoom .hub .nm{display:none}
 
 .nd{cursor:pointer}
-.nd circle.o{fill:#100d14;stroke:var(--k);stroke-width:2.5}
-.nd.lock circle.o{stroke:rgba(255,255,255,.22)}
-.nd.on circle.o{fill:var(--k);stroke:#fff}
+/* cor só pro que importa: aprendido (forte) e disponível (discreto, só no zoom) */
+.nd circle.o{fill:#100d14;stroke:rgba(255,255,255,.16);stroke-width:2}
+.nd text.n{opacity:.4}
+.nd.lock circle.o{stroke:rgba(255,255,255,.1)}
+.zoom .est.ativo .nd circle.o{stroke:rgba(255,255,255,.3)}
+.zoom .est.ativo .nd text.n{opacity:.7}
+.zoom .est.ativo .nd.disp circle.o{stroke:var(--k);stroke-width:2.5;stroke-dasharray:5 4}
+.zoom .est.ativo .nd.disp text.n{opacity:1}
+.nd.on circle.o{fill:var(--k);stroke:#fff;stroke-width:3;stroke-dasharray:none}
+.nd.on text.n{opacity:1}
 .nd circle.g{fill:var(--k);opacity:.28}
 .nd text.n{fill:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .nd.on text.n{fill:#100d14}
@@ -169,7 +182,8 @@ function desenhar(){
   // estilos
   D.forEach((st,i)=>{
     const [hx,hy]=hub(i),ativo=S.zoom===i;
-    h+=`<g class="est ${ativo?'ativo':''}" data-i="${i}">`;
+    const tem=Object.keys(S.learn).some(k=>k.startsWith(i+'|'));
+    h+=`<g class="est ${ativo?'ativo':''} ${tem?'tem':''}" data-i="${i}">`;
     for(let p=0;p<3;p++){const k=PC[p];
       for(let l=1;l<=5;l++){const A=l===1?[hx,hy]:pos(i,p,l-1),B=pos(i,p,l),on=has(i,p,l);
         if(on)h+=`<line class="lg" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;
@@ -177,7 +191,7 @@ function desenhar(){
       const [px,py]=pos(i,p,5.75);
       h+=`<text class="pl" style="--k:${k}" x="${px}" y="${py}">${esc((st.paths[p]?.name||'').replace(/\s*\(.*\)/,''))}</text>`;
       for(let l=1;l<=5;l++){const [x,y]=pos(i,p,l),n=node(i,p,l),on=has(i,p,l),sel=S.sel&&S.sel[0]===i&&S.sel[1]===p&&S.sel[2]===l,r=n?24:14;
-        h+=`<g class="nd ${n?'':'lock'} ${on?'on':''}" style="--k:${k}" data-i="${i}" data-p="${p}" data-l="${l}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n?n.name:'Nível '+l+' (ainda não escrito)')}">
+        h+=`<g class="nd ${n?'':'lock'} ${on?'on':''} ${n&&!on&&(l===1||has(i,p,l-1))?'disp':''}" style="--k:${k}" data-i="${i}" data-p="${p}" data-l="${l}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n?n.name:'Nível '+l+' (ainda não escrito)')}">
           ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r+10}"/>`:''}
           ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r+9}"/>`:''}
           <circle class="o" cx="${x}" cy="${y}" r="${r}"/>
