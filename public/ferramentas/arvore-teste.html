@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Árvore de Estilos (teste)</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#07060a"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="/registerSW.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060a;--ink:#efeaf5;--mute:#9a93a8;--line:#2b2734;--gold:#e8a33c;--c0:#19c9e6;--c1:#ff7a1a;--c2:#d84bff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
+.kj{font-family:"Shippori Mincho B1",serif;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* palco: SVG do tamanho da tela; a câmera é um <g> movido por transform (GPU) */
+#mapa{position:fixed;inset:0;width:100%;height:100%;display:block;background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg) 75%);touch-action:manipulation}
+#cam{transition:transform .9s cubic-bezier(.65,0,.25,1);will-change:transform}
+.anel{fill:none;stroke:rgba(232,163,60,.18);stroke-width:1.5}
+.anel.f{stroke:rgba(232,163,60,.09)}
+.anel.d{stroke-dasharray:3 10;stroke:rgba(232,163,60,.35)}
+.gira{animation:gira 120s linear infinite;transform-origin:0 0}
+.gira.r{animation-direction:reverse;animation-duration:180s}
+@keyframes gira{to{transform:rotate(360deg)}}
+.raio{stroke:rgba(232,163,60,.16);stroke-width:1.5}
+.ln{stroke:rgba(255,255,255,.18);stroke-width:2;fill:none}
+.ln.on{stroke:var(--k);stroke-width:3.5}
+.lg{stroke:var(--k);stroke-width:12;opacity:.18;stroke-linecap:round}
+
+.est{cursor:pointer;transition:opacity .5s}
+.zoom .est{opacity:.12}
+.zoom .est.ativo{opacity:1}
+.hub circle.b{fill:#120f17;stroke:var(--gold);stroke-width:2.5}
+.hub circle.g{fill:var(--gold);opacity:.12}
+.hub text{fill:#fff;font-size:44px;text-anchor:middle;dominant-baseline:central}
+.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;fill:var(--gold);transition:opacity .4s}
+.zoom .hub .nm{opacity:0}
+
+.nd{cursor:pointer}
+.nd circle.o{fill:#100d14;stroke:var(--k);stroke-width:2.5}
+.nd.lock circle.o{stroke:rgba(255,255,255,.22)}
+.nd.on circle.o{fill:var(--k);stroke:#fff}
+.nd circle.g{fill:var(--k);opacity:.28}
+.nd text.n{fill:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.nd.on text.n{fill:#100d14}
+.nd .sel{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:6 6;animation:gira 8s linear infinite;transform-box:fill-box;transform-origin:center}
+.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;opacity:0;transition:opacity .4s;pointer-events:none}
+.zoom .est.ativo .nd .lb{opacity:.9}
+.pl{font-family:"Dela Gothic One",sans-serif;font-size:16px;fill:var(--k);text-anchor:middle;opacity:0;transition:opacity .4s}
+.zoom .est.ativo .pl{opacity:1}
+
+.centro circle.b{fill:#140f18;stroke:var(--gold);stroke-width:3}
+.centro text{fill:var(--gold);font-size:96px;text-anchor:middle;dominant-baseline:central}
+
+/* interface por cima */
+.ui{position:fixed;z-index:2}
+.topo{top:14px;left:14px;display:flex;gap:8px}
+.bt{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(16,13,20,.9);border:1px solid #3a3444;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px}
+.bt:hover{border-color:var(--gold)}
+#voltar{display:none}
+.zoom #voltar{display:inline-flex}
+.pts{top:14px;right:14px;background:rgba(16,13,20,.9);border:1px solid #3a3444;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.pts b{font-family:"Shippori Mincho B1",serif;font-size:28px;line-height:1;color:#fff;min-width:22px;text-align:center}
+.pts span{font-size:12px;color:var(--mute);line-height:1.2}
+.pts button{width:32px;height:32px;border-radius:8px;border:1px solid #3a3444;background:#1b1724}
+.dica{bottom:18px;left:50%;transform:translateX(-50%);color:var(--mute);font-size:14px;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.zoom .dica{opacity:0}
+
+/* painel da esquerda (como no Nioh) */
+#painel{top:70px;left:14px;bottom:14px;width:360px;display:flex;flex-direction:column;gap:10px;transform:translateX(-120%);transition:transform .6s cubic-bezier(.65,0,.25,1) .15s}
+.zoom #painel{transform:none}
+.cx{background:rgba(14,11,18,.92);border:1px solid #3a3444;border-radius:10px;padding:14px 16px}
+.cab{display:flex;gap:12px;align-items:center}
+.cab .kj{font-size:42px;color:var(--gold);line-height:1;width:54px;height:54px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%}
+.cab h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.1}
+.cab p{margin:2px 0 0;color:var(--mute);font-size:13px}
+#hab{flex:1;overflow:auto;min-height:0}
+#hab .pth{font-size:12px;font-weight:700;color:var(--k,var(--mute));text-transform:uppercase;letter-spacing:.06em}
+#hab h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;margin:2px 0 8px;line-height:1.15}
+#hab .meta{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;border-block:1px solid var(--line);padding:6px 0;margin-bottom:10px;color:var(--mute)}
+#hab .meta b{color:var(--ink);text-align:right}
+#hab p{margin:0 0 12px}
+#hab .act{display:flex;gap:8px;flex-wrap:wrap}
+#hab .act button{min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #3a3444;background:#1b1724;font-weight:700}
+#hab .act button.go{background:var(--gold);border-color:var(--gold);color:#140f18}
+#hab .act button:disabled{opacity:.45;cursor:default}
+#hab .vazio{color:var(--mute)}
+.video{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0d0b11;border:1px solid #3a3444;flex:none}
+.video video,.video img{width:100%;height:100%;object-fit:cover;display:block}
+.video .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.07);font-size:120px}
+
+@media (max-width:760px){
+  #painel{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:50vh;transform:translateY(120%);display:grid;grid-template-columns:1fr 128px;grid-template-rows:auto 1fr;gap:8px}
+  .cx{padding:10px 12px}
+  .cab .kj{font-size:30px;width:40px;height:40px}
+  .cab h1{font-size:18px}.cab p{font-size:12px}
+  .video{grid-column:2;grid-row:1;aspect-ratio:auto;height:100%;min-height:74px}
+  #painel:not(.temvideo) .video{display:none}
+  #painel:not(.temvideo) .cab{grid-column:1/-1}
+  #hab{grid-column:1/-1}
+  .dica{bottom:12px}
+  .pts{padding:6px 8px;gap:6px}.pts span{display:none}.pts b{font-size:22px}
+  .zoom #inicio{display:none}
+  .nd .lb{font-size:19px}.nd text.n{font-size:24px}.pl{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){#cam,#painel{transition:none}.gira,.nd .sel{animation:none}}
+</style>
+</head>
+<body>
+<svg id="mapa" role="application" aria-label="Árvore de estilos de luta"><g id="cam"></g></svg>
+
+<nav class="ui topo">
+  <a class="bt" href="/" id="inicio">← Início</a>
+  <button class="bt" id="voltar" aria-label="Voltar para todos os estilos">← Estilos</button>
+</nav>
+<div class="ui pts" aria-label="Pontos de Treino">
+  <button id="menos" aria-label="Tirar um ponto">−</button><b id="pn">3</b><button id="mais" aria-label="Dar um ponto">+</button><span>Pontos de<br>Treino</span>
+</div>
+<div class="ui dica">Clique num estilo pra dar zoom</div>
+
+<aside class="ui" id="painel" aria-live="polite">
+  <div class="cx cab"><div class="kj" id="pkj"></div><div><h1 id="pnome"></h1><p id="pconc"></p></div></div>
+  <div class="cx" id="hab"></div>
+  <div class="video" id="video"></div>
+</aside>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const md=t=>{t=String(t).replace(/^(\*\*)?([a-zà-ú])/,(m,b,c)=>(b||'')+c.toUpperCase()).replace(/\. ([a-zà-ú])/g,(m,c)=>'. '+c.toUpperCase());return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
+const PC=['var(--c0)','var(--c1)','var(--c2)'];
+const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+
+let D=[],gifs={},S={zoom:null,sel:null,pts:3,learn:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('jj-arvore-teste')||'{}'),{zoom:null,sel:null})}catch(e){}
+const salvar=()=>{try{localStorage.setItem('jj-arvore-teste',JSON.stringify({pts:S.pts,learn:S.learn}))}catch(e){}};
+
+/* ---------- geometria do mundo (centro em 0,0) ---------- */
+const R_HUB=300,R0=300,PASSO=112,ABRE=40;           // 9 estilos × 40°
+const rad=g=>g*Math.PI/180;
+const ang=i=>-90+i*ABRE;
+const hub=i=>[Math.cos(rad(ang(i)))*R_HUB,Math.sin(rad(ang(i)))*R_HUB];
+const pos=(i,p,l)=>{const a=ang(i)+(p-1)*(14.5-l*.5),r=R0+l*PASSO;return[Math.cos(rad(a))*r,Math.sin(rad(a))*r]};
+const node=(i,p,l)=>D[i].paths[p]?.nodes.find(n=>n.lv===l);
+const has=(i,p,l)=>!!S.learn[`${i}|${p}|${l}`];
+const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=l&&(l===1||has(i,p,l-1));
+
+/* ---------- desenho ---------- */
+function desenhar(){
+  let h='';
+  // anéis decorativos
+  h+=`<g class="gira"><circle class="anel d" r="150"/><circle class="anel d" r="${R0+5*PASSO+70}"/></g>`;
+  h+=`<g class="gira r"><circle class="anel f" r="${R_HUB}"/><circle class="anel f" r="${R0+3*PASSO}"/></g>`;
+  h+=`<circle class="anel" r="${R0+5*PASSO+30}"/>`;
+  D.forEach((st,i)=>{const [hx,hy]=hub(i);h+=`<line class="raio" x1="${Math.cos(rad(ang(i)))*120}" y1="${Math.sin(rad(ang(i)))*120}" x2="${hx}" y2="${hy}"/>`});
+  // estilos
+  D.forEach((st,i)=>{
+    const [hx,hy]=hub(i),ativo=S.zoom===i;
+    h+=`<g class="est ${ativo?'ativo':''}" data-i="${i}">`;
+    for(let p=0;p<3;p++){const k=PC[p];
+      for(let l=1;l<=5;l++){const A=l===1?[hx,hy]:pos(i,p,l-1),B=pos(i,p,l),on=has(i,p,l);
+        if(on)h+=`<line class="lg" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;
+        h+=`<line class="ln ${on?'on':''}" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;}
+      const [px,py]=pos(i,p,5.75);
+      h+=`<text class="pl" style="--k:${k}" x="${px}" y="${py}">${esc((st.paths[p]?.name||'').replace(/\s*\(.*\)/,''))}</text>`;
+      for(let l=1;l<=5;l++){const [x,y]=pos(i,p,l),n=node(i,p,l),on=has(i,p,l),sel=S.sel&&S.sel[0]===i&&S.sel[1]===p&&S.sel[2]===l,r=n?24:14;
+        h+=`<g class="nd ${n?'':'lock'} ${on?'on':''}" style="--k:${k}" data-i="${i}" data-p="${p}" data-l="${l}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n?n.name:'Nível '+l+' (ainda não escrito)')}">
+          ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r+10}"/>`:''}
+          ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r+9}"/>`:''}
+          <circle class="o" cx="${x}" cy="${y}" r="${r}"/>
+          ${n?`<text class="n" x="${x}" y="${y}">${l}</text><text class="lb" x="${x}" y="${y+r+18}">${esc(n.name)}</text>`:''}
+        </g>`;}
+    }
+    h+=`<g class="hub" data-i="${i}" tabindex="${S.zoom===null?0:-1}" role="button" aria-label="${esc(st.name)}">
+      <circle class="g" cx="${hx}" cy="${hy}" r="62"/><circle class="b" cx="${hx}" cy="${hy}" r="46"/>
+      <text class="kj" x="${hx}" y="${hy}">${st.kj}</text>
+      <text class="nm" x="${Math.cos(rad(ang(i)))*(R_HUB-78)}" y="${Math.sin(rad(ang(i)))*(R_HUB-78)+7}" text-anchor="middle">${esc(st.name)}</text></g></g>`;
+  });
+  // emblema central
+  h+=`<g class="centro"><circle class="b" r="96"/><circle class="anel" r="112"/><text class="kj" y="4">呪</text></g>`;
+  $('cam').innerHTML=h;
+  document.body.classList.toggle('zoom',S.zoom!==null);
+  $('pn').textContent=S.pts;
+}
+
+/* ---------- câmera ---------- */
+function camera(){
+  const W=innerWidth,H=innerHeight,celular=W<=760;
+  let k,tx,ty;
+  if(S.zoom===null){k=Math.min(W,H)/(2*(R0+5*PASSO+110));tx=W/2;ty=H/2}
+  else{
+    // caixa do ramo: hub + todos os nós
+    const pts=[hub(S.zoom)];for(let p=0;p<3;p++)for(let l=1;l<=5.75;l+=l<5?1:.75)pts.push(pos(S.zoom,p,l));
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
+    const pad=95;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+    // área livre: à direita do painel (computador) ou acima dele (celular)
+    const ax=celular?0:390,ay=celular?58:60,aw=W-ax-(celular?0:20),ah=(celular?H*.47:H)-ay-6;
+    k=Math.min(aw/(x1-x0),ah/(y1-y0),2.4);
+    tx=ax+aw/2-k*(x0+x1)/2;ty=ay+ah/2-k*(y0+y1)/2;
+  }
+  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
+}
+
+/* ---------- painel ---------- */
+const arq=(i,sel)=>{const g=gifs[D[i].name]||{};const n=sel&&node(...sel);return (n&&g[n.name])||g.estilo||null};
+let videoAtual=null;
+function painel(){
+  if(S.zoom===null)return;
+  const i=S.zoom,st=D[i];
+  $('pkj').textContent=st.kj;$('pnome').textContent=st.name;$('pconc').textContent=st.concept||'';
+  const sel=S.sel&&S.sel[0]===i?S.sel:null;
+  if(!sel){$('hab').innerHTML=`<p class="vazio">${esc(st.per?`Perícia: ${st.per}. `:'')}Três caminhos, cinco níveis. Escolha um nó.</p>`;$('hab').style.removeProperty('--k')}
+  else{const [,p,l]=sel,n=node(i,p,l),pt=st.paths[p];$('hab').style.setProperty('--k',PC[p]);
+    if(!n)$('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>Nível ${l}</h2><p class="vazio">Ainda não escrito.</p>`;
+    else{let bt;
+      if(has(i,p,l))bt=`<button disabled>Aprendido ✓</button><button data-a="esq">Esquecer</button>`;
+      else if(l>1&&!has(i,p,l-1))bt=`<button disabled>Exige o nível ${l-1}</button>`;
+      else bt=`<button class="go" data-a="apr" ${pode(i,p,l)?'':'disabled'}>Aprender (${l} ${l>1?'pontos':'ponto'})</button>`;
+      $('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>${esc(n.name)}</h2>
+        <div class="meta"><span>Nível</span><b>${l}</b><span>Custo</span><b>${l} ${l>1?'pontos':'ponto'}</b><span>Exige</span><b>${l>1?'Nível '+(l-1):'—'}</b></div>
+        <p>${md(n.fx)}</p><div class="act">${bt}</div>`;}
+  }
+  // vídeo do quadradinho: versão colorida e pequena
+  const f=arq(i,sel);
+  $('painel').classList.toggle('temvideo',!!f);
+  if(f!==videoAtual){videoAtual=f;
+    if(!f)$('video').innerHTML=`<div class="ph kj">${st.kj}</div>`;
+    else{const base=encodeURI(f.replace(/\.gif$/i,''));
+      $('video').innerHTML=`<video src="/gifs/_video/${base}.previa.mp4" ${motion?'autoplay':''} muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
+      const v=$('video').querySelector('video');v.addEventListener('error',()=>{v.outerHTML=`<img src="/gifs/${encodeURI(f)}" alt="">`},{once:true});}
+  }
+}
+
+function tudo(){desenhar();camera();painel()}
+const zoomEm=i=>{S.zoom=i;if(!S.sel||S.sel[0]!==i)S.sel=null;tudo()};
+const sair=()=>{if(S.zoom===null)return;S.zoom=null;S.sel=null;videoAtual=undefined;$('video').innerHTML='';tudo()};
+
+/* ---------- eventos ---------- */
+function clicar(e){
+  const nd=e.target.closest('.nd'),hb=e.target.closest('.hub'),es=e.target.closest('.est');
+  if(nd){const i=+nd.dataset.i;if(S.zoom!==i){S.zoom=i}S.sel=[i,+nd.dataset.p,+nd.dataset.l];tudo();return}
+  if(hb||es){zoomEm(+(hb||es).dataset.i);return}
+  sair();
+}
+$('mapa').addEventListener('click',clicar);
+$('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clicar(e)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
+$('voltar').addEventListener('click',sair);
+$('hab').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
+  if(b.dataset.a==='apr'&&pode(i,p,l)){S.learn[k]=1;S.pts-=l}
+  if(b.dataset.a==='esq'&&has(i,p,l)){ // esquece este e os de cima do mesmo caminho, devolvendo os pontos
+    for(let m=l;m<=5;m++){const kk=`${i}|${p}|${m}`;if(S.learn[kk]){delete S.learn[kk];S.pts+=m}}}
+  salvar();tudo()});
+$('menos').addEventListener('click',()=>{if(S.pts>0){S.pts--;salvar();tudo()}});
+$('mais').addEventListener('click',()=>{S.pts++;salvar();tudo()});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(camera,80)});
+
+/* ---------- dados ---------- */
+Promise.all([
+  fetch('/data/styles.json').then(r=>r.json()),
+  fetch('/gifs/gifs.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
+]).then(([d,g])=>{D=d;gifs=g||{};
+  $('cam').style.transition='none';tudo();$('cam').getBoundingClientRect();$('cam').style.transition='';
+});
+})();
+</script>
+</body>
+</html>

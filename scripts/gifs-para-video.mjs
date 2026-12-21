@@ -25,20 +25,28 @@ const filtro = [
   'format=yuv420p',
 ].join(',')
 
+// versão colorida e pequena, para o quadradinho do painel
+const filtroPrevia = "scale='trunc(min(480,iw)/2)*2':-2:flags=lanczos,format=yuv420p"
+
+const converter = (entrada, saida, vf) => execFileSync(ffmpeg, [
+  '-y', '-loglevel', 'error', '-i', entrada, '-an',
+  '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28',
+  '-movflags', '+faststart', saida,
+])
+
 mkdirSync(DESTINO, { recursive: true })
 const gifs = existsSync(ORIGEM) ? readdirSync(ORIGEM).filter((f) => f.toLowerCase().endsWith('.gif')) : []
 let feitos = 0
 for (const gif of gifs) {
   const entrada = join(ORIGEM, gif)
   const saida = join(DESTINO, parse(gif).name + '.mp4')
-  if (existsSync(saida) && statSync(saida).mtimeMs >= statSync(entrada).mtimeMs) continue
+  const previa = join(DESTINO, parse(gif).name + '.previa.mp4')
+  const pronto = (f) => existsSync(f) && statSync(f).mtimeMs >= statSync(entrada).mtimeMs
+  if (pronto(saida) && pronto(previa)) continue
   try {
     if (!ffmpeg) throw new Error('ffmpeg não encontrado')
-    execFileSync(ffmpeg, [
-      '-y', '-loglevel', 'error', '-i', entrada, '-an',
-      '-vf', filtro, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28',
-      '-movflags', '+faststart', saida,
-    ])
+    converter(entrada, saida, filtro)
+    converter(entrada, previa, filtroPrevia)
   } catch (e) {
     // não quebra o build: a página usa o GIF original como reserva
     console.warn(`  ⚠️ ${gif}: não converteu (${e.message.split('\n')[0]}). O site usa o GIF.`)
