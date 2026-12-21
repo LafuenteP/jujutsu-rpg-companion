@@ -17,27 +17,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* palco: SVG do tamanho da tela; a câmera é um <g> movido por transform (GPU) */
-#mapa{position:fixed;inset:0;width:100%;height:100%;display:block;background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg) 75%);touch-action:manipulation}
-#cam{transition:transform .9s cubic-bezier(.65,0,.25,1);will-change:transform}
+/* câmera: uma camada HTML (vai pra GPU). O SVG não é redesenhado durante o zoom. */
+body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg) 75%) fixed}
+#mundo{position:fixed;left:0;top:0;width:2000px;height:2000px;transform-origin:0 0}
+#mundo.anda{transition:transform .9s cubic-bezier(.65,0,.25,1);will-change:transform}
+#mundo svg{position:absolute;inset:0;width:2000px;height:2000px;overflow:visible}
+#aneisA,#aneisB{pointer-events:none;will-change:transform}
+#aneisA{animation:gira 120s linear infinite}
+#aneisB{animation:gira 180s linear infinite reverse}
 .anel{fill:none;stroke:rgba(232,163,60,.18);stroke-width:1.5}
 .anel.f{stroke:rgba(232,163,60,.09)}
 .anel.d{stroke-dasharray:3 10;stroke:rgba(232,163,60,.35)}
-.gira{animation:gira 120s linear infinite;transform-origin:0 0}
-.gira.r{animation-direction:reverse;animation-duration:180s}
 @keyframes gira{to{transform:rotate(360deg)}}
 .raio{stroke:rgba(232,163,60,.16);stroke-width:1.5}
 .ln{stroke:rgba(255,255,255,.18);stroke-width:2;fill:none}
 .ln.on{stroke:var(--k);stroke-width:3.5}
 .lg{stroke:var(--k);stroke-width:12;opacity:.18;stroke-linecap:round}
 
-.est{cursor:pointer;transition:opacity .5s}
+.est{cursor:pointer}
 .zoom .est{opacity:.12}
 .zoom .est.ativo{opacity:1}
 .hub circle.b{fill:#120f17;stroke:var(--gold);stroke-width:2.5}
 .hub circle.g{fill:var(--gold);opacity:.12}
 .hub text{fill:#fff;font-size:44px;text-anchor:middle;dominant-baseline:central}
-.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;fill:var(--gold);transition:opacity .4s}
-.zoom .hub .nm{opacity:0}
+.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;fill:var(--gold);paint-order:stroke;stroke:#0b0910;stroke-width:7px;stroke-linejoin:round}
+.zoom .hub .nm{display:none}
 
 .nd{cursor:pointer}
 .nd circle.o{fill:#100d14;stroke:var(--k);stroke-width:2.5}
@@ -46,11 +50,11 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outl
 .nd circle.g{fill:var(--k);opacity:.28}
 .nd text.n{fill:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .nd.on text.n{fill:#100d14}
-.nd .sel{fill:none;stroke:var(--gold);stroke-width:2;stroke-dasharray:6 6;animation:gira 8s linear infinite;transform-box:fill-box;transform-origin:center}
-.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;opacity:0;transition:opacity .4s;pointer-events:none}
-.zoom .est.ativo .nd .lb{opacity:.9}
-.pl{font-family:"Dela Gothic One",sans-serif;font-size:16px;fill:var(--k);text-anchor:middle;opacity:0;transition:opacity .4s}
-.zoom .est.ativo .pl{opacity:1}
+.nd .sel{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:6 5}
+.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;display:none;pointer-events:none;paint-order:stroke;stroke:#0b0910;stroke-width:4px;stroke-linejoin:round}
+.pronto .est.ativo .nd .lb{display:inline}
+.pl{font-family:"Dela Gothic One",sans-serif;font-size:16px;fill:var(--k);text-anchor:middle;display:none}
+.pronto .est.ativo .pl{display:inline}
 
 .centro circle.b{fill:#140f18;stroke:var(--gold);stroke-width:3}
 .centro text{fill:var(--gold);font-size:96px;text-anchor:middle;dominant-baseline:central}
@@ -106,11 +110,15 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outl
   .zoom #inicio{display:none}
   .nd .lb{font-size:19px}.nd text.n{font-size:24px}.pl{font-size:22px}
 }
-@media (prefers-reduced-motion:reduce){#cam,#painel{transition:none}.gira,.nd .sel{animation:none}}
+@media (prefers-reduced-motion:reduce){#mundo.anda,#painel{transition:none}#aneisA,#aneisB{animation:none}}
 </style>
 </head>
 <body>
-<svg id="mapa" role="application" aria-label="Árvore de estilos de luta"><g id="cam"></g></svg>
+<div id="mundo">
+  <svg id="aneisA" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
+  <svg id="aneisB" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
+  <svg id="mapa" viewBox="-1000 -1000 2000 2000" role="application" aria-label="Árvore de estilos de luta"><g id="cam"></g></svg>
+</div>
 
 <nav class="ui topo">
   <a class="bt" href="/" id="inicio">← Início</a>
@@ -141,11 +149,13 @@ try{Object.assign(S,JSON.parse(localStorage.getItem('jj-arvore-teste')||'{}'),{z
 const salvar=()=>{try{localStorage.setItem('jj-arvore-teste',JSON.stringify({pts:S.pts,learn:S.learn}))}catch(e){}};
 
 /* ---------- geometria do mundo (centro em 0,0) ---------- */
-const R_HUB=300,R0=300,PASSO=112,ABRE=40;           // 9 estilos × 40°
+const R_HUB=340,R0=330,PASSO=106,ABRE=40;           // 9 estilos × 40°
 const rad=g=>g*Math.PI/180;
 const ang=i=>-90+i*ABRE;
 const hub=i=>[Math.cos(rad(ang(i)))*R_HUB,Math.sin(rad(ang(i)))*R_HUB];
-const pos=(i,p,l)=>{const a=ang(i)+(p-1)*(14.5-l*.5),r=R0+l*PASSO;return[Math.cos(rad(a))*r,Math.sin(rad(a))*r]};
+const pos=(i,p,l)=>{const a=ang(i)+(p-1)*(16-l*.8),r=R0+l*PASSO;return[Math.cos(rad(a))*r,Math.sin(rad(a))*r]};
+const quebra=(t,x)=>{t=esc(t);if(t.length<=13)return t;const m=t.length/2;let c=-1,d=1e9;t.replace(/ /g,(_,j)=>{if(Math.abs(j-m)<d){d=Math.abs(j-m);c=j}});
+  return c<0?t:`<tspan x="${x}">${t.slice(0,c)}</tspan><tspan x="${x}" dy="1.15em">${t.slice(c+1)}</tspan>`};
 const node=(i,p,l)=>D[i].paths[p]?.nodes.find(n=>n.lv===l);
 const has=(i,p,l)=>!!S.learn[`${i}|${p}|${l}`];
 const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=l&&(l===1||has(i,p,l-1));
@@ -154,10 +164,8 @@ const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=l&&(l===1||has(i,p,l-1));
 function desenhar(){
   let h='';
   // anéis decorativos
-  h+=`<g class="gira"><circle class="anel d" r="150"/><circle class="anel d" r="${R0+5*PASSO+70}"/></g>`;
-  h+=`<g class="gira r"><circle class="anel f" r="${R_HUB}"/><circle class="anel f" r="${R0+3*PASSO}"/></g>`;
   h+=`<circle class="anel" r="${R0+5*PASSO+30}"/>`;
-  D.forEach((st,i)=>{const [hx,hy]=hub(i);h+=`<line class="raio" x1="${Math.cos(rad(ang(i)))*120}" y1="${Math.sin(rad(ang(i)))*120}" x2="${hx}" y2="${hy}"/>`});
+  D.forEach((st,i)=>{const [hx,hy]=hub(i);h+=`<line class="raio" x1="${Math.cos(rad(ang(i)))*150}" y1="${Math.sin(rad(ang(i)))*120}" x2="${hx}" y2="${hy}"/>`});
   // estilos
   D.forEach((st,i)=>{
     const [hx,hy]=hub(i),ativo=S.zoom===i;
@@ -173,18 +181,22 @@ function desenhar(){
           ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r+10}"/>`:''}
           ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r+9}"/>`:''}
           <circle class="o" cx="${x}" cy="${y}" r="${r}"/>
-          ${n?`<text class="n" x="${x}" y="${y}">${l}</text><text class="lb" x="${x}" y="${y+r+18}">${esc(n.name)}</text>`:''}
+          ${n?`<text class="n" x="${x}" y="${y}">${l}</text><text class="lb" x="${x}" y="${y+r+18}">${quebra(n.name,x)}</text>`:''}
         </g>`;}
     }
     h+=`<g class="hub" data-i="${i}" tabindex="${S.zoom===null?0:-1}" role="button" aria-label="${esc(st.name)}">
       <circle class="g" cx="${hx}" cy="${hy}" r="62"/><circle class="b" cx="${hx}" cy="${hy}" r="46"/>
       <text class="kj" x="${hx}" y="${hy}">${st.kj}</text>
-      <text class="nm" x="${Math.cos(rad(ang(i)))*(R_HUB-78)}" y="${Math.sin(rad(ang(i)))*(R_HUB-78)+7}" text-anchor="middle">${esc(st.name)}</text></g></g>`;
+      <text class="nm" x="${Math.cos(rad(ang(i)))*(R_HUB-88)}" y="${Math.sin(rad(ang(i)))*(R_HUB-88)+7}" text-anchor="middle">${esc(st.name)}</text></g></g>`;
   });
   // emblema central
   h+=`<g class="centro"><circle class="b" r="96"/><circle class="anel" r="112"/><text class="kj" y="4">呪</text></g>`;
   $('cam').innerHTML=h;
+  if(!$('aneisA').childElementCount){
+    $('aneisA').innerHTML=`<circle class="anel d" r="165"/><circle class="anel d" r="${R0+5*PASSO+75}"/>`;
+    $('aneisB').innerHTML=`<circle class="anel f" r="${R_HUB}"/><circle class="anel f" r="${R0+3*PASSO}"/>`;}
   document.body.classList.toggle('zoom',S.zoom!==null);
+  if(S.zoom===null)document.body.classList.remove('pronto');
   $('pn').textContent=S.pts;
 }
 
@@ -203,12 +215,18 @@ function camera(){
     k=Math.min(aw/(x1-x0),ah/(y1-y0),2.4);
     tx=ax+aw/2-k*(x0+x1)/2;ty=ay+ah/2-k*(y0+y1)/2;
   }
-  $('cam').style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
+  const m=$('mundo'),t=`translate(${(tx-1000*k).toFixed(2)}px,${(ty-1000*k).toFixed(2)}px) scale(${k.toFixed(4)})`;
+  if(m.style.transform===t){if(S.zoom!==null)document.body.classList.add('pronto');return}
+  if(!animar){m.classList.remove('anda');m.style.transform=t;if(S.zoom!==null)document.body.classList.add('pronto');return}
+  m.classList.add('anda');m.style.transform=t;
 }
+let animar=false;
+// fim do zoom: tira a camada da GPU pra redesenhar nítido 1 vez e mostra os nomes
+$('mundo').addEventListener('transitionend',e=>{if(e.target!==$('mundo'))return;$('mundo').classList.remove('anda');if(S.zoom!==null)document.body.classList.add('pronto')});
 
 /* ---------- painel ---------- */
 const arq=(i,sel)=>{const g=gifs[D[i].name]||{};const n=sel&&node(...sel);return (n&&g[n.name])||g.estilo||null};
-let videoAtual=null;
+let videoAtual;
 function painel(){
   if(S.zoom===null)return;
   const i=S.zoom,st=D[i];
@@ -236,7 +254,7 @@ function painel(){
   }
 }
 
-function tudo(){desenhar();camera();painel()}
+function tudo(anima=true){animar=anima&&motion;desenhar();camera();painel()}
 const zoomEm=i=>{S.zoom=i;if(!S.sel||S.sel[0]!==i)S.sel=null;tudo()};
 const sair=()=>{if(S.zoom===null)return;S.zoom=null;S.sel=null;videoAtual=undefined;$('video').innerHTML='';tudo()};
 
@@ -247,7 +265,7 @@ function clicar(e){
   if(hb||es){zoomEm(+(hb||es).dataset.i);return}
   sair();
 }
-$('mapa').addEventListener('click',clicar);
+addEventListener('click',e=>{if(e.target.closest('.ui'))return;clicar(e)});
 $('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clicar(e)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('voltar').addEventListener('click',sair);
@@ -258,14 +276,14 @@ $('hab').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
   salvar();tudo()});
 $('menos').addEventListener('click',()=>{if(S.pts>0){S.pts--;salvar();tudo()}});
 $('mais').addEventListener('click',()=>{S.pts++;salvar();tudo()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(camera,80)});
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{animar=false;camera()},80)});
 
 /* ---------- dados ---------- */
 Promise.all([
   fetch('/data/styles.json').then(r=>r.json()),
   fetch('/gifs/gifs.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
 ]).then(([d,g])=>{D=d;gifs=g||{};
-  $('cam').style.transition='none';tudo();$('cam').getBoundingClientRect();$('cam').style.transition='';
+  tudo(false);
 });
 })();
 </script>
