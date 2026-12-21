@@ -27,8 +27,15 @@ export default defineConfig({
       workbox: {
         // páginas, scripts e dados ficam salvos pra funcionar sem internet
         globPatterns: ['**/*.{js,css,html,json,png,svg}'],
+        // gifs.json muda sempre: não fica preso no cache
+        globIgnores: ['gifs/**'],
         navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
         runtimeCaching: [
+          { // lista de GIFs: busca a versão nova; sem internet, usa a última
+            urlPattern: ({ url }) => url.pathname === '/gifs/gifs.json',
+            handler: 'NetworkFirst',
+            options: { cacheName: 'gifs-lista' },
+          },
           { // fontes do Google
             urlPattern: ({ url }) => url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com'),
             handler: 'CacheFirst',
