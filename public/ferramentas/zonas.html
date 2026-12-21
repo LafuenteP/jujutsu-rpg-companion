@@ -48,11 +48,20 @@ body.show header,body.show .editor,body.show .note{display:none}
 </header>
 
 <style>
-.stage{position:relative;height:min(78vh,720px);min-height:420px;background:#000;overflow:hidden}
+.stage{position:relative;height:min(78vh,720px);min-height:420px;background:#000;overflow:hidden;perspective:1600px}
+/* placa: todos os painéis num plano que inclina com o mouse (GPU) */
+#placa{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.pn .ph{position:absolute;inset:0;will-change:transform}
+.pn .tr,.pn .nm{will-change:transform}
+/* modo ajustar enquadramento */
+.pn.ajuste{cursor:grab;touch-action:none;z-index:2}
+.pn.ajuste:active{cursor:grabbing}
+.pn.ajuste::after{content:"Arraste pra posicionar · roda do mouse = zoom";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.75);color:#fff;font:700 13px/1.3 "Zen Kaku Gothic New",sans-serif;padding:8px 12px;border-radius:8px;pointer-events:none;white-space:nowrap}
+.pn.ajuste .ink{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #000}
 body.show .stage{height:100vh;min-height:0}
 .pn{--c:#19c9e6;position:absolute;overflow:hidden;container-type:size}
 .pn .in{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 70%,var(--c),color-mix(in srgb,var(--c) 35%,#000) 70%,#000)}
-.pn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.35) brightness(1.05)}
+.pn img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;filter:grayscale(1) contrast(1.35) brightness(1.05);user-select:none;-webkit-user-drag:none}
 .pn .tint{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,transparent),color-mix(in srgb,var(--c) 55%,#000) 75%,#000);mix-blend-mode:color;opacity:.95}
 .pn .glow{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 75%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%);mix-blend-mode:screen;opacity:.55}
 .pn .tone{position:absolute;inset:0;background-image:radial-gradient(#000 22%,transparent 24%);background-size:7px 7px;mix-blend-mode:multiply;opacity:.35;-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%)}
@@ -68,8 +77,9 @@ body.show .stage{height:100vh;min-height:0}
 .exit{position:fixed;top:12px;right:12px;z-index:5;display:none;opacity:.35}
 .exit:hover,.exit:focus-visible{opacity:1}
 body.show .exit{display:block}
+body.show .jj-voltar{display:none}
 </style>
-<section class="stage" id="stage" aria-label="Painéis das zonas"></section>
+<section class="stage" id="stage" aria-label="Painéis das zonas"><div id="placa"></div></section>
 <button class="b exit" id="exit">Sair (Esc)</button>
 
 <style>
@@ -88,6 +98,9 @@ body.show .exit{display:block}
 .trs button .kj{font-size:22px}
 .trs button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:700}
 .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.aj{display:grid;gap:8px;padding:10px;border:1px dashed var(--c);border-radius:10px}
+.aj input[type=range]{width:100%;accent-color:var(--c)}
+.aj .row{align-items:center}
 .note{max-width:1400px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
 </style>
 <section class="editor" id="ed" aria-label="Editar zonas"></section>
@@ -141,12 +154,67 @@ function place(el,poly){
 function frame(){
   const n=S.zones.length,m=mob()&&n>1,polys=m?stack(n):L[n];
   $('stage').style.height=m&&!show?(n*230)+'px':'';
-  [...$('stage').children].forEach((el,i)=>place(el,polys[i]));
+  [...$('placa').children].forEach((el,i)=>place(el,polys[i]));
+  enquadrar();
 }
+/* ---------- enquadramento da arte: fx/fy (0–100, como object-position) e zm (zoom ≥ 1) ---------- */
+const FOLGA=1.06; // sobra pro efeito 3D não mostrar a borda da imagem
+let ajuste=null;
+function enquadrarUm(el){
+  const z=S.zones.find(q=>q.id===+el.dataset.id),img=el.querySelector('img');if(!z||!img)return null;
+  if(!img.naturalWidth){img.onload=()=>enquadrarUm(el);return null}
+  const W=el.clientWidth,H=el.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;
+  const sc=Math.max(W/nw,H/nh)*(z.zm||1)*FOLGA,rw=nw*sc,rh=nh*sc;
+  img.style.width=rw+'px';img.style.height=rh+'px';
+  img.style.left=((W-rw)*(z.fx??50)/100)+'px';img.style.top=((H-rh)*(z.fy??50)/100)+'px';
+  return {W,H,rw,rh,z};
+}
+function enquadrar(){[...$('placa').children].forEach(enquadrarUm)}
+// arrastar pra posicionar
+let arr=null;
+$('placa').addEventListener('pointerdown',e=>{const el=e.target.closest('.pn.ajuste');if(!el)return;
+  e.preventDefault();el.setPointerCapture(e.pointerId);arr={el,x:e.clientX,y:e.clientY}});
+$('placa').addEventListener('pointermove',e=>{if(!arr)return;const m=enquadrarUm(arr.el);if(!m)return;
+  const dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.x=e.clientX;arr.y=e.clientY;
+  const ox=m.rw-m.W,oy=m.rh-m.H;
+  if(ox>1)m.z.fx=Math.min(100,Math.max(0,(m.z.fx??50)-dx/ox*100));
+  if(oy>1)m.z.fy=Math.min(100,Math.max(0,(m.z.fy??50)-dy/oy*100));
+  enquadrarUm(arr.el)});
+const soltar=()=>{if(arr){arr=null;save()}};
+$('placa').addEventListener('pointerup',soltar);$('placa').addEventListener('pointercancel',soltar);
+// roda do mouse = zoom
+$('placa').addEventListener('wheel',e=>{const el=e.target.closest('.pn.ajuste');if(!el)return;e.preventDefault();
+  const z=S.zones.find(q=>q.id===+el.dataset.id);z.zm=Math.min(3,Math.max(1,(z.zm||1)*Math.exp(-e.deltaY*.0015)));
+  enquadrarUm(el);const r=document.querySelector(`.card input[data-f="zm"][data-id="${z.id}"]`);if(r)r.value=z.zm;
+  clearTimeout(el._t);el._t=setTimeout(save,300)},{passive:false});
+
+/* ---------- efeito 3D: inclina a placa e separa as camadas (só roda enquanto o mouse mexe) ---------- */
+const mov=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+let alvo={x:0,y:0},atual={x:0,y:0},rodando=false,tPrev=0;
+function tilt(ts){
+  const dt=Math.min(3,(ts-(tPrev||ts))/16.67)||1;tPrev=ts;
+  const a=1-Math.pow(1-.12,dt);
+  atual.x+=(alvo.x-atual.x)*a;atual.y+=(alvo.y-atual.y)*a;
+  const x=atual.x,y=atual.y;
+  $('placa').style.transform=`rotateY(${(x*6).toFixed(2)}deg) rotateX(${(-y*5).toFixed(2)}deg)`;
+  for(const el of $('placa').children){
+    const ph=el.querySelector('.ph'),tr=el.querySelector('.tr'),nm=el.querySelector('.nm');
+    if(ph)ph.style.transform=`translate(${(-x*12).toFixed(1)}px,${(-y*9).toFixed(1)}px)`;
+    if(tr)tr.style.transform=`translate(${(x*10).toFixed(1)}px,${(y*8).toFixed(1)}px)`;
+    if(nm)nm.style.transform=`translate(${(x*20).toFixed(1)}px,${(y*12).toFixed(1)}px)`;
+  }
+  if(Math.abs(alvo.x-atual.x)>.002||Math.abs(alvo.y-atual.y)>.002)requestAnimationFrame(tilt);else{rodando=false;tPrev=0}
+}
+const ligarTilt=()=>{if(!rodando&&mov){rodando=true;requestAnimationFrame(tilt)}};
+$('stage').addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||ajuste!==null)return;
+  const r=$('stage').getBoundingClientRect();
+  alvo={x:((e.clientX-r.left)/r.width-.5)*2,y:((e.clientY-r.top)/r.height-.5)*2};ligarTilt()});
+$('stage').addEventListener('pointerleave',()=>{alvo={x:0,y:0};ligarTilt()});
 addEventListener('resize',()=>frame());
 function stage(){
-  $('stage').innerHTML=S.zones.map(z=>`<div class="pn" style="--c:${z.color}">
-    <div class="in">${z.img?`<img src="${z.img}" alt="">`:`<div class="wm">域</div>`}
+  $('placa').innerHTML=S.zones.map(z=>`<div class="pn ${ajuste===z.id?'ajuste':''}" data-id="${z.id}" style="--c:${z.color}">
+    <div class="in"><div class="ph">${z.img?`<img src="${z.img}" alt="" draggable="false">`:`<div class="wm">域</div>`}</div>
       <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
       <div class="tr">${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
       <div class="nm">${esc(z.name)}</div>
@@ -157,7 +225,9 @@ function stage(){
 function editor(){
   $('ed').innerHTML=S.zones.map((z,i)=>`<div class="card" style="--c:${z.color}" data-i="${i}">
     <div><label class="t" for="n${z.id}">Nome da zona</label><input type="text" id="n${z.id}" data-f="name" value="${esc(z.name)}" maxlength="24"></div>
-    <div class="file"><label>${z.img?'Trocar arte':'Escolher arte'}<input type="file" accept="image/*" data-f="img"></label>${z.img?`<button class="b" data-a="noimg">Tirar arte</button>`:''}</div>
+    <div class="file"><label>${z.img?'Trocar arte':'Escolher arte'}<input type="file" accept="image/*" data-f="img"></label>${z.img?`<button class="b" data-a="ajustar" aria-pressed="${ajuste===z.id}">${ajuste===z.id?'Pronto':'Ajustar enquadramento'}</button><button class="b" data-a="noimg">Tirar arte</button>`:''}</div>
+    ${z.img&&ajuste===z.id?`<div class="aj"><label class="t" for="zm${z.id}">Zoom da arte</label><input type="range" id="zm${z.id}" data-f="zm" data-id="${z.id}" min="1" max="3" step=".01" value="${z.zm||1}">
+      <div class="row"><span style="font-size:13px;color:var(--mute)">Arraste a arte no painel lá em cima.</span><button class="b" data-a="centro">Centralizar</button></div></div>`:''}
     <div><span class="t" style="font-size:13px;color:var(--mute)">Cor</span><div class="cols">${COL.map(c=>`<button style="--k:${c}" data-a="col" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${z.color===c}"></button>`).join('')}</div></div>
     <div><span class="t" style="font-size:13px;color:var(--mute)">Características</span><div class="trs">${TR.map(([k,n])=>`<button data-a="tr" data-t="${n}" data-termo="${n}" aria-pressed="${z.traits.includes(n)}"><span class="kj">${k}</span>${n}</button>`).join('')}</div></div>
     <div class="row">
@@ -175,14 +245,18 @@ $('ed').addEventListener('click',e=>{
   const i=+b.closest('.card').dataset.i,z=S.zones[i],a=b.dataset.a;
   if(a==='col')z.color=b.dataset.c;
   if(a==='tr'){const t=b.dataset.t;z.traits=z.traits.includes(t)?z.traits.filter(x=>x!==t):[...z.traits,t].slice(-3)}
-  if(a==='noimg')z.img='';
+  if(a==='noimg'){z.img='';if(ajuste===z.id)ajuste=null}
+  if(a==='ajustar'){ajuste=ajuste===z.id?null:z.id;if(ajuste!==null){alvo={x:0,y:0};atual={x:0,y:0};$('placa').style.transform=''}}
+  if(a==='centro'){z.fx=50;z.fy=50;z.zm=1}
   if(a==='del')S.zones.splice(i,1);
   if(a==='left'&&i>0)[S.zones[i-1],S.zones[i]]=[S.zones[i],S.zones[i-1]];
   if(a==='right'&&i<S.zones.length-1)[S.zones[i+1],S.zones[i]]=[S.zones[i],S.zones[i+1]];
   all();
 });
 $('ed').addEventListener('input',e=>{
-  const t=e.target;if(t.dataset.f!=='name')return;
+  const t=e.target;
+  if(t.dataset.f==='zm'){const z=S.zones.find(q=>q.id===+t.dataset.id);z.zm=+t.value;const el=document.querySelector(`.pn[data-id="${z.id}"]`);if(el)enquadrarUm(el);clearTimeout(t._t);t._t=setTimeout(save,300);return}
+  if(t.dataset.f!=='name')return;
   S.zones[+t.closest('.card').dataset.i].name=t.value;stage();save();window.claude?.hot?.snapshot?.(()=>S);
 });
 $('ed').addEventListener('change',e=>{
@@ -191,7 +265,7 @@ $('ed').addEventListener('change',e=>{
   r.onload=()=>{const im=new Image();im.onload=()=>{
     const m=1100,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    S.zones[i].img=c.toDataURL('image/jpeg',.85);all();};im.src=r.result;};
+    Object.assign(S.zones[i],{img:c.toDataURL('image/jpeg',.85),fx:50,fy:50,zm:1});all();};im.src=r.result;};
   r.readAsDataURL(f);
 });
 $('add').addEventListener('click',()=>{
