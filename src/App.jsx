@@ -8,7 +8,7 @@ export default function App() {
   return (
     <main className="wrap">
       <header>
-        <h1>呪術 <span>Antes do Gojo</span></h1>
+        <h1><b className="jp">呪術</b> <span>Antes do Gojo</span></h1>
         <p>Tóquio, anos 80. Guia digital dos jogadores.</p>
       </header>
       <section className="grid">
