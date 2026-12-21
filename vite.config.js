@@ -1,4 +1,46 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({ plugins: [react()] })
+export default defineConfig({
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'Jujutsu: Antes do Gojo',
+        short_name: 'Jujutsu',
+        description: 'Guia digital dos jogadores. Tóquio, anos 80.',
+        lang: 'pt-BR',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#0b0a10',
+        theme_color: '#0b0a10',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // páginas, scripts e dados ficam salvos pra funcionar sem internet
+        globPatterns: ['**/*.{js,css,html,json,png,svg}'],
+        navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
+        runtimeCaching: [
+          { // fontes do Google
+            urlPattern: ({ url }) => url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'fontes', expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+          },
+          { // GIFs: salvos quando vistos pela primeira vez
+            urlPattern: ({ url }) => url.pathname.startsWith('/gifs/') && url.pathname.endsWith('.gif'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'gifs', expiration: { maxEntries: 120 } },
+          },
+        ],
+      },
+    }),
+  ],
+})
