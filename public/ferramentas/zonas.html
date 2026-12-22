@@ -123,54 +123,52 @@ body.show .jj-voltar{display:none}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
-/* ---------- ficha do token: perfil horizontal (lado claro + lado escuro em diagonal) ---------- */
-#ficha{border:0;padding:0;background:transparent;color:#1d1838;width:min(1120px,calc(100vw - 24px));max-width:none;overflow:visible}
+/* ---------- ficha do token: perfil (lado claro com texto, painel escuro com cena e personagem saindo do quadro) ---------- */
+#ficha{border:0;padding:0;background:transparent;color:#15122a;width:min(1140px,calc(100vw - 24px));max-width:none;overflow:visible}
 #ficha::backdrop{background:rgba(5,4,8,.84)}
-.fc{position:relative;height:min(640px,calc(100vh - 40px));border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#f4f3f7,#dedce6);box-shadow:0 30px 80px rgba(0,0,0,.6);
-  --esc:color-mix(in srgb,var(--k) 22%,#17143a);--mono:"Share Tech Mono",ui-monospace,monospace}
-.fc .dir{position:absolute;inset:0 0 0 44%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);background:linear-gradient(165deg,color-mix(in srgb,var(--esc) 85%,#fff 4%),#0e0c22 85%)}
-.fc .dir .kjf{position:absolute;right:-4%;top:50%;transform:translateY(-50%);font:800 min(560px,90vh)/1 "Shippori Mincho B1",serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--k) 30%,transparent);opacity:.35;user-select:none}
-.fc .dir .cheia{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.fc .dir .cheia+.vel{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,12,34,.55),transparent 45%)}
-.fc .arte{position:absolute;right:2%;bottom:0;height:104%;max-width:62%;object-fit:contain;object-position:bottom right;z-index:2;filter:drop-shadow(-14px 10px 0 rgba(0,0,0,.25));pointer-events:none}
-.fc .vert{position:absolute;left:calc(44% + 3.5%);top:38%;transform:translateX(-50%) rotate(90deg);background:var(--esc);color:#fff;border:2px solid #fff;font:12px/1 var(--mono);letter-spacing:.12em;padding:7px 14px;border-radius:999px;z-index:3;white-space:nowrap}
-.fc .rod{position:absolute;right:30px;bottom:22px;z-index:3;color:#fff;font:15px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
-.fc .rod b{color:var(--k);font-weight:400}
-.fc .esq{position:relative;z-index:3;width:48%;height:100%;padding:30px 34px 26px 40px;display:flex;flex-direction:column;gap:14px;overflow:auto}
-.fc .arq{font:12px/1 var(--mono);letter-spacing:.18em;color:#8a85a0;text-transform:uppercase;display:flex;gap:22px}
+.fc{position:relative;height:min(650px,calc(100vh - 40px));border-radius:26px;overflow:hidden;background:linear-gradient(120deg,#fbfbfd 0%,#e9e8ee 45%,#cfcdd8 100%);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  --esc:color-mix(in srgb,var(--k) 9%,#1c1a46);--cond:Anton,Impact,sans-serif}
+.fc .dir{position:absolute;left:47%;top:0;right:0;bottom:0;border-top-left-radius:70px;background:linear-gradient(170deg,var(--esc),#0f0e26 90%)}
+.fc .quadro{position:absolute;left:9%;right:6%;top:9%;bottom:10%;border-radius:22px;overflow:hidden;border:2px solid color-mix(in srgb,var(--k) 35%,#cfe9dc);background:#1a1830}
+.fc .quadro img{width:100%;height:100%;object-fit:cover;display:block}
+.fc .quadro img.pb{filter:grayscale(1) contrast(1.1) brightness(.9)}
+.fc .quadro .kjf{position:absolute;inset:0;display:grid;place-items:center;font:800 min(380px,58vh)/1 "Shippori Mincho B1",serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--k) 35%,transparent);opacity:.4}
+.fc .arte{position:absolute;left:30%;bottom:0;height:106%;width:auto;max-width:62%;object-fit:contain;object-position:bottom left;z-index:2;pointer-events:none}
+.fc .esq{position:relative;z-index:3;width:47%;height:100%;padding:34px 30px 26px 44px;display:flex;flex-direction:column;gap:16px;overflow:auto}
 .fc .tag{display:inline-flex;align-items:stretch;align-self:flex-start}
-.fc .tag i{font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;background:var(--esc);color:var(--k);width:34px;display:grid;place-items:center;border-radius:4px 0 0 4px}
-.fc .tag span{background:#c9c6d3;color:#1d1838;font:14px/1 var(--mono);letter-spacing:.1em;padding:8px 12px;text-transform:uppercase;border-radius:0 4px 4px 0}
-.fc h2{font:400 var(--fs,82px)/.92 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--esc);margin:0;letter-spacing:.01em;word-break:break-word}
-.fc h2.q{color:#9a96ab}
-.fc .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.fc .mt{font:14px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.fc .mt .r{display:block;color:#6d6884}
-.fc .mt .v{display:block;color:#1d1838;font-size:16px}
-.fc .mt .v.q{color:#a6a2b6;letter-spacing:.3em}
-.fc .tec{position:relative;padding-left:28px}
-.fc .tec::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--esc);opacity:.35}
-.fc .tec .pt{position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--esc);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--k)}
-.fc .tec .v{font:400 clamp(22px,3.2vw,34px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--esc);letter-spacing:.02em}
-.fc .tec .v.q{color:#a6a2b6;letter-spacing:.25em}
-.fc .lin{position:relative;display:flex;align-items:center;gap:10px;justify-content:space-between;overflow:hidden;padding:2px 0}
-.fc .lin>div{min-width:0}
-.fc .lin.tec{padding-left:30px;align-items:flex-end}
-.fc .lin.mt{flex-direction:column;align-items:flex-start;gap:6px}
-.fc .mini{flex:none;border:1.5px solid var(--esc);background:transparent;color:var(--esc);border-radius:999px;padding:4px 12px;min-height:32px;font:13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-.fc .mini.rev{background:var(--esc);color:#fff}
-.fc .mini.esc{border-color:transparent;color:#9a96ab;padding:4px 6px}
-.fc .fim{margin-top:auto;display:flex;align-items:center;gap:10px}
-.fc .fechar{display:inline-flex;align-items:center;gap:12px;background:var(--esc);color:#fff;border:0;border-radius:999px;padding:6px 20px 6px 6px;font:13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.fc .tag i{font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;background:var(--esc);color:#fff;width:36px;display:grid;place-items:center;border-radius:4px 0 0 4px}
+.fc .tag span{background:#b9b7c4;color:#15122a;font:400 15px/1 var(--cond);letter-spacing:.06em;padding:9px 12px;text-transform:uppercase;border-radius:0 4px 4px 0}
+.fc .tag span.q{color:#6b6880}
+.fc h2{font:400 var(--fs,88px)/.9 var(--cond);text-transform:uppercase;color:#0f0d24;margin:2px 0 0;letter-spacing:.005em;word-break:break-word}
+.fc h2.q{color:#a19eb1}
+.fc .duo{display:grid;grid-template-columns:1fr 1.3fr;gap:18px}
+.fc .rot{font:400 17px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.03em;color:#0f0d24}
+.fc .val{font:400 17px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.03em;color:#2c2850}
+.fc .val.q{color:#a6a2b6;letter-spacing:.25em}
+.fc .lin{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow:hidden}
+.fc .tec{position:relative;padding:4px 0 4px 26px}
+.fc .tec::before{content:"";position:absolute;left:5px;top:16px;bottom:8px;width:2px;background:#0f0d24}
+.fc .tec::after{content:"";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;background:#0f0d24}
+.fc .tec .val{font-size:clamp(22px,2.6vw,32px);line-height:1.02;color:var(--esc)}
+.fc .sobre{font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:#2c2850;margin:0}
+.fc .sobre.q{color:#a6a2b6;letter-spacing:.25em}
+.fc .mini{border:1.5px solid #0f0d24;background:transparent;color:#0f0d24;border-radius:999px;padding:3px 11px;min-height:30px;font:400 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.fc .mini.rev{background:#0f0d24;color:#fff}
+.fc .mini.esc{border-color:transparent;color:#a19eb1;padding:3px 4px;opacity:0;transition:opacity .15s}
+.fc .lin:hover .mini.esc,.fc .mini.esc:focus-visible{opacity:1}
+@media (hover:none){.fc .mini.esc{opacity:.6}}
+.fc .lin.tag-l{flex-direction:row;align-items:center;gap:10px}
+.fc .fim{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.fc .fechar{display:inline-flex;align-items:center;gap:12px;background:#0f0d24;color:#fff;border:0;border-radius:999px;padding:6px 20px 6px 6px;font:400 14px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;min-height:44px}
 .fc .fechar b{width:32px;height:32px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:16px/1 sans-serif}
+.fc .ass{font:800 20px/1 "Shippori Mincho B1",serif;color:#0f0d24;opacity:.55;transform:rotate(-6deg)}
 .fc .lin.revela::after{background:var(--k)}
 @media (max-width:760px){
   .fc{height:auto;max-height:calc(100vh - 24px);overflow:auto;border-radius:20px}
-  .fc .dir{position:relative;inset:auto;height:300px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
-  .fc .arte{top:0;bottom:auto;height:300px;max-width:90%;right:5%}
-  .fc .esq{width:100%;height:auto;padding:20px}
-.fc .duo{grid-template-columns:1fr}
-  .fc .vert{display:none}.fc .rod{top:260px;bottom:auto;right:18px;font-size:13px}
+  .fc .dir{position:relative;left:auto;height:320px;border-radius:0 0 0 50px}
+  .fc .arte{top:0;bottom:auto;height:320px;max-width:85%;left:0;right:0;margin:0 auto;object-position:bottom center}
+  .fc .esq{width:100%;height:auto;padding:22px}
+  .fc .duo{grid-template-columns:1fr}
 }
 /* revelação: clarão + linhas + texto com impacto */
 .lin.revela .v{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
@@ -190,7 +188,7 @@ body.show .jj-voltar{display:none}
 .tked{max-width:1400px;margin:0 auto;padding:14px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .tkc{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:14px;padding:14px;display:grid;gap:10px}
 .tkc .top{display:flex;gap:12px;align-items:center}
-.tkc .top .tok{--ts:64px;flex:none;cursor:default}
+.tkc .top .tok{flex:none}
 .tkc .top .tok:hover{transform:none}
 .tkc select,.tkc input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px}
 .tkc .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -199,9 +197,13 @@ body.show .jj-voltar{display:none}
 .campo button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px;font-weight:700;padding:0 8px}
 .campo button[aria-pressed=true]{background:var(--k);color:#000;border-color:var(--k)}
 .tkc .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.tkc .imgs{display:grid;gap:8px}
+.tkc .ig{display:grid;gap:4px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.tkc .prev .tok{--ts:96px;cursor:grab;touch-action:none}
+.tkc .prev .tok:active{cursor:grabbing}
 </style>
 <section class="editor" id="ed" aria-label="Editar zonas"></section>
-<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Dica: imagem <b>PNG sem fundo</b> sai pra fora do quadro na ficha.</p></div><button class="b" id="addtk">+ Token</button></div>
+<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Imagens: <b>personagem em PNG sem fundo</b> (sai pra fora do quadro), <b>cena de fundo</b> (fica em preto e branco) e, se quiser, <b>rosto</b> pro token.</p></div><button class="b" id="addtk">+ Token</button></div>
 <section class="tked" id="tked" aria-label="Editar tokens"></section>
 <dialog id="ficha" aria-label="Ficha do token"></dialog>
 <p class="note">De 1 a 6 zonas: os painéis se reenquadram sozinhos. Exemplo inicial (Beco, Telhado, Rua). As imagens ficam só neste navegador. Use artes próprias ou feitas pra campanha.</p>
@@ -216,7 +218,7 @@ const def=()=>({zones:[
  {id:2,name:'Telhado',color:COL[1],img:'',traits:['Borda alta']},
  {id:3,name:'Rua',color:COL[2],img:'',traits:['Cobertura','Lotada']}
 ],tokens:[
- {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Mania',v:'Conta os passos em voz baixa',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false}]}
+ {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Título',v:'O silencioso',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Frase',v:'Conte os passos. Sempre.',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false},{r:'Sobre',v:'Professor do Colégio Jujutsu de Tóquio. Fala pouco e conta os passos em voz baixa.',ok:false}]}
 ]});
 let S=def(),show=false;
 const $=i=>document.getElementById(i);
@@ -387,14 +389,14 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 
 /* ================= TOKENS ================= */
 const LADOS={aliado:['Aliado','#19c9e6'],inimigo:['Inimigo','#ff3148'],neutro:['Neutro','#f1edf6']};
-const CAMPOS_PADRAO=['Nome','Grau','Mania','Técnica inata'];
+const CAMPOS_PADRAO=['Nome','Título','Grau','Frase','Técnica inata','Sobre'];
 // imagens dos tokens ficam no IndexedDB (cabe muito mais que o localStorage)
 const IDB={db:null,
   abrir(){return this.db?Promise.resolve(this.db):new Promise((ok,err)=>{const r=indexedDB.open('paineis-zona-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(this.db=r.result);r.onerror=()=>err(r.error)})},
   async get(k){const db=await this.abrir();return new Promise(ok=>{const q=db.transaction('img').objectStore('img').get(k);q.onsuccess=()=>ok(q.result||'');q.onerror=()=>ok('')})},
   async set(k,v){const db=await this.abrir();return new Promise(ok=>{const t=db.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=ok;t.onerror=ok})},
   async del(k){const db=await this.abrir();return new Promise(ok=>{const t=db.transaction('img','readwrite');t.objectStore('img').delete(k);t.oncomplete=ok;t.onerror=ok})}};
-const IMGS={};
+const IMGS={},CENA={},ROSTO={};
 // polígono torto: cada token tem o seu (semente fixa), de 6 a 9 lados com tamanhos diferentes
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function poli(seed){const r=rng(seed*9973+17),n=6+Math.floor(r()*4),base=r()*Math.PI*2,passo=Math.PI*2/n,pts=[];
@@ -403,10 +405,11 @@ function poli(seed){const r=rng(seed*9973+17),n=6+Math.floor(r()*4),base=r()*Mat
 const campo=(t,r)=>t.campos.find(c=>c.r.toLowerCase()===r.toLowerCase());
 const nomeVisivel=t=>{const c=campo(t,'Nome');return c&&c.ok&&c.v?c.v:null};
 const corTok=t=>(LADOS[t.lado]||LADOS.neutro)[1];
-function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=IMGS[t.id];
+const enq=t=>ROSTO[t.id]?'':`style="object-position:${t.fx??50}% ${t.fy??20}%;transform:scale(${t.zm||1});transform-origin:${t.fx??50}% ${t.fy??20}%"`;
+function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=ROSTO[t.id]||IMGS[t.id];
   return `<button class="tok" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${poli(t.seed)}" aria-label="${esc(n||'Desconhecido')}">
     <span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
-    <span class="f im">${im?`<img src="${im}" alt="" draggable="false">`:'<b>人</b>'}</span>
+    <span class="f im">${im?`<img src="${im}" alt="" draggable="false" ${enq(t)}>`:'<b>人</b>'}</span>
     ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}</button>`}
 function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)return'';
   return `<div class="toks ${ts.length>4?'muitos':''}">${ts.map(t=>tokHTML(t)).join('')}</div>`}
@@ -415,28 +418,29 @@ function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)ret
 let fichaId=null;
 function ficha(id,revelado){
   const t=S.tokens.find(q=>q.id===id);if(!t)return;fichaId=id;
-  const n=nomeVisivel(t),im=IMGS[t.id],lado=LADOS[t.lado]||LADOS.neutro,titulo=(n||'Desconhecido')+'.';
-  const fs=Math.max(40,Math.min(92,Math.round(560/Math.max(6,titulo.length)*1.35)));
+  const lado=LADOS[t.lado]||LADOS.neutro,im=IMGS[t.id],cena=CENA[t.id];
   const idx=r=>t.campos.findIndex(c=>c.r.toLowerCase()===r.toLowerCase());
-  const btn=(c,i)=>c.ok?`<button class="mini esc" data-f="esconder" data-i="${i}" aria-label="Esconder ${esc(c.r)}">esconder</button>`:`<button class="mini rev" data-f="revelar" data-i="${i}">Revelar</button>`;
-  const val=c=>c.ok?esc(c.v||'—'):'???';
-  const meta=i=>{if(i<0)return'';const c=t.campos[i];return `<div class="lin mt ${i===revelado?'revela':''}"><div><span class="r">${esc(c.r)}:</span><span class="v ${c.ok?'':'q'}">${val(c)}</span></div>${btn(c,i)}</div>`};
-  const iN=idx('Nome'),iG=idx('Grau'),iM=idx('Mania'),iT=t.campos.findIndex(c=>/técnica/i.test(c.r));
-  const outros=t.campos.map((c,i)=>i).filter(i=>![iN,iG,iM,iT].includes(i));
-  const grau=iG>=0&&t.campos[iG].ok?esc(t.campos[iG].v||'—'):'???';
+  const I={nome:idx('Nome'),tit:idx('Título'),grau:idx('Grau'),frase:idx('Frase'),tec:t.campos.findIndex(c=>/técnica/i.test(c.r)),sobre:idx('Sobre')};
+  const ok=i=>i>=0&&t.campos[i].ok&&t.campos[i].v,vv=i=>esc(t.campos[i].v);
+  const nome=ok(I.nome)?t.campos[I.nome].v:null;
+  const titulo=(ok(I.tit)?t.campos[I.tit].v:nome||'Desconhecido')+'.';
+  const fs=Math.max(42,Math.min(96,Math.round(600/Math.max(7,titulo.length)*1.3)));
+  const btn=i=>i<0?'':t.campos[i].ok?`<button class="mini esc" data-f="esconder" data-i="${i}" aria-label="Esconder ${esc(t.campos[i].r)}">esconder</button>`:`<button class="mini rev" data-f="revelar" data-i="${i}" aria-label="Revelar ${esc(t.campos[i].r)}">Revelar</button>`;
+  const bloco=(i,cls='')=>i<0?'':`<div class="lin ${cls} ${i===revelado?'revela':''}"><span class="rot">${esc(t.campos[i].r)}.</span><span class="val ${t.campos[i].ok?'':'q'}">${t.campos[i].ok?esc(t.campos[i].v||'—'):'???'}</span>${btn(i)}</div>`;
+  const usados=Object.values(I),extras=t.campos.map((c,i)=>i).filter(i=>!usados.includes(i));
+  // quadro: cena em preto e branco; sem cena, uma foto com fundo vai pro quadro; senão o kanji
+  const quadro=cena?`<img class="pb" src="${cena}" alt="">`:(im&&!t.recorte?`<img src="${im}" alt="">`:`<div class="kjf">呪</div>`);
   $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]}">
-    <div class="dir">${im&&!t.recorte?`<img class="cheia" src="${im}" alt=""><div class="vel"></div>`:`<div class="kjf">呪</div>`}</div>
-    ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(n||'Desconhecido')}">`:''}
-    <div class="vert">JUJUTSU · 1989</div>
-    <div class="rod">Nível jujutsu: <b>${grau}</b></div>
+    <div class="dir"><div class="quadro">${quadro}</div></div>
+    ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(nome||'Desconhecido')}">`:''}
     <div class="esq">
-      <div class="arq"><span>Arquivo</span><span>Perfil</span><span>Técnica</span></div>
-      <div class="lin ${iN===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'?'呪':t.lado==='aliado'?'術':'人'}</i><span>${lado[0]}</span></span>${iN>=0?btn(t.campos[iN],iN):''}</div>
-      <h2 class="${n?'':'q'}" style="--fs:${fs}px">${esc(titulo)}</h2>
-      <div class="duo">${meta(iG)}${meta(iM)}</div>
-      ${iT>=0?`<div class="lin tec ${iT===revelado?'revela':''}"><span class="pt"></span><div><span class="mt"><span class="r">${esc(t.campos[iT].r)}:</span></span><span class="v ${t.campos[iT].ok?'':'q'}">${val(t.campos[iT])}</span></div>${btn(t.campos[iT],iT)}</div>`:''}
-      ${outros.length?`<div class="mt"><span class="r">Sobre:</span></div>${outros.map(meta).join('')}`:''}
-      <div class="fim"><button class="fechar" data-f="fechar"><b>↗</b>Fechar ficha</button></div>
+      <div class="lin tag-l ${I.nome===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'?'呪':t.lado==='aliado'?'術':'人'}</i><span class="${nome?'':'q'}">${esc(nome||'Desconhecido')}</span></span>${btn(I.nome)}</div>
+      <div class="lin ${I.tit===revelado?'revela':''}"><h2 class="${ok(I.tit)||nome?'':'q'}" style="--fs:${fs}px">${esc(titulo)}</h2>${I.tit>=0?btn(I.tit):''}</div>
+      <div class="duo">${bloco(I.grau)}${bloco(I.frase)}</div>
+      ${bloco(I.tec,'tec')}
+      ${I.sobre>=0?`<div class="lin ${I.sobre===revelado?'revela':''}"><span class="rot">Sobre.</span><p class="sobre ${t.campos[I.sobre].ok?'':'q'}">${t.campos[I.sobre].ok?esc(t.campos[I.sobre].v||'—'):'???'}</p>${btn(I.sobre)}</div>`:''}
+      ${extras.map(i=>bloco(i)).join('')}
+      <div class="fim"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button><span class="ass">呪術 · 1989</span></div>
     </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
 }
@@ -472,9 +476,15 @@ $('placa').addEventListener('keydown',e=>{const b=e.target.closest('.tok');if(b&
 /* ---- editor de tokens ---- */
 function tokEditor(){
   $('tked').innerHTML=S.tokens.map((t,i)=>`<div class="tkc" style="--k:${corTok(t)}" data-t="${t.id}">
-    <div class="top">${tokHTML(t,false)}<div style="flex:1;display:grid;gap:6px">
-      <div class="file"><label>${IMGS[t.id]?'Trocar imagem':'Escolher imagem'}<input type="file" accept="image/*" data-g="img"></label></div>
-      <button class="b" data-g="forma" style="min-height:36px;padding:6px 12px">Novo formato</button></div></div>
+    <div class="top"><div class="prev" title="${ROSTO[t.id]?'':'Arraste pra enquadrar o rosto'}">${tokHTML(t,false)}</div><div style="flex:1;display:grid;gap:6px">
+      <button class="b" data-g="forma" style="min-height:36px;padding:6px 12px">Novo formato</button>
+      ${!ROSTO[t.id]&&IMGS[t.id]?`<label class="t" for="tzm${t.id}">Zoom do rosto (arraste o token pra posicionar)</label><input type="range" id="tzm${t.id}" data-g="zm" min="1" max="4" step=".01" value="${t.zm||1}">`:''}</div></div>
+    <div class="imgs">
+      ${[['img','Personagem (PNG sem fundo)',IMGS],['cena','Cena de fundo',CENA],['rosto','Rosto do token (opcional)',ROSTO]].map(([k,rot,M])=>`<div class="ig">
+        <span class="t">${rot}</span>
+        <div class="file"><label>${M[t.id]?'Trocar':'Escolher'}<input type="file" accept="image/*" data-g="${k}"></label>${M[t.id]?`<button class="b" data-g="tira" data-k="${k}">Tirar</button>`:''}</div>
+        ${k==='img'&&M[t.id]?`<span class="t">${t.recorte?'✓ sem fundo: sai pra fora do quadro':'Tem fundo: vai dentro do quadro'}</span>`:''}</div>`).join('')}
+    </div>
     <div class="duo"><div><label class="t" for="tl${t.id}">Lado</label><select id="tl${t.id}" data-g="lado">${Object.entries(LADOS).map(([k,v])=>`<option value="${k}" ${t.lado===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
       <div><label class="t" for="tz${t.id}">Zona</label><select id="tz${t.id}" data-g="zona"><option value="">Fora do quadro</option>${S.zones.map(z=>`<option value="${z.id}" ${t.zone===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div></div>
     <div style="display:grid;gap:6px"><span class="t">Informações (👁 = os jogadores veem)</span>
@@ -494,31 +504,48 @@ $('tked').addEventListener('click',async e=>{const b=e.target.closest('button[da
   if(g==='addc')t.campos.push({r:'Nova informação',v:'',ok:false});
   if(g==='rmc')t.campos.splice(j,1);
   if(g==='ver'){ficha(t.id);return}
-  if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);delete IMGS[t.id];IDB.del('tok'+t.id)}
+  if(g==='tira'){const k=b.dataset.k,M={img:IMGS,cena:CENA,rosto:ROSTO}[k];delete M[t.id];await IDB.del((k==='img'?'tok':k)+t.id);if(k==='img')t.recorte=false}
+  if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);delete IMGS[t.id];delete CENA[t.id];delete ROSTO[t.id];['tok','cena','rosto'].forEach(k=>IDB.del(k+t.id))}
   save();stage();tokEditor()});
 $('tked').addEventListener('input',e=>{const el=e.target,g=el.dataset.g;if(g!=='r'&&g!=='v')return;const t=tokDoCard(el);
   t.campos[+el.dataset.j][g]=el.value;save();clearTimeout(el._t);el._t=setTimeout(stage,250)});
 $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDoCard(el);
   if(g==='lado'){t.lado=el.value;save();stage();tokEditor()}
   if(g==='zona'){t.zone=el.value?+el.value:null;save();stage();tokEditor()}
-  if(g==='img'&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
-    const m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    // PNG sem fundo (bordas transparentes) → guarda em PNG e a arte "vaza" pra fora do quadro na ficha
-    const ctx=c.getContext('2d'),d=ctx.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let transp=0,amostras=0;
-    for(let x=0;x<W;x+=Math.max(1,W>>5))for(const y of [0,H-1]){amostras++;if(d[(y*W+x)*4+3]<200)transp++}
-    for(let y=0;y<H;y+=Math.max(1,H>>5))for(const x of [0,W-1]){amostras++;if(d[(y*W+x)*4+3]<200)transp++}
-    t.recorte=transp/amostras>.5;
-    IMGS[t.id]=t.recorte?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.85);await IDB.set('tok'+t.id,IMGS[t.id]);save();stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
+  if(['img','cena','rosto'].includes(g)&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
+    const m=g==='cena'?1600:g==='rosto'?600:1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);
+    let url;
+    if(g==='img'){ // PNG sem fundo (bordas transparentes) → guarda em PNG e a arte sai pra fora do quadro
+      const d=ctx.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let tr=0,am=0;
+      for(let x=0;x<W;x+=Math.max(1,W>>5))for(const y of [0,H-1]){am++;if(d[(y*W+x)*4+3]<200)tr++}
+      for(let y=0;y<H;y+=Math.max(1,H>>5))for(const x of [0,W-1]){am++;if(d[(y*W+x)*4+3]<200)tr++}
+      t.recorte=tr/am>.5;url=t.recorte?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);IMGS[t.id]=url;
+    }else{url=c.toDataURL('image/jpeg',.86);(g==='cena'?CENA:ROSTO)[t.id]=url}
+    await IDB.set((g==='img'?'tok':g)+t.id,url);save();stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
+// enquadrar o rosto: arrastar o token de prévia + zoom
+$('tked').addEventListener('input',e=>{if(e.target.dataset.g!=='zm')return;const t=tokDoCard(e.target);t.zm=+e.target.value;
+  const img=e.target.closest('.tkc').querySelector('.prev img');if(img)img.style.transform=`scale(${t.zm})`;clearTimeout(e.target._t);e.target._t=setTimeout(()=>{save();stage()},250)});
+let pv=null;
+$('tked').addEventListener('pointerdown',e=>{const tk=e.target.closest('.prev .tok');if(!tk)return;const t=tokDoCard(tk);if(ROSTO[t.id]||!IMGS[t.id])return;
+  e.preventDefault();tk.setPointerCapture(e.pointerId);pv={tk,t,x:e.clientX,y:e.clientY}});
+$('tked').addEventListener('pointermove',e=>{if(!pv)return;const dx=e.clientX-pv.x,dy=e.clientY-pv.y;pv.x=e.clientX;pv.y=e.clientY;
+  const t=pv.t,k=1.2/(t.zm||1);t.fx=Math.min(100,Math.max(0,(t.fx??50)-dx*k));t.fy=Math.min(100,Math.max(0,(t.fy??20)-dy*k));
+  const img=pv.tk.querySelector('img');if(img){img.style.objectPosition=`${t.fx}% ${t.fy}%`;img.style.transformOrigin=`${t.fx}% ${t.fy}%`}});
+$('tked').addEventListener('pointerup',()=>{if(pv){pv=null;save();stage()}});
 $('addtk').addEventListener('click',()=>{const id=Math.max(0,...S.tokens.map(t=>t.id))+1;
   S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
   save();stage();tokEditor();document.querySelector(`.tkc[data-t="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})});
-async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{const v=await IDB.get('tok'+t.id).catch(()=>'');if(v)IMGS[t.id]=v}));stage();tokEditor()}
+async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{
+  const [a,b,c]=await Promise.all(['tok','cena','rosto'].map(k=>IDB.get(k+t.id).catch(()=>'')));
+  if(a)IMGS[t.id]=a;if(b)CENA[t.id]=b;if(c)ROSTO[t.id]=c}));stage();tokEditor()}
 
 function start(d){
   if(d&&Array.isArray(d.zones))S=d;
   else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
   if(!Array.isArray(S.tokens))S.tokens=[];
+  // tokens antigos ganham os campos novos (os que já existiam continuam, como extras)
+  S.tokens.forEach(t=>{CAMPOS_PADRAO.forEach((r,i)=>{if(!campo(t,r))t.campos.splice(Math.min(i,t.campos.length),0,{r,v:'',ok:false})})});
   stage();editor();tokEditor();carregarImagens();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
