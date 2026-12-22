@@ -6,7 +6,7 @@
 <title>Painéis de Zona</title>
 <meta name="claude:search" content="Ferramenta de mestre de RPG para montar painéis de zonas de combate num estilo mangá e anime. Cada zona vira um painel vertical inclinado com a arte do local, retícula, linhas de velocidade e os kanji das características do terreno, como paredes, borda alta e escuridão. Tem modo de apresentação em tela cheia para mostrar aos jogadores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=Anton&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#08070b;--panel:#15131b;--line:#2b2834;--ink:#f1edf6;--mute:#9c96a9;--red:#e0313e}
 *{box-sizing:border-box;min-width:0}
@@ -123,27 +123,55 @@ body.show .jj-voltar{display:none}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
-/* ---------- ficha do token ---------- */
-#ficha{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(920px,calc(100vw - 24px));width:100%}
-#ficha::backdrop{background:rgba(5,4,8,.82)}
-.fc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;background:#0f0d14;border:3px solid #000;box-shadow:0 0 0 2px var(--k),10px 10px 0 #000;padding:22px;overflow:hidden}
-.fc .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:#1b1724;color:#fff;font-size:20px;z-index:3}
-.fc .foto{position:relative;align-self:start;aspect-ratio:3/4;clip-path:var(--poly);background:#000}
-.fc .foto::before{content:"";position:absolute;inset:6px;clip-path:var(--poly);background:var(--k)}
-.fc .foto .in2{position:absolute;inset:12px;clip-path:var(--poly);background:#1b1822;display:grid;place-items:center;overflow:hidden}
-.fc .foto img{width:100%;height:100%;object-fit:contain;background:#000}
-.fc .foto b{font-family:"Shippori Mincho B1",serif;font-size:120px;color:rgba(255,255,255,.15)}
-.fc .lado{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--k);color:#000;padding:2px 8px;transform:rotate(-2deg)}
-.fc h2{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 14px;text-shadow:3px 3px 0 #000}
-.fc h2.q{color:#9c96a9}
-.lin{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:2px solid #000;background:#17141d;box-shadow:4px 4px 0 #000;margin-bottom:10px;overflow:hidden}
-.lin .r{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.lin .v{font-size:17px;font-weight:700}
-.lin .v.q{color:#5d5868;letter-spacing:.2em}
-.lin button{border:1px solid var(--line);background:#231f2c;color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:700}
-.lin button.rev{background:var(--k);border-color:#000;color:#000}
-.lin button.esc{opacity:.45}
-.lin.tec .v{font-family:"Shippori Mincho B1",serif;font-size:22px}
+/* ---------- ficha do token: perfil horizontal (lado claro + lado escuro em diagonal) ---------- */
+#ficha{border:0;padding:0;background:transparent;color:#1d1838;width:min(1120px,calc(100vw - 24px));max-width:none;overflow:visible}
+#ficha::backdrop{background:rgba(5,4,8,.84)}
+.fc{position:relative;height:min(640px,calc(100vh - 40px));border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#f4f3f7,#dedce6);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  --esc:color-mix(in srgb,var(--k) 22%,#17143a);--mono:"Share Tech Mono",ui-monospace,monospace}
+.fc .dir{position:absolute;inset:0 0 0 44%;clip-path:polygon(16% 0,100% 0,100% 100%,0 100%);background:linear-gradient(165deg,color-mix(in srgb,var(--esc) 85%,#fff 4%),#0e0c22 85%)}
+.fc .dir .kjf{position:absolute;right:-4%;top:50%;transform:translateY(-50%);font:800 min(560px,90vh)/1 "Shippori Mincho B1",serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--k) 30%,transparent);opacity:.35;user-select:none}
+.fc .dir .cheia{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fc .dir .cheia+.vel{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,12,34,.55),transparent 45%)}
+.fc .arte{position:absolute;right:2%;bottom:0;height:104%;max-width:62%;object-fit:contain;object-position:bottom right;z-index:2;filter:drop-shadow(-14px 10px 0 rgba(0,0,0,.25));pointer-events:none}
+.fc .vert{position:absolute;left:calc(44% + 3.5%);top:38%;transform:translateX(-50%) rotate(90deg);background:var(--esc);color:#fff;border:2px solid #fff;font:12px/1 var(--mono);letter-spacing:.12em;padding:7px 14px;border-radius:999px;z-index:3;white-space:nowrap}
+.fc .rod{position:absolute;right:30px;bottom:22px;z-index:3;color:#fff;font:15px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.fc .rod b{color:var(--k);font-weight:400}
+.fc .esq{position:relative;z-index:3;width:48%;height:100%;padding:30px 34px 26px 40px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.fc .arq{font:12px/1 var(--mono);letter-spacing:.18em;color:#8a85a0;text-transform:uppercase;display:flex;gap:22px}
+.fc .tag{display:inline-flex;align-items:stretch;align-self:flex-start}
+.fc .tag i{font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;background:var(--esc);color:var(--k);width:34px;display:grid;place-items:center;border-radius:4px 0 0 4px}
+.fc .tag span{background:#c9c6d3;color:#1d1838;font:14px/1 var(--mono);letter-spacing:.1em;padding:8px 12px;text-transform:uppercase;border-radius:0 4px 4px 0}
+.fc h2{font:400 var(--fs,82px)/.92 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--esc);margin:0;letter-spacing:.01em;word-break:break-word}
+.fc h2.q{color:#9a96ab}
+.fc .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fc .mt{font:14px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.fc .mt .r{display:block;color:#6d6884}
+.fc .mt .v{display:block;color:#1d1838;font-size:16px}
+.fc .mt .v.q{color:#a6a2b6;letter-spacing:.3em}
+.fc .tec{position:relative;padding-left:28px}
+.fc .tec::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--esc);opacity:.35}
+.fc .tec .pt{position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--esc);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--k)}
+.fc .tec .v{font:400 clamp(22px,3.2vw,34px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--esc);letter-spacing:.02em}
+.fc .tec .v.q{color:#a6a2b6;letter-spacing:.25em}
+.fc .lin{position:relative;display:flex;align-items:center;gap:10px;justify-content:space-between;overflow:hidden;padding:2px 0}
+.fc .lin>div{min-width:0}
+.fc .lin.tec{padding-left:30px;align-items:flex-end}
+.fc .lin.mt{flex-direction:column;align-items:flex-start;gap:6px}
+.fc .mini{flex:none;border:1.5px solid var(--esc);background:transparent;color:var(--esc);border-radius:999px;padding:4px 12px;min-height:32px;font:13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.fc .mini.rev{background:var(--esc);color:#fff}
+.fc .mini.esc{border-color:transparent;color:#9a96ab;padding:4px 6px}
+.fc .fim{margin-top:auto;display:flex;align-items:center;gap:10px}
+.fc .fechar{display:inline-flex;align-items:center;gap:12px;background:var(--esc);color:#fff;border:0;border-radius:999px;padding:6px 20px 6px 6px;font:13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.fc .fechar b{width:32px;height:32px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:16px/1 sans-serif}
+.fc .lin.revela::after{background:var(--k)}
+@media (max-width:760px){
+  .fc{height:auto;max-height:calc(100vh - 24px);overflow:auto;border-radius:20px}
+  .fc .dir{position:relative;inset:auto;height:300px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+  .fc .arte{top:0;bottom:auto;height:300px;max-width:90%;right:5%}
+  .fc .esq{width:100%;height:auto;padding:20px}
+.fc .duo{grid-template-columns:1fr}
+  .fc .vert{display:none}.fc .rod{top:260px;bottom:auto;right:18px;font-size:13px}
+}
 /* revelação: clarão + linhas + texto com impacto */
 .lin.revela .v{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
 .lin.revela::after{content:"";position:absolute;inset:0;background:#fff;animation:clarao .5s ease-out both;pointer-events:none}
@@ -173,7 +201,7 @@ body.show .jj-voltar{display:none}
 .tkc .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
 </style>
 <section class="editor" id="ed" aria-label="Editar zonas"></section>
-<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações.</p></div><button class="b" id="addtk">+ Token</button></div>
+<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Dica: imagem <b>PNG sem fundo</b> sai pra fora do quadro na ficha.</p></div><button class="b" id="addtk">+ Token</button></div>
 <section class="tked" id="tked" aria-label="Editar tokens"></section>
 <dialog id="ficha" aria-label="Ficha do token"></dialog>
 <p class="note">De 1 a 6 zonas: os painéis se reenquadram sozinhos. Exemplo inicial (Beco, Telhado, Rua). As imagens ficam só neste navegador. Use artes próprias ou feitas pra campanha.</p>
@@ -387,16 +415,29 @@ function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)ret
 let fichaId=null;
 function ficha(id,revelado){
   const t=S.tokens.find(q=>q.id===id);if(!t)return;fichaId=id;
-  const n=nomeVisivel(t),im=IMGS[t.id],lado=LADOS[t.lado]||LADOS.neutro;
-  $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]};--poly:${poli(t.seed)}">
-    <button class="x" data-f="fechar" aria-label="Fechar">×</button>
-    <div class="foto"><div class="in2">${im?`<img src="${im}" alt="${esc(n||'Desconhecido')}">`:'<b>人</b>'}</div></div>
-    <div><span class="lado">${lado[0]}</span><h2 class="${n?'':'q'}">${esc(n||'Desconhecido')}</h2>
-    ${t.campos.map((c,i)=>`<div class="lin ${/técnica/i.test(c.r)?'tec':''} ${i===revelado?'revela':''}">
-      <span class="r">${esc(c.r)}</span>
-      <span class="v ${c.ok?'':'q'}">${c.ok?esc(c.v||'—'):'???'}</span>
-      ${c.ok?`<button class="esc" data-f="esconder" data-i="${i}" aria-label="Esconder ${esc(c.r)}">Esconder</button>`:`<button class="rev" data-f="revelar" data-i="${i}">Revelar</button>`}
-    </div>`).join('')}</div></div>`;
+  const n=nomeVisivel(t),im=IMGS[t.id],lado=LADOS[t.lado]||LADOS.neutro,titulo=(n||'Desconhecido')+'.';
+  const fs=Math.max(40,Math.min(92,Math.round(560/Math.max(6,titulo.length)*1.35)));
+  const idx=r=>t.campos.findIndex(c=>c.r.toLowerCase()===r.toLowerCase());
+  const btn=(c,i)=>c.ok?`<button class="mini esc" data-f="esconder" data-i="${i}" aria-label="Esconder ${esc(c.r)}">esconder</button>`:`<button class="mini rev" data-f="revelar" data-i="${i}">Revelar</button>`;
+  const val=c=>c.ok?esc(c.v||'—'):'???';
+  const meta=i=>{if(i<0)return'';const c=t.campos[i];return `<div class="lin mt ${i===revelado?'revela':''}"><div><span class="r">${esc(c.r)}:</span><span class="v ${c.ok?'':'q'}">${val(c)}</span></div>${btn(c,i)}</div>`};
+  const iN=idx('Nome'),iG=idx('Grau'),iM=idx('Mania'),iT=t.campos.findIndex(c=>/técnica/i.test(c.r));
+  const outros=t.campos.map((c,i)=>i).filter(i=>![iN,iG,iM,iT].includes(i));
+  const grau=iG>=0&&t.campos[iG].ok?esc(t.campos[iG].v||'—'):'???';
+  $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]}">
+    <div class="dir">${im&&!t.recorte?`<img class="cheia" src="${im}" alt=""><div class="vel"></div>`:`<div class="kjf">呪</div>`}</div>
+    ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(n||'Desconhecido')}">`:''}
+    <div class="vert">JUJUTSU · 1989</div>
+    <div class="rod">Nível jujutsu: <b>${grau}</b></div>
+    <div class="esq">
+      <div class="arq"><span>Arquivo</span><span>Perfil</span><span>Técnica</span></div>
+      <div class="lin ${iN===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'?'呪':t.lado==='aliado'?'術':'人'}</i><span>${lado[0]}</span></span>${iN>=0?btn(t.campos[iN],iN):''}</div>
+      <h2 class="${n?'':'q'}" style="--fs:${fs}px">${esc(titulo)}</h2>
+      <div class="duo">${meta(iG)}${meta(iM)}</div>
+      ${iT>=0?`<div class="lin tec ${iT===revelado?'revela':''}"><span class="pt"></span><div><span class="mt"><span class="r">${esc(t.campos[iT].r)}:</span></span><span class="v ${t.campos[iT].ok?'':'q'}">${val(t.campos[iT])}</span></div>${btn(t.campos[iT],iT)}</div>`:''}
+      ${outros.length?`<div class="mt"><span class="r">Sobre:</span></div>${outros.map(meta).join('')}`:''}
+      <div class="fim"><button class="fechar" data-f="fechar"><b>↗</b>Fechar ficha</button></div>
+    </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
 }
 $('ficha').addEventListener('click',e=>{
@@ -463,7 +504,12 @@ $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDo
   if(g==='img'&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
     const m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    IMGS[t.id]=c.toDataURL('image/jpeg',.85);await IDB.set('tok'+t.id,IMGS[t.id]);stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
+    // PNG sem fundo (bordas transparentes) → guarda em PNG e a arte "vaza" pra fora do quadro na ficha
+    const ctx=c.getContext('2d'),d=ctx.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;let transp=0,amostras=0;
+    for(let x=0;x<W;x+=Math.max(1,W>>5))for(const y of [0,H-1]){amostras++;if(d[(y*W+x)*4+3]<200)transp++}
+    for(let y=0;y<H;y+=Math.max(1,H>>5))for(const x of [0,W-1]){amostras++;if(d[(y*W+x)*4+3]<200)transp++}
+    t.recorte=transp/amostras>.5;
+    IMGS[t.id]=t.recorte?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.85);await IDB.set('tok'+t.id,IMGS[t.id]);save();stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
 $('addtk').addEventListener('click',()=>{const id=Math.max(0,...S.tokens.map(t=>t.id))+1;
   S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
   save();stage();tokEditor();document.querySelector(`.tkc[data-t="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})});
