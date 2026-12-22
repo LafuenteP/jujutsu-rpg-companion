@@ -141,7 +141,7 @@ body.show .jj-voltar{display:none}
 .fc .tag i{font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;background:var(--esc);color:#fff;width:36px;display:grid;place-items:center;border-radius:4px 0 0 4px}
 .fc .tag span{background:#b9b7c4;color:#15122a;font:400 15px/1 var(--cond);letter-spacing:.06em;padding:9px 12px;text-transform:uppercase;border-radius:0 4px 4px 0}
 .fc .tag span.q{color:#6b6880}
-.fc h2{font:400 var(--fs,88px)/.9 var(--cond);text-transform:uppercase;color:#0f0d24;margin:2px 0 0;letter-spacing:.005em;word-break:break-word}
+.fc h2{font:400 var(--fs,88px)/.9 var(--cond);text-transform:uppercase;color:#0f0d24;margin:2px 0 0;letter-spacing:.005em;word-break:normal;overflow-wrap:normal;max-width:100%}
 .fc h2.q{color:#a19eb1}
 .fc .duo{display:grid;grid-template-columns:1fr 1.3fr;gap:18px}
 .fc .rot{font:400 17px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.03em;color:#0f0d24}
@@ -503,7 +503,13 @@ function ficha(id,revelado){
       <div class="fim"><span style="display:flex;gap:8px;align-items:center"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button>${im&&t.recorte?'<button class="mini aj" data-f="ajustar">Ajustar personagem</button>':''}</span><span class="ass">${mal?'呪霊':'呪術'} · 1989</span></div>
     </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
+  encaixarTitulo();
 }
+// título nunca quebra no meio da palavra: diminui até a maior palavra caber (refaz quando a fonte terminar de carregar)
+function encaixarTitulo(){const h=$('ficha').querySelector('.fc h2');if(!h)return;
+  const ajusta=()=>{let fs=parseFloat(h.style.getPropertyValue('--fs'))||88;h.style.setProperty('--fs',fs+'px');
+    while(h.scrollWidth>h.clientWidth+1&&fs>22){fs-=2;h.style.setProperty('--fs',fs+'px')}};
+  ajusta();document.fonts?.ready.then(ajusta)}
 $('ficha').addEventListener('click',e=>{
   if(e.target===$('ficha')){$('ficha').close();return}           // clique fora fecha
   const b=e.target.closest('button[data-f]');if(!b)return;
