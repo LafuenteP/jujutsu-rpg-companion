@@ -129,7 +129,9 @@ body.show .jj-voltar{display:none}
 .fc{position:relative;height:min(650px,calc(100vh - 40px));border-radius:26px;overflow:hidden;background:linear-gradient(120deg,#fbfbfd 0%,#e9e8ee 45%,#cfcdd8 100%);box-shadow:0 30px 80px rgba(0,0,0,.6);
   --esc:color-mix(in srgb,var(--k) 9%,#1c1a46);--cond:Anton,Impact,sans-serif}
 .fc .dir{position:absolute;left:47%;top:0;right:0;bottom:0;border-top-left-radius:70px;background:linear-gradient(170deg,var(--esc),#0f0e26 90%)}
-.fc .quadro{position:absolute;left:9%;right:6%;top:9%;bottom:10%;border-radius:22px;overflow:hidden;border:2px solid color-mix(in srgb,var(--k) 35%,#cfe9dc);background:#1a1830}
+.fc .quadro{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:#1a1830}
+/* leve sombra do lado da divisa, pra cena não brigar com o personagem */
+.fc .quadro::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,14,38,.55),transparent 35%),linear-gradient(0deg,rgba(15,14,38,.45),transparent 30%);pointer-events:none}
 .fc .quadro img{width:100%;height:100%;object-fit:cover;display:block}
 .fc .quadro img.pb{filter:grayscale(1) contrast(1.1) brightness(.9)}
 .fc .quadro .kjf{position:absolute;inset:0;display:grid;place-items:center;font:800 min(380px,58vh)/1 "Shippori Mincho B1",serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--k) 35%,transparent);opacity:.4}
