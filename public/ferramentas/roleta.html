@@ -15,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 h1,h2,.kj,.big{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.track),*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b0a10"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="/registerSW.js"></script>
@@ -354,12 +354,15 @@ function spin(){
   let last=null,raf;
   const loop=()=>{const m=new DOMMatrix(getComputedStyle(track).transform);const i=Math.floor((W/2-m.m41)/STEP);if(i!==last){if(last!==null)tick();last=i}raf=requestAnimationFrame(loop)};
   raf=requestAnimationFrame(loop);
-  const done=()=>{cancelAnimationFrame(raf);track.removeEventListener('transitionend',done);
+  // termina pelo fim da animação OU pelo relógio (com animações desligadas não existe "fim da animação")
+  let acabou=false;
+  const done=()=>{if(acabou)return;acabou=true;clearTimeout(rel);cancelAnimationFrame(raf);track.removeEventListener('transitionend',done);
     spinning=false;S.hist.push(win_);
     S.chosen=S.hist.length-1;
     if(S.hist.length>=TOTAL)lock();
     boom(win_[0]);save();render(true)};
   track.addEventListener('transitionend',done);
+  const rel=setTimeout(done,(fast?.4:6.5)*1000+200);
 }
 
 function show(e,anim){
