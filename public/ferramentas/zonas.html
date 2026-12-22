@@ -135,7 +135,7 @@ body.show .jj-voltar{display:none}
 .fc .quadro img{width:100%;height:100%;object-fit:cover;display:block}
 .fc .quadro img.pb{filter:grayscale(1) contrast(1.1) brightness(.9)}
 .fc .quadro .kjf{position:absolute;inset:0;display:grid;place-items:center;font:800 min(380px,58vh)/1 "Shippori Mincho B1",serif;color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--k) 35%,transparent);opacity:.4}
-.fc .arte{position:absolute;left:30%;bottom:0;height:106%;width:auto;max-width:62%;object-fit:contain;object-position:bottom left;z-index:2;pointer-events:none}
+.fc .arte{position:absolute;left:calc(30% + var(--ax,0)*1%);bottom:calc(var(--ay,0)*-1%);height:calc(106% * var(--as,1));width:auto;max-width:calc(62% * var(--as,1));object-fit:contain;object-position:bottom left;z-index:2;pointer-events:none}
 .fc .esq{position:relative;z-index:3;width:47%;height:100%;padding:34px 30px 26px 44px;display:flex;flex-direction:column;gap:16px;overflow:auto}
 .fc .tag{display:inline-flex;align-items:stretch;align-self:flex-start}
 .fc .tag i{font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;background:var(--esc);color:#fff;width:36px;display:grid;place-items:center;border-radius:4px 0 0 4px}
@@ -165,10 +165,20 @@ body.show .jj-voltar{display:none}
 .fc .fechar b{width:32px;height:32px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:16px/1 sans-serif}
 .fc .ass{font:800 20px/1 "Shippori Mincho B1",serif;color:#0f0d24;opacity:.55;transform:rotate(-6deg)}
 .fc .lin.revela::after{background:var(--k)}
+/* modo ajustar personagem */
+.fc.ajustando .arte{pointer-events:auto;cursor:grab;outline:2px dashed var(--k);outline-offset:-2px;touch-action:none;z-index:4}
+.fc.ajustando .arte:active{cursor:grabbing}
+.fc .ajbar{position:absolute;right:18px;top:18px;z-index:6;display:none;align-items:center;gap:10px;background:rgba(15,13,36,.92);color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font:400 13px/1 var(--cond);letter-spacing:.08em;text-transform:uppercase}
+.fc.ajustando .ajbar{display:flex}
+.fc .ajbar input{width:140px;accent-color:var(--k)}
+.fc .ajbar button{border:0;border-radius:999px;padding:7px 12px;min-height:32px;font:inherit;cursor:pointer;background:#2b2850;color:#fff}
+.fc .ajbar button.ok{background:var(--k);color:#000}
+.fc .mini.aj{border-color:#0f0d24}
 @media (max-width:760px){
   .fc{height:auto;max-height:calc(100vh - 24px);overflow:auto;border-radius:20px}
   .fc .dir{position:relative;left:auto;height:320px;border-radius:0 0 0 50px}
   .fc .arte{top:0;bottom:auto;height:320px;max-width:85%;left:0;right:0;margin:0 auto;object-position:bottom center}
+  .fc .mini.aj,.fc .ajbar{display:none!important}
   .fc .esq{width:100%;height:auto;padding:22px}
   .fc .duo{grid-template-columns:1fr}
 }
@@ -434,7 +444,8 @@ function ficha(id,revelado){
   const quadro=cena?`<img class="pb" src="${cena}" alt="">`:(im&&!t.recorte?`<img src="${im}" alt="">`:`<div class="kjf">呪</div>`);
   $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]}">
     <div class="dir"><div class="quadro">${quadro}</div></div>
-    ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(nome||'Desconhecido')}">`:''}
+    ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(nome||'Desconhecido')}" draggable="false" style="--ax:${t.ax||0};--ay:${t.ay||0};--as:${t.as||1}">`:''}
+    ${im&&t.recorte?`<div class="ajbar"><span>Arraste o personagem</span><label class="sr" for="ajz" style="position:absolute;left:-9999px">Tamanho</label><input id="ajz" type="range" min=".5" max="2" step=".01" value="${t.as||1}" data-f="tam"><button data-f="centro">Centralizar</button><button class="ok" data-f="pronto">Pronto</button></div>`:''}
     <div class="esq">
       <div class="lin tag-l ${I.nome===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'?'呪':t.lado==='aliado'?'術':'人'}</i><span class="${nome?'':'q'}">${esc(nome||'Desconhecido')}</span></span>${btn(I.nome)}</div>
       <div class="lin ${I.tit===revelado?'revela':''}"><h2 class="${ok(I.tit)||nome?'':'q'}" style="--fs:${fs}px">${esc(titulo)}</h2>${I.tit>=0?btn(I.tit):''}</div>
@@ -442,7 +453,7 @@ function ficha(id,revelado){
       ${bloco(I.tec,'tec')}
       ${I.sobre>=0?`<div class="lin ${I.sobre===revelado?'revela':''}"><span class="rot">Sobre.</span><p class="sobre ${t.campos[I.sobre].ok?'':'q'}">${t.campos[I.sobre].ok?esc(t.campos[I.sobre].v||'—'):'???'}</p>${btn(I.sobre)}</div>`:''}
       ${extras.map(i=>bloco(i)).join('')}
-      <div class="fim"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button><span class="ass">呪術 · 1989</span></div>
+      <div class="fim"><span style="display:flex;gap:8px;align-items:center"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button>${im&&t.recorte?'<button class="mini aj" data-f="ajustar">Ajustar personagem</button>':''}</span><span class="ass">呪術 · 1989</span></div>
     </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
 }
@@ -450,10 +461,27 @@ $('ficha').addEventListener('click',e=>{
   if(e.target===$('ficha')){$('ficha').close();return}           // clique fora fecha
   const b=e.target.closest('button[data-f]');if(!b)return;
   if(b.dataset.f==='fechar'){$('ficha').close();return}
+  const fc=$('ficha').querySelector('.fc'),tk=S.tokens.find(q=>q.id===fichaId);
+  if(b.dataset.f==='ajustar'){fc.classList.add('ajustando');return}
+  if(b.dataset.f==='pronto'){fc.classList.remove('ajustando');save();return}
+  if(b.dataset.f==='centro'){Object.assign(tk,{ax:0,ay:0,as:1});const a=fc.querySelector('.arte');a.style.setProperty('--ax',0);a.style.setProperty('--ay',0);a.style.setProperty('--as',1);fc.querySelector('#ajz').value=1;save();return}
+  if(!b.dataset.i)return;
   const t=S.tokens.find(q=>q.id===fichaId),i=+b.dataset.i;if(!t)return;
   t.campos[i].ok=b.dataset.f==='revelar';save();stage();tokEditor();ficha(t.id,t.campos[i].ok?i:null);
 });
-$('ficha').addEventListener('close',()=>{fichaId=null});
+$('ficha').addEventListener('close',()=>{if(fichaId!==null)save();fichaId=null});
+// ajustar personagem: arrastar, roda do mouse e controle de tamanho
+let ar=null;
+const arte=()=>$('ficha').querySelector('.fc.ajustando .arte');
+$('ficha').addEventListener('pointerdown',e=>{const a=e.target.closest('.fc.ajustando .arte');if(!a)return;e.preventDefault();a.setPointerCapture(e.pointerId);
+  const r=$('ficha').querySelector('.fc').getBoundingClientRect();ar={a,x:e.clientX,y:e.clientY,W:r.width,H:r.height,t:S.tokens.find(q=>q.id===fichaId)}});
+$('ficha').addEventListener('pointermove',e=>{if(!ar)return;const t=ar.t;
+  t.ax=+((t.ax||0)+(e.clientX-ar.x)/ar.W*100).toFixed(2);t.ay=+((t.ay||0)+(e.clientY-ar.y)/ar.H*100).toFixed(2);ar.x=e.clientX;ar.y=e.clientY;
+  ar.a.style.setProperty('--ax',t.ax);ar.a.style.setProperty('--ay',t.ay)});
+$('ficha').addEventListener('pointerup',()=>{if(ar){ar=null;save()}});
+$('ficha').addEventListener('wheel',e=>{const a=arte();if(!a)return;e.preventDefault();const t=S.tokens.find(q=>q.id===fichaId);
+  t.as=+Math.min(2,Math.max(.5,(t.as||1)*Math.exp(-e.deltaY*.0012))).toFixed(3);a.style.setProperty('--as',t.as);$('ajz').value=t.as;clearTimeout(a._t);a._t=setTimeout(save,300)},{passive:false});
+$('ficha').addEventListener('input',e=>{if(e.target.dataset.f!=='tam')return;const t=S.tokens.find(q=>q.id===fichaId),a=arte();t.as=+e.target.value;if(a)a.style.setProperty('--as',t.as);clearTimeout(e.target._t);e.target._t=setTimeout(save,300)});
 
 /* ---- arrastar token de uma zona pra outra / clicar pra abrir a ficha ---- */
 let tg=null;
@@ -496,7 +524,7 @@ function tokEditor(){
         <button data-g="ok" data-j="${j}" aria-pressed="${c.ok}" aria-label="${c.ok?'Esconder':'Revelar'} ${esc(c.r)}" title="${c.ok?'Revelado':'Escondido'}">👁</button>
         ${CAMPOS_PADRAO.includes(c.r)?'<span></span>':`<button data-g="rmc" data-j="${j}" aria-label="Remover ${esc(c.r)}">×</button>`}
       </div>`).join('')}</div>
-    <div class="acoes"><button class="b" data-g="addc">+ Informação</button><span><button class="b" data-g="ver">Abrir ficha</button> <button class="b" data-g="rm">Remover</button></span></div>
+    <div class="acoes"><button class="b" data-g="addc">+ Informação</button><span>${IMGS[t.id]&&t.recorte?'<button class="b" data-g="ajf">Ajustar personagem</button> ':''}<button class="b" data-g="ver">Abrir ficha</button> <button class="b" data-g="rm">Remover</button></span></div>
   </div>`).join('')||'<p style="color:var(--mute)">Nenhum token ainda.</p>';
 }
 const tokDoCard=el=>S.tokens.find(t=>t.id===+el.closest('.tkc').dataset.t);
@@ -506,6 +534,7 @@ $('tked').addEventListener('click',async e=>{const b=e.target.closest('button[da
   if(g==='addc')t.campos.push({r:'Nova informação',v:'',ok:false});
   if(g==='rmc')t.campos.splice(j,1);
   if(g==='ver'){ficha(t.id);return}
+  if(g==='ajf'){ficha(t.id);$('ficha').querySelector('.fc')?.classList.add('ajustando');return}
   if(g==='tira'){const k=b.dataset.k,M={img:IMGS,cena:CENA,rosto:ROSTO}[k];delete M[t.id];await IDB.del((k==='img'?'tok':k)+t.id);if(k==='img')t.recorte=false}
   if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);delete IMGS[t.id];delete CENA[t.id];delete ROSTO[t.id];['tok','cena','rosto'].forEach(k=>IDB.del(k+t.id))}
   save();stage();tokEditor()});
