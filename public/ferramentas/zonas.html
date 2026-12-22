@@ -61,7 +61,7 @@ body.show header,body.show .editor,body.show .note{display:none}
 body.show .stage{height:100vh;min-height:0}
 .pn{--c:#19c9e6;position:absolute;overflow:hidden;container-type:size}
 .pn .in{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 70%,var(--c),color-mix(in srgb,var(--c) 35%,#000) 70%,#000)}
-.pn img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;filter:grayscale(1) contrast(1.35) brightness(1.05);user-select:none;-webkit-user-drag:none}
+.pn .ph img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;filter:grayscale(1) contrast(1.35) brightness(1.05);user-select:none;-webkit-user-drag:none}
 .pn .tint{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,transparent),color-mix(in srgb,var(--c) 55%,#000) 75%,#000);mix-blend-mode:color;opacity:.95}
 .pn .glow{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 75%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%);mix-blend-mode:screen;opacity:.55}
 .pn .tone{position:absolute;inset:0;background-image:radial-gradient(#000 22%,transparent 24%);background-size:7px 7px;mix-blend-mode:multiply;opacity:.35;-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%)}
@@ -103,7 +103,79 @@ body.show .jj-voltar{display:none}
 .aj .row{align-items:center}
 .note{max-width:1400px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
 </style>
+<style>
+/* ---------- tokens no painel ---------- */
+.toks{position:absolute;left:6%;right:6%;bottom:22%;display:flex;flex-wrap:wrap;gap:30px 26px;justify-content:center;align-items:flex-end;will-change:transform;--ts:clamp(46px,17cqmin,120px)}
+.toks.muitos{--ts:clamp(38px,12cqmin,84px);gap:26px 18px}
+.tok{position:relative;width:var(--ts);aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer;touch-action:none;transition:transform .15s}
+.tok:hover{transform:translateY(-3px) scale(1.06)}
+.tok:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.tok>.f{position:absolute;inset:0;clip-path:var(--poly)}
+.tok .sh{background:#000;transform:translate(5px,6px)}
+.tok .bd{background:#000}
+.tok .rg{background:var(--k);transform:scale(.88)}
+.tok .b2{background:#000;transform:scale(.81)}
+.tok .im{transform:scale(.76);background:#26222e;display:grid;place-items:center}
+.tok .im img{width:100%;height:100%;object-fit:cover;display:block}
+.tok .im b{font-family:"Shippori Mincho B1",serif;font-size:calc(var(--ts)*.42);color:rgba(255,255,255,.35)}
+.tok .cap{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%) rotate(-2deg);background:#fff;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #000;font:700 clamp(10px,2.6cqmin,13px)/1.2 "Zen Kaku Gothic New",sans-serif;padding:1px 6px;white-space:nowrap;pointer-events:none;max-width:calc(var(--ts) + 22px);overflow:hidden;text-overflow:ellipsis}
+.tok .cap.q{background:#111;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff3}
+.fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
+.pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
+
+/* ---------- ficha do token ---------- */
+#ficha{border:0;padding:0;background:transparent;color:var(--ink);max-width:min(920px,calc(100vw - 24px));width:100%}
+#ficha::backdrop{background:rgba(5,4,8,.82)}
+.fc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;background:#0f0d14;border:3px solid #000;box-shadow:0 0 0 2px var(--k),10px 10px 0 #000;padding:22px;overflow:hidden}
+.fc .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:#1b1724;color:#fff;font-size:20px;z-index:3}
+.fc .foto{position:relative;align-self:start;aspect-ratio:3/4;clip-path:var(--poly);background:#000}
+.fc .foto::before{content:"";position:absolute;inset:6px;clip-path:var(--poly);background:var(--k)}
+.fc .foto .in2{position:absolute;inset:12px;clip-path:var(--poly);background:#1b1822;display:grid;place-items:center;overflow:hidden}
+.fc .foto img{width:100%;height:100%;object-fit:contain;background:#000}
+.fc .foto b{font-family:"Shippori Mincho B1",serif;font-size:120px;color:rgba(255,255,255,.15)}
+.fc .lado{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--k);color:#000;padding:2px 8px;transform:rotate(-2deg)}
+.fc h2{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:8px 0 14px;text-shadow:3px 3px 0 #000}
+.fc h2.q{color:#9c96a9}
+.lin{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:2px solid #000;background:#17141d;box-shadow:4px 4px 0 #000;margin-bottom:10px;overflow:hidden}
+.lin .r{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lin .v{font-size:17px;font-weight:700}
+.lin .v.q{color:#5d5868;letter-spacing:.2em}
+.lin button{border:1px solid var(--line);background:#231f2c;color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:700}
+.lin button.rev{background:var(--k);border-color:#000;color:#000}
+.lin button.esc{opacity:.45}
+.lin.tec .v{font-family:"Shippori Mincho B1",serif;font-size:22px}
+/* revelação: clarão + linhas + texto com impacto */
+.lin.revela .v{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
+.lin.revela::after{content:"";position:absolute;inset:0;background:#fff;animation:clarao .5s ease-out both;pointer-events:none}
+.lin.tec.revela{animation:treme .45s .05s both}
+.lin.tec.revela::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.5) 0 .6deg,transparent .6deg 6deg);animation:linhas .9s ease-out both;pointer-events:none}
+@keyframes slam{0%{transform:scale(1.8) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes clarao{0%{opacity:.95}100%{opacity:0}}
+@keyframes linhas{0%{opacity:.9;transform:scale(.6) rotate(0)}100%{opacity:0;transform:scale(1.2) rotate(8deg)}}
+@keyframes treme{0%,100%{transform:none}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+@media (max-width:700px){.fc{grid-template-columns:1fr;padding:16px}.fc .foto{max-width:220px;justify-self:center;width:100%}}
+
+/* ---------- editor de tokens ---------- */
+.tkhead{max-width:1400px;margin:0 auto;padding:10px 20px 0;display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap}
+.tkhead h2{font-family:"Shippori Mincho B1",serif;margin:0;font-size:28px}
+.tkhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tked{max-width:1400px;margin:0 auto;padding:14px 20px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tkc{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--k);border-radius:14px;padding:14px;display:grid;gap:10px}
+.tkc .top{display:flex;gap:12px;align-items:center}
+.tkc .top .tok{--ts:64px;flex:none;cursor:default}
+.tkc .top .tok:hover{transform:none}
+.tkc select,.tkc input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;font-size:15px}
+.tkc .duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tkc .t{font-size:12px;color:var(--mute);display:block;margin-bottom:2px}
+.campo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) auto auto;gap:6px;align-items:center}
+.campo button{min-height:40px;min-width:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:13px;font-weight:700;padding:0 8px}
+.campo button[aria-pressed=true]{background:var(--k);color:#000;border-color:var(--k)}
+.tkc .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+</style>
 <section class="editor" id="ed" aria-label="Editar zonas"></section>
+<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações.</p></div><button class="b" id="addtk">+ Token</button></div>
+<section class="tked" id="tked" aria-label="Editar tokens"></section>
+<dialog id="ficha" aria-label="Ficha do token"></dialog>
 <p class="note">De 1 a 6 zonas: os painéis se reenquadram sozinhos. Exemplo inicial (Beco, Telhado, Rua). As imagens ficam só neste navegador. Use artes próprias ou feitas pra campanha.</p>
 
 <script>
@@ -115,6 +187,8 @@ const def=()=>({zones:[
  {id:1,name:'Beco',color:COL[0],img:'',traits:['Paredes','Estreita']},
  {id:2,name:'Telhado',color:COL[1],img:'',traits:['Borda alta']},
  {id:3,name:'Rua',color:COL[2],img:'',traits:['Cobertura','Lotada']}
+],tokens:[
+ {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Mania',v:'Conta os passos em voz baixa',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false}]}
 ]});
 let S=def(),show=false;
 const $=i=>document.getElementById(i);
@@ -122,7 +196,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];
 
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({zones:S.zones.map(z=>({...z,img:''}))}))}catch(_){}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({zones:S.zones.map(z=>({...z,img:''})),tokens:S.tokens}))}catch(_){}}
 }
 
 /* Layouts: polígonos em % do palco, com as faixas pretas entre eles */
@@ -161,7 +235,7 @@ function frame(){
 const FOLGA=1.06; // sobra pro efeito 3D não mostrar a borda da imagem
 let ajuste=null;
 function enquadrarUm(el){
-  const z=S.zones.find(q=>q.id===+el.dataset.id),img=el.querySelector('img');if(!z||!img)return null;
+  const z=S.zones.find(q=>q.id===+el.dataset.id),img=el.querySelector('.ph img');if(!z||!img)return null;
   if(!img.naturalWidth){img.onload=()=>enquadrarUm(el);return null}
   const W=el.clientWidth,H=el.clientHeight,nw=img.naturalWidth,nh=img.naturalHeight;
   const sc=Math.max(W/nw,H/nh)*(z.zm||1)*FOLGA,rw=nw*sc,rh=nh*sc;
@@ -202,6 +276,7 @@ function tilt(ts){
     if(ph)ph.style.transform=`translate(${(-x*12).toFixed(1)}px,${(-y*9).toFixed(1)}px)`;
     if(tr)tr.style.transform=`translate(${(x*10).toFixed(1)}px,${(y*8).toFixed(1)}px)`;
     if(nm)nm.style.transform=`translate(${(x*20).toFixed(1)}px,${(y*12).toFixed(1)}px)`;
+    const tk=el.querySelector('.toks');if(tk)tk.style.transform=`translate(${(x*15).toFixed(1)}px,${(y*10).toFixed(1)}px)`;
   }
   if(Math.abs(alvo.x-atual.x)>.002||Math.abs(alvo.y-atual.y)>.002)requestAnimationFrame(tilt);else{rodando=false;tPrev=0}
 }
@@ -217,6 +292,7 @@ function stage(){
     <div class="in"><div class="ph">${z.img?`<img src="${z.img}" alt="" draggable="false">`:`<div class="wm">域</div>`}</div>
       <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
       <div class="tr">${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
+      ${toksDe(z.id)}
       <div class="nm">${esc(z.name)}</div>
     </div></div>`).join('');
   frame();
@@ -238,7 +314,7 @@ function editor(){
   $('add').disabled=S.zones.length>=6;
 }
 
-function all(){stage();editor();save();window.claude?.hot?.snapshot?.(()=>S)}
+function all(){stage();editor();tokEditor();save();window.claude?.hot?.snapshot?.(()=>S)}
 
 $('ed').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
@@ -248,7 +324,7 @@ $('ed').addEventListener('click',e=>{
   if(a==='noimg'){z.img='';if(ajuste===z.id)ajuste=null}
   if(a==='ajustar'){ajuste=ajuste===z.id?null:z.id;if(ajuste!==null){alvo={x:0,y:0};atual={x:0,y:0};$('placa').style.transform=''}}
   if(a==='centro'){z.fx=50;z.fy=50;z.zm=1}
-  if(a==='del')S.zones.splice(i,1);
+  if(a==='del'){const id=S.zones[i].id;S.zones.splice(i,1);S.tokens.forEach(t=>{if(t.zone===id)t.zone=null})}
   if(a==='left'&&i>0)[S.zones[i-1],S.zones[i]]=[S.zones[i],S.zones[i-1]];
   if(a==='right'&&i<S.zones.length-1)[S.zones[i+1],S.zones[i]]=[S.zones[i],S.zones[i+1]];
   all();
@@ -281,10 +357,123 @@ $('exit').addEventListener('click',()=>setShow(false));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&show)setShow(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&show)setShow(false)});
 
+/* ================= TOKENS ================= */
+const LADOS={aliado:['Aliado','#19c9e6'],inimigo:['Inimigo','#ff3148'],neutro:['Neutro','#f1edf6']};
+const CAMPOS_PADRAO=['Nome','Grau','Mania','Técnica inata'];
+// imagens dos tokens ficam no IndexedDB (cabe muito mais que o localStorage)
+const IDB={db:null,
+  abrir(){return this.db?Promise.resolve(this.db):new Promise((ok,err)=>{const r=indexedDB.open('paineis-zona-img',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(this.db=r.result);r.onerror=()=>err(r.error)})},
+  async get(k){const db=await this.abrir();return new Promise(ok=>{const q=db.transaction('img').objectStore('img').get(k);q.onsuccess=()=>ok(q.result||'');q.onerror=()=>ok('')})},
+  async set(k,v){const db=await this.abrir();return new Promise(ok=>{const t=db.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=ok;t.onerror=ok})},
+  async del(k){const db=await this.abrir();return new Promise(ok=>{const t=db.transaction('img','readwrite');t.objectStore('img').delete(k);t.oncomplete=ok;t.onerror=ok})}};
+const IMGS={};
+// polígono torto: cada token tem o seu (semente fixa), de 6 a 9 lados com tamanhos diferentes
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function poli(seed){const r=rng(seed*9973+17),n=6+Math.floor(r()*4),base=r()*Math.PI*2,passo=Math.PI*2/n,pts=[];
+  for(let i=0;i<n;i++){const a=base+i*passo+(r()-.5)*passo*.7,rad=.8+r()*.2;pts.push(`${(50+Math.cos(a)*rad*50).toFixed(1)}% ${(50+Math.sin(a)*rad*50).toFixed(1)}%`)}
+  return `polygon(${pts.join(',')})`}
+const campo=(t,r)=>t.campos.find(c=>c.r.toLowerCase()===r.toLowerCase());
+const nomeVisivel=t=>{const c=campo(t,'Nome');return c&&c.ok&&c.v?c.v:null};
+const corTok=t=>(LADOS[t.lado]||LADOS.neutro)[1];
+function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=IMGS[t.id];
+  return `<button class="tok" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${poli(t.seed)}" aria-label="${esc(n||'Desconhecido')}">
+    <span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
+    <span class="f im">${im?`<img src="${im}" alt="" draggable="false">`:'<b>人</b>'}</span>
+    ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}</button>`}
+function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)return'';
+  return `<div class="toks ${ts.length>4?'muitos':''}">${ts.map(t=>tokHTML(t)).join('')}</div>`}
+
+/* ---- ficha (abre ao clicar no token) ---- */
+let fichaId=null;
+function ficha(id,revelado){
+  const t=S.tokens.find(q=>q.id===id);if(!t)return;fichaId=id;
+  const n=nomeVisivel(t),im=IMGS[t.id],lado=LADOS[t.lado]||LADOS.neutro;
+  $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]};--poly:${poli(t.seed)}">
+    <button class="x" data-f="fechar" aria-label="Fechar">×</button>
+    <div class="foto"><div class="in2">${im?`<img src="${im}" alt="${esc(n||'Desconhecido')}">`:'<b>人</b>'}</div></div>
+    <div><span class="lado">${lado[0]}</span><h2 class="${n?'':'q'}">${esc(n||'Desconhecido')}</h2>
+    ${t.campos.map((c,i)=>`<div class="lin ${/técnica/i.test(c.r)?'tec':''} ${i===revelado?'revela':''}">
+      <span class="r">${esc(c.r)}</span>
+      <span class="v ${c.ok?'':'q'}">${c.ok?esc(c.v||'—'):'???'}</span>
+      ${c.ok?`<button class="esc" data-f="esconder" data-i="${i}" aria-label="Esconder ${esc(c.r)}">Esconder</button>`:`<button class="rev" data-f="revelar" data-i="${i}">Revelar</button>`}
+    </div>`).join('')}</div></div>`;
+  if(!$('ficha').open)$('ficha').showModal();
+}
+$('ficha').addEventListener('click',e=>{
+  if(e.target===$('ficha')){$('ficha').close();return}           // clique fora fecha
+  const b=e.target.closest('button[data-f]');if(!b)return;
+  if(b.dataset.f==='fechar'){$('ficha').close();return}
+  const t=S.tokens.find(q=>q.id===fichaId),i=+b.dataset.i;if(!t)return;
+  t.campos[i].ok=b.dataset.f==='revelar';save();stage();tokEditor();ficha(t.id,t.campos[i].ok?i:null);
+});
+$('ficha').addEventListener('close',()=>{fichaId=null});
+
+/* ---- arrastar token de uma zona pra outra / clicar pra abrir a ficha ---- */
+let tg=null;
+$('placa').addEventListener('pointerdown',e=>{const b=e.target.closest('.tok');if(!b||e.target.closest('.pn.ajuste'))return;
+  e.stopPropagation();tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null};b.setPointerCapture(e.pointerId)},true);
+$('placa').addEventListener('pointermove',e=>{if(!tg)return;const dx=e.clientX-tg.x,dy=e.clientY-tg.y;
+  if(!tg.movendo&&Math.hypot(dx,dy)>6){tg.movendo=true;const r=tg.b.getBoundingClientRect(),f=tg.b.cloneNode(true);
+    f.classList.add('fantasma');f.style.width=r.width+'px';tg.ox=e.clientX-r.left;tg.oy=e.clientY-r.top;document.body.appendChild(f);tg.fantasma=f;tg.b.style.opacity='.25'}
+  if(tg.movendo){tg.fantasma.style.transform=`translate(${e.clientX-tg.ox}px,${e.clientY-tg.oy}px) scale(1.1)`;
+    document.querySelectorAll('.pn.alvo').forEach(p=>p.classList.remove('alvo'));
+    tg.fantasma.style.display='none';const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pn');tg.fantasma.style.display='';
+    if(p)p.classList.add('alvo')}});
+const soltarTok=e=>{if(!tg)return;const t=S.tokens.find(q=>q.id===tg.id);
+  if(tg.movendo){tg.fantasma.remove();document.querySelectorAll('.pn.alvo').forEach(p=>p.classList.remove('alvo'));
+    const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pn');
+    if(t&&p){t.zone=+p.dataset.id;save()}tg.b.style.opacity='';tg=null;stage();tokEditor();return}
+  tg=null;if(t)ficha(t.id)};
+$('placa').addEventListener('pointerup',soltarTok);
+$('placa').addEventListener('pointercancel',()=>{if(tg){tg.fantasma?.remove();tg.b.style.opacity='';tg=null}});
+$('placa').addEventListener('keydown',e=>{const b=e.target.closest('.tok');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ficha(+b.dataset.tok)}});
+
+/* ---- editor de tokens ---- */
+function tokEditor(){
+  $('tked').innerHTML=S.tokens.map((t,i)=>`<div class="tkc" style="--k:${corTok(t)}" data-t="${t.id}">
+    <div class="top">${tokHTML(t,false)}<div style="flex:1;display:grid;gap:6px">
+      <div class="file"><label>${IMGS[t.id]?'Trocar imagem':'Escolher imagem'}<input type="file" accept="image/*" data-g="img"></label></div>
+      <button class="b" data-g="forma" style="min-height:36px;padding:6px 12px">Novo formato</button></div></div>
+    <div class="duo"><div><label class="t" for="tl${t.id}">Lado</label><select id="tl${t.id}" data-g="lado">${Object.entries(LADOS).map(([k,v])=>`<option value="${k}" ${t.lado===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+      <div><label class="t" for="tz${t.id}">Zona</label><select id="tz${t.id}" data-g="zona"><option value="">Fora do quadro</option>${S.zones.map(z=>`<option value="${z.id}" ${t.zone===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div></div>
+    <div style="display:grid;gap:6px"><span class="t">Informações (👁 = os jogadores veem)</span>
+      ${t.campos.map((c,j)=>`<div class="campo">
+        <input type="text" data-g="r" data-j="${j}" value="${esc(c.r)}" aria-label="Nome da informação" ${CAMPOS_PADRAO.includes(c.r)?'readonly':''}>
+        <input type="text" data-g="v" data-j="${j}" value="${esc(c.v)}" aria-label="${esc(c.r)}" placeholder="${esc(c.r)}">
+        <button data-g="ok" data-j="${j}" aria-pressed="${c.ok}" aria-label="${c.ok?'Esconder':'Revelar'} ${esc(c.r)}" title="${c.ok?'Revelado':'Escondido'}">👁</button>
+        ${CAMPOS_PADRAO.includes(c.r)?'<span></span>':`<button data-g="rmc" data-j="${j}" aria-label="Remover ${esc(c.r)}">×</button>`}
+      </div>`).join('')}</div>
+    <div class="acoes"><button class="b" data-g="addc">+ Informação</button><span><button class="b" data-g="ver">Abrir ficha</button> <button class="b" data-g="rm">Remover</button></span></div>
+  </div>`).join('')||'<p style="color:var(--mute)">Nenhum token ainda.</p>';
+}
+const tokDoCard=el=>S.tokens.find(t=>t.id===+el.closest('.tkc').dataset.t);
+$('tked').addEventListener('click',async e=>{const b=e.target.closest('button[data-g]');if(!b)return;const t=tokDoCard(b),g=b.dataset.g,j=+b.dataset.j;
+  if(g==='forma')t.seed=Math.floor(Math.random()*1e6);
+  if(g==='ok')t.campos[j].ok=!t.campos[j].ok;
+  if(g==='addc')t.campos.push({r:'Nova informação',v:'',ok:false});
+  if(g==='rmc')t.campos.splice(j,1);
+  if(g==='ver'){ficha(t.id);return}
+  if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);delete IMGS[t.id];IDB.del('tok'+t.id)}
+  save();stage();tokEditor()});
+$('tked').addEventListener('input',e=>{const el=e.target,g=el.dataset.g;if(g!=='r'&&g!=='v')return;const t=tokDoCard(el);
+  t.campos[+el.dataset.j][g]=el.value;save();clearTimeout(el._t);el._t=setTimeout(stage,250)});
+$('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDoCard(el);
+  if(g==='lado'){t.lado=el.value;save();stage();tokEditor()}
+  if(g==='zona'){t.zone=el.value?+el.value:null;save();stage();tokEditor()}
+  if(g==='img'&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
+    const m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    IMGS[t.id]=c.toDataURL('image/jpeg',.85);await IDB.set('tok'+t.id,IMGS[t.id]);stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
+$('addtk').addEventListener('click',()=>{const id=Math.max(0,...S.tokens.map(t=>t.id))+1;
+  S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
+  save();stage();tokEditor();document.querySelector(`.tkc[data-t="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})});
+async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{const v=await IDB.get('tok'+t.id).catch(()=>'');if(v)IMGS[t.id]=v}));stage();tokEditor()}
+
 function start(d){
   if(d&&Array.isArray(d.zones))S=d;
   else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
-  stage();editor();
+  if(!Array.isArray(S.tokens))S.tokens=[];
+  stage();editor();tokEditor();carregarImagens();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
