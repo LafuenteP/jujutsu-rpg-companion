@@ -6,7 +6,7 @@
 <title>Painéis de Zona</title>
 <meta name="claude:search" content="Ferramenta de mestre de RPG para montar painéis de zonas de combate num estilo mangá e anime. Cada zona vira um painel vertical inclinado com a arte do local, retícula, linhas de velocidade e os kanji das características do terreno, como paredes, borda alta e escuridão. Tem modo de apresentação em tela cheia para mostrar aos jogadores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=Anton&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&family=Zen+Kaku+Gothic+New:wght@400;700&family=Anton&family=Share+Tech+Mono&family=Rubik+Distressed&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#08070b;--panel:#15131b;--line:#2b2834;--ink:#f1edf6;--mute:#9c96a9;--red:#e0313e}
 *{box-sizing:border-box;min-width:0}
@@ -165,6 +165,40 @@ body.show .jj-voltar{display:none}
 .fc .fechar b{width:32px;height:32px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:16px/1 sans-serif}
 .fc .ass{font:800 20px/1 "Shippori Mincho B1",serif;color:#0f0d24;opacity:.55;transform:rotate(-6deg)}
 .fc .lin.revela::after{background:var(--k)}
+/* ---------- tema MALDIÇÃO: escuro, osso e sangue, divisa rasgada, cena vermelha ---------- */
+.fc.mal{background:radial-gradient(70% 80% at 0% 100%,rgba(212,20,90,.16),transparent 60%),radial-gradient(50% 50% at 0% 0%,rgba(120,10,40,.22),transparent 70%),linear-gradient(120deg,#0d0a0c,#160a10 60%,#0a0709);color:#e9e2d0;--osso:#e9e2d0}
+.fc.mal .dir{border-radius:0;left:44%;clip-path:var(--rasgo);background:#12060a}
+.fc.mal .borda{position:absolute;left:calc(44% - 6px);top:0;right:0;bottom:0;clip-path:var(--rasgo);background:#e9e2d0;z-index:0}
+.fc.mal .quadro img.pb,.fc.mal .quadro img{filter:grayscale(1) contrast(1.35) brightness(.8)}
+.fc.mal .quadro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#d4145a,#5a0a26);mix-blend-mode:multiply;z-index:1}
+.fc.mal .quadro::after{background:radial-gradient(90% 80% at 60% 50%,transparent 40%,rgba(10,0,4,.85)),linear-gradient(90deg,rgba(10,0,4,.7),transparent 30%);z-index:2}
+.fc.mal .quadro .kjf{-webkit-text-stroke:2px rgba(212,20,90,.5)}
+.fc.mal .ofuda{position:absolute;left:calc(44% + 2%);top:-8px;z-index:4;width:44px;padding:16px 0 26px;background:#efe6cf;border:2px solid #2a0d14;color:#9a0e3a;font:800 26px/1.15 "Shippori Mincho B1",serif;writing-mode:vertical-rl;text-align:center;transform:rotate(-4deg);box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+.fc.mal .ofuda::after{content:"";position:absolute;left:50%;bottom:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid #9a0e3a}
+.fc.mal .tag i{background:#d4145a;color:#0d0a0c}
+.fc.mal .tag span{background:#2a1218;color:var(--osso)}
+.fc.mal .tag span.q{color:#b98a95}
+.fc.mal h2{font-family:"Rubik Distressed",var(--cond);color:#ff2a6d;text-shadow:4px 3px 0 rgba(120,0,40,.75),-2px -1px 0 rgba(255,255,255,.08);transform:skew(-4deg);transform-origin:left}
+.fc.mal h2.q{color:#5d3340;text-shadow:3px 2px 0 rgba(0,0,0,.6)}
+.fc.mal .rot{color:var(--osso)}
+.fc.mal .val{color:#d9cfb8}
+.fc.mal .val.q,.fc.mal .sobre.q{color:#6e3a48}
+.fc.mal .sobre{color:#cfc6b0}
+.fc.mal .tec::before{background:#d4145a}
+.fc.mal .tec::after{background:#d4145a;border-radius:2px;transform:rotate(45deg)}
+.fc.mal .tec .val{color:#ff2a6d}
+.fc.mal .mini{border-color:var(--osso);color:var(--osso)}
+.fc.mal .mini.rev{background:#d4145a;border-color:#d4145a;color:#0d0a0c}
+.fc.mal .mini.esc{color:#7d5a63;border-color:transparent}
+.fc.mal .fechar{background:#d4145a;color:#0d0a0c}
+.fc.mal .fechar b{border-color:#0d0a0c}
+.fc.mal .ass{color:#d4145a;opacity:.7}
+.fc.mal .lin.revela::after{background:#000}
+.fc.mal .lin.tec.revela::before{background:repeating-conic-gradient(from 0deg,rgba(212,20,90,.6) 0 .6deg,transparent .6deg 6deg)}
+/* token de maldição no quadro: anel escuro, brilho vermelho */
+.tok.mal .rg{background:#d4145a}
+.tok.mal .b2{background:#1a0509}
+.tok.mal .sh{background:#5a0a26}
 /* modo ajustar personagem */
 .fc.ajustando .arte{pointer-events:auto;cursor:grab;outline:2px dashed var(--k);outline-offset:-2px;touch-action:none;z-index:4}
 .fc.ajustando .arte:active{cursor:grabbing}
@@ -179,6 +213,7 @@ body.show .jj-voltar{display:none}
   .fc .dir{position:relative;left:auto;height:320px;border-radius:0 0 0 50px}
   .fc .arte{top:0;bottom:auto;height:320px;max-width:85%;left:0;right:0;margin:0 auto;object-position:bottom center}
   .fc .mini.aj,.fc .ajbar{display:none!important}
+  .fc.mal .dir{clip-path:polygon(0 0,100% 0,100% 100%,0 92%)}.fc.mal .ofuda{display:none}
   .fc .esq{width:100%;height:auto;padding:22px}
   .fc .duo{grid-template-columns:1fr}
 }
@@ -400,7 +435,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&show)setShow(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&show)setShow(false)});
 
 /* ================= TOKENS ================= */
-const LADOS={aliado:['Aliado','#19c9e6'],inimigo:['Inimigo','#ff3148'],neutro:['Neutro','#f1edf6']};
+const LADOS={aliado:['Aliado','#19c9e6'],inimigo:['Inimigo','#ff3148'],neutro:['Neutro','#f1edf6'],maldicao:['Maldição','#d4145a']};
 const CAMPOS_PADRAO=['Nome','Título','Grau','Frase','Técnica inata','Sobre'];
 // imagens dos tokens ficam no IndexedDB (cabe muito mais que o localStorage)
 const IDB={db:null,
@@ -411,6 +446,12 @@ const IDB={db:null,
 const IMGS={},CENA={},ROSTO={};
 // polígono torto: cada token tem o seu (semente fixa), de 6 a 9 lados com tamanhos diferentes
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function espinhos(seed){const r=rng(seed*7919+3),n=11+Math.floor(r()*5),base=r()*Math.PI*2,passo=Math.PI*2/n,pts=[];
+  for(let i=0;i<n;i++){const a=base+i*passo+(r()-.5)*passo*.35,fora=.9+r()*.1,dentro=.62+r()*.12;
+    pts.push(`${(50+Math.cos(a)*fora*50).toFixed(1)}% ${(50+Math.sin(a)*fora*50).toFixed(1)}%`);
+    const b=a+passo*(.4+r()*.2);pts.push(`${(50+Math.cos(b)*dentro*50).toFixed(1)}% ${(50+Math.sin(b)*dentro*50).toFixed(1)}%`)}
+  return `polygon(${pts.join(',')})`}
+const forma=t=>t.lado==='maldicao'?espinhos(t.seed):poli(t.seed);
 function poli(seed){const r=rng(seed*9973+17),n=6+Math.floor(r()*4),base=r()*Math.PI*2,passo=Math.PI*2/n,pts=[];
   for(let i=0;i<n;i++){const a=base+i*passo+(r()-.5)*passo*.7,rad=.8+r()*.2;pts.push(`${(50+Math.cos(a)*rad*50).toFixed(1)}% ${(50+Math.sin(a)*rad*50).toFixed(1)}%`)}
   return `polygon(${pts.join(',')})`}
@@ -419,7 +460,7 @@ const nomeVisivel=t=>{const c=campo(t,'Nome');return c&&c.ok&&c.v?c.v:null};
 const corTok=t=>(LADOS[t.lado]||LADOS.neutro)[1];
 const enq=t=>ROSTO[t.id]?'':`style="object-position:${t.fx??50}% ${t.fy??20}%;transform:scale(${t.zm||1});transform-origin:${t.fx??50}% ${t.fy??20}%"`;
 function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=ROSTO[t.id]||IMGS[t.id];
-  return `<button class="tok" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${poli(t.seed)}" aria-label="${esc(n||'Desconhecido')}">
+  return `<button class="tok ${t.lado==='maldicao'?'mal':''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n||'Desconhecido')}">
     <span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
     <span class="f im">${im?`<img src="${im}" alt="" draggable="false" ${enq(t)}>`:'<b>人</b>'}</span>
     ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}</button>`}
@@ -428,6 +469,10 @@ function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)ret
 
 /* ---- ficha (abre ao clicar no token) ---- */
 let fichaId=null;
+function rasgo(seed){const r=rng(seed*131+7),pts=['100% 0','100% 100%'];let y=100;
+  pts.push(`${(4+r()*6).toFixed(1)}% 100%`);
+  while(y>0){y=Math.max(0,y-(4+r()*7));pts.push(`${(r()*12).toFixed(1)}% ${y.toFixed(1)}%`)}
+  pts.push(`${(6+r()*6).toFixed(1)}% 0`);return `polygon(${pts.join(',')})`}
 function ficha(id,revelado){
   const t=S.tokens.find(q=>q.id===id);if(!t)return;fichaId=id;
   const lado=LADOS[t.lado]||LADOS.neutro,im=IMGS[t.id],cena=CENA[t.id];
@@ -442,18 +487,20 @@ function ficha(id,revelado){
   const usados=Object.values(I),extras=t.campos.map((c,i)=>i).filter(i=>!usados.includes(i));
   // quadro: cena em preto e branco; sem cena, uma foto com fundo vai pro quadro; senão o kanji
   const quadro=cena?`<img class="pb" src="${cena}" alt="">`:(im&&!t.recorte?`<img src="${im}" alt="">`:`<div class="kjf">呪</div>`);
-  $('ficha').innerHTML=`<div class="fc" style="--k:${lado[1]}">
-    <div class="dir"><div class="quadro">${quadro}</div></div>
+  const mal=t.lado==='maldicao';
+  $('ficha').innerHTML=`<div class="fc ${mal?'mal':''}" style="--k:${lado[1]};--rasgo:${rasgo(t.seed)}">
+    ${mal?'<div class="borda" aria-hidden="true"></div>':''}<div class="dir"><div class="quadro">${quadro}</div></div>
+    ${mal?'<div class="ofuda" aria-hidden="true">封印</div>':''}
     ${im&&t.recorte?`<img class="arte" src="${im}" alt="${esc(nome||'Desconhecido')}" draggable="false" style="--ax:${t.ax||0};--ay:${t.ay||0};--as:${t.as||1}">`:''}
     ${im&&t.recorte?`<div class="ajbar"><span>Arraste o personagem</span><label class="sr" for="ajz" style="position:absolute;left:-9999px">Tamanho</label><input id="ajz" type="range" min=".5" max="2" step=".01" value="${t.as||1}" data-f="tam"><button data-f="centro">Centralizar</button><button class="ok" data-f="pronto">Pronto</button></div>`:''}
     <div class="esq">
-      <div class="lin tag-l ${I.nome===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'?'呪':t.lado==='aliado'?'術':'人'}</i><span class="${nome?'':'q'}">${esc(nome||'Desconhecido')}</span></span>${btn(I.nome)}</div>
+      <div class="lin tag-l ${I.nome===revelado?'revela':''}"><span class="tag"><i>${t.lado==='inimigo'||mal?'呪':t.lado==='aliado'?'術':'人'}</i><span class="${nome?'':'q'}">${mal&&!nome?'Maldição':esc(nome||'Desconhecido')}</span></span>${btn(I.nome)}</div>
       <div class="lin ${I.tit===revelado?'revela':''}"><h2 class="${ok(I.tit)||nome?'':'q'}" style="--fs:${fs}px">${esc(titulo)}</h2>${I.tit>=0?btn(I.tit):''}</div>
       <div class="duo">${bloco(I.grau)}${bloco(I.frase)}</div>
       ${bloco(I.tec,'tec')}
       ${I.sobre>=0?`<div class="lin ${I.sobre===revelado?'revela':''}"><span class="rot">Sobre.</span><p class="sobre ${t.campos[I.sobre].ok?'':'q'}">${t.campos[I.sobre].ok?esc(t.campos[I.sobre].v||'—'):'???'}</p>${btn(I.sobre)}</div>`:''}
       ${extras.map(i=>bloco(i)).join('')}
-      <div class="fim"><span style="display:flex;gap:8px;align-items:center"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button>${im&&t.recorte?'<button class="mini aj" data-f="ajustar">Ajustar personagem</button>':''}</span><span class="ass">呪術 · 1989</span></div>
+      <div class="fim"><span style="display:flex;gap:8px;align-items:center"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button>${im&&t.recorte?'<button class="mini aj" data-f="ajustar">Ajustar personagem</button>':''}</span><span class="ass">${mal?'呪霊':'呪術'} · 1989</span></div>
     </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
 }
