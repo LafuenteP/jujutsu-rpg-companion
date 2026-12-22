@@ -42,6 +42,7 @@ body.show header,body.show .editor,body.show .note{display:none}
     <p>Monte as zonas do combate e mostre pros jogadores.</p>
   </div>
   <div class="btns">
+    <button class="b" id="rodada" title="Avança a rodada: Zonzo e Afastado contam o tempo">Rodada <b id="rn">1</b> · Próxima ▶</button>
     <button class="b" id="add">+ Zona</button>
     <button class="b main" id="show">Apresentar</button>
   </div>
@@ -104,9 +105,37 @@ body.show .jj-voltar{display:none}
 .note{max-width:1400px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
 </style>
 <style>
+/* ---------- condições, relações, menu e avisos ---------- */
+.selos{position:absolute;right:-6px;bottom:-4px;display:flex;flex-direction:column-reverse;gap:2px;z-index:2}
+.selo{display:grid;place-items:center;width:calc(var(--ts)*.3);height:calc(var(--ts)*.3);min-width:18px;min-height:18px;max-width:30px;max-height:30px;border-radius:50%;background:#0d0a0c;border:2px solid var(--c,#ff5d73);color:#fff;font:800 calc(var(--ts)*.17)/1 "Shippori Mincho B1",serif;cursor:help;box-shadow:2px 2px 0 #000}
+.selo small{font:700 9px/1 sans-serif;position:absolute;transform:translate(9px,-9px);background:#fff;color:#000;border-radius:6px;padding:1px 3px}
+.lig{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.lig line{stroke-width:3;stroke-linecap:round}
+.lig .afs{stroke:#fff;stroke-dasharray:6 6}
+.lig .agr{stroke:#ff3148;stroke-width:4}
+.lig text{font:800 15px/1 "Shippori Mincho B1",serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#000;stroke-width:4px}
+.lig .afs+text{fill:#fff}.lig .agr+text{fill:#ff3148}
+.mais{width:calc(var(--ts) * .9);aspect-ratio:1;border-radius:50%;border:3px solid #000;background:#fff;color:#000;font:800 calc(var(--ts)*.3)/1 "Zen Kaku Gothic New",sans-serif;box-shadow:4px 4px 0 #000;cursor:pointer}
+.toks.compacto .cap{display:none}
+.menu{position:fixed;z-index:9500;width:300px;max-height:min(560px,calc(100vh - 20px));overflow:auto;background:#120f17;border:2px solid #000;box-shadow:0 0 0 1px #3a3444,8px 8px 0 #000;border-radius:12px;padding:12px;color:var(--ink)}
+.menu h3{margin:0 0 8px;font:800 18px/1.1 "Shippori Mincho B1",serif}
+.menu .sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:10px 0 6px}
+.menu .gr{display:flex;flex-wrap:wrap;gap:6px}
+.menu .gr button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#1b1724;color:var(--ink);border-radius:8px;padding:6px 9px;min-height:38px;font-size:13px}
+.menu .gr button b{font-family:"Shippori Mincho B1",serif;font-size:16px}
+.menu .gr button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff;font-weight:700}
+.menu .gr button.dest{border-color:var(--red)}
+.menu .nada{color:var(--mute);font-size:13px}
+.avisos{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9600;display:grid;gap:8px;width:min(520px,calc(100vw - 20px))}
+.aviso{background:#120f17;border:2px solid var(--c,#f2b24a);box-shadow:6px 6px 0 #000;border-radius:12px;padding:12px 14px;display:grid;gap:8px;animation:entra .2s ease-out}
+.aviso p{margin:0;font-size:15px}.aviso p b{color:var(--c,#f2b24a)}
+.aviso .ac{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.aviso .ac button{border:1px solid var(--line);background:#1b1724;color:var(--ink);border-radius:8px;padding:6px 12px;min-height:38px;font-weight:700}
+.aviso .ac button.pri{background:var(--c,#f2b24a);border-color:var(--c,#f2b24a);color:#000}
+@keyframes entra{from{transform:translateY(10px);opacity:0}}
+@media (max-width:700px){.pn .toks{top:26%;bottom:40%}.menu{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70vh}}
 /* ---------- tokens no painel ---------- */
-.toks{position:absolute;left:6%;right:6%;bottom:22%;display:flex;flex-wrap:wrap;gap:30px 26px;justify-content:center;align-items:flex-end;will-change:transform;--ts:clamp(46px,17cqmin,120px)}
-.toks.muitos{--ts:clamp(38px,12cqmin,84px);gap:26px 18px}
+.toks{position:absolute;left:6%;right:6%;top:34%;bottom:21%;display:flex;flex-wrap:wrap;gap:var(--gap,26px);align-content:flex-end;justify-content:center;align-items:flex-end;will-change:transform;--ts:clamp(46px,17cqmin,120px)}
 .tok{position:relative;width:var(--ts);aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer;touch-action:none;transition:transform .15s}
 .tok:hover{transform:translateY(-3px) scale(1.06)}
 .tok:focus-visible{outline:3px solid #fff;outline-offset:6px}
@@ -253,6 +282,8 @@ body.show .jj-voltar{display:none}
 <div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Imagens: <b>personagem em PNG sem fundo</b> (sai pra fora do quadro), <b>cena de fundo</b> (fica em preto e branco) e, se quiser, <b>rosto</b> pro token.</p></div><button class="b" id="addtk">+ Token</button></div>
 <section class="tked" id="tked" aria-label="Editar tokens"></section>
 <dialog id="ficha" aria-label="Ficha do token"></dialog>
+<div id="menu" class="menu" role="menu" hidden></div>
+<div id="avisos" class="avisos" aria-live="polite"></div>
 <p class="note">De 1 a 6 zonas: os painéis se reenquadram sozinhos. Exemplo inicial (Beco, Telhado, Rua). As imagens ficam só neste navegador. Use artes próprias ou feitas pra campanha.</p>
 
 <script>
@@ -268,6 +299,7 @@ const def=()=>({zones:[
  {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Título',v:'O silencioso',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Frase',v:'Conte os passos. Sempre.',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false},{r:'Sobre',v:'Professor do Colégio Jujutsu de Tóquio. Fala pouco e conta os passos em voz baixa.',ok:false}]}
 ]});
 let S=def(),show=false;
+const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Caído','伏']];
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];
@@ -304,9 +336,10 @@ function place(el,poly){
 }
 function frame(){
   const n=S.zones.length,m=mob()&&n>1,polys=m?stack(n):L[n];
-  $('stage').style.height=m&&!show?(n*230)+'px':'';
+  $('stage').style.height=m&&!show?(n*(S.tokens.some(t=>t.zone!==null)?320:230))+'px':'';
   [...$('placa').children].forEach((el,i)=>place(el,polys[i]));
   enquadrar();
+  if(typeof dispor==='function')requestAnimationFrame(dispor);
 }
 /* ---------- enquadramento da arte: fx/fy (0–100, como object-position) e zm (zoom ≥ 1) ---------- */
 const FOLGA=1.06; // sobra pro efeito 3D não mostrar a borda da imagem
@@ -463,9 +496,26 @@ function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=ROSTO[t.id]||IMGS[
   return `<button class="tok ${t.lado==='maldicao'?'mal':''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n||'Desconhecido')}">
     <span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
     <span class="f im">${im?`<img src="${im}" alt="" draggable="false" ${enq(t)}>`:'<b>人</b>'}</span>
-    ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}</button>`}
+    ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}${comLegenda?selos(t):''}</button>`}
+function selos(t){const cs=CONDS.filter(([c])=>t.cond&&t.cond[c]);if(!cs.length)return'';
+  const vis=cs.slice(0,3);return `<span class="selos">${vis.map(([c,k])=>`<span class="selo" data-termo="${c}" tabindex="0" aria-label="${c}">${k}${typeof t.cond[c]==='number'?`<small>${t.cond[c]}</small>`:''}</span>`).join('')}${cs.length>3?`<span class="selo" title="${cs.slice(3).map(c=>c[0]).join(', ')}">+${cs.length-3}</span>`:''}</span>`}
 function toksDe(zid){const ts=S.tokens.filter(t=>t.zone===zid);if(!ts.length)return'';
-  return `<div class="toks ${ts.length>4?'muitos':''}">${ts.map(t=>tokHTML(t)).join('')}</div>`}
+  return `<div class="toks" data-z="${zid}"><svg class="lig" aria-hidden="true"></svg>${ts.map(t=>tokHTML(t)).join('')}</div>`}
+/* muitos tokens: diminuem conforme a quantidade; sem os nomes quando pequenos; o que não cabe vira "+N" */
+function dispor(){document.querySelectorAll('.toks').forEach(box=>{
+  const toks=[...box.querySelectorAll('.tok')],n=toks.length,W=box.clientWidth,H=box.clientHeight;if(!n||!W||!H)return;
+  box.querySelector('.mais')?.remove();toks.forEach(b=>b.hidden=false);
+  let ts=Math.floor(Math.sqrt(W*H/n)*.62);ts=Math.max(30,Math.min(120,ts));
+  const comp=ts<58,gap=Math.round(ts*(comp?.22:.3)),cel=ts+gap,lin=Math.max(1,Math.floor((H+gap)/(cel+(comp?0:18)))),col=Math.max(1,Math.floor((W+gap)/cel)),cabe=lin*col;
+  box.style.setProperty('--ts',ts+'px');box.style.setProperty('--gap',`${comp?gap:gap+18}px ${gap}px`);box.classList.toggle('compacto',comp);
+  if(n>cabe){const resto=toks.slice(cabe-1);resto.forEach(b=>b.hidden=true);
+    const m=document.createElement('button');m.className='mais';m.textContent='+'+resto.length;m.setAttribute('aria-label',`Mais ${resto.length} tokens`);
+    m.dataset.lista=resto.map(b=>b.dataset.tok).join(',');box.appendChild(m)}
+  ligacoes(box)})}
+function ligacoes(box){const svg=box.querySelector('.lig');if(!svg)return;const zid=+box.dataset.z,r0=box.getBoundingClientRect(),k=r0.width/box.offsetWidth||1;
+  const c=id=>{const b=box.querySelector(`.tok[data-tok="${id}"]:not([hidden])`);if(!b)return null;const r=b.getBoundingClientRect();return[(r.left+r.width/2-r0.left)/k,(r.top+r.height/2-r0.top)/k]};
+  svg.innerHTML=S.rel.filter(l=>{const a=S.tokens.find(t=>t.id===l.a),b=S.tokens.find(t=>t.id===l.b);return a&&b&&a.zone===zid&&b.zone===zid}).map(l=>{const A=c(l.a),B=c(l.b);if(!A||!B)return'';
+    const cls=l.tipo==='agarrado'?'agr':'afs';return `<line class="${cls}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/><text x="${(A[0]+B[0])/2}" y="${(A[1]+B[1])/2}">${l.tipo==='agarrado'?'掴':'離'}</text>`}).join('')}
 
 /* ---- ficha (abre ao clicar no token) ---- */
 let fichaId=null;
@@ -500,9 +550,11 @@ function ficha(id,revelado){
       ${bloco(I.tec,'tec')}
       ${I.sobre>=0?`<div class="lin ${I.sobre===revelado?'revela':''}"><span class="rot">Sobre.</span><p class="sobre ${t.campos[I.sobre].ok?'':'q'}">${t.campos[I.sobre].ok?esc(t.campos[I.sobre].v||'—'):'???'}</p>${btn(I.sobre)}</div>`:''}
       ${extras.map(i=>bloco(i)).join('')}
+      ${CONDS.some(([c])=>t.cond&&t.cond[c])?`<div class="lin"><span class="rot">Condições.</span><span class="val" data-glossario>${CONDS.filter(([c])=>t.cond[c]).map(([c])=>c).join(' · ')}</span></div>`:''}
       <div class="fim"><span style="display:flex;gap:8px;align-items:center"><button class="fechar" data-f="fechar"><b>↗</b>Fechar</button>${im&&t.recorte?'<button class="mini aj" data-f="ajustar">Ajustar personagem</button>':''}</span><span class="ass">${mal?'呪霊':'呪術'} · 1989</span></div>
     </div></div>`;
   if(!$('ficha').open)$('ficha').showModal();
+  $('ficha').querySelectorAll('[data-glossario]').forEach(el=>window.Glossario?.marcar(el));
   encaixarTitulo();
 }
 // título nunca quebra no meio da palavra: diminui até a maior palavra caber (refaz quando a fonte terminar de carregar)
@@ -539,24 +591,97 @@ $('ficha').addEventListener('input',e=>{if(e.target.dataset.f!=='tam')return;con
 /* ---- arrastar token de uma zona pra outra / clicar pra abrir a ficha ---- */
 let tg=null;
 $('placa').addEventListener('pointerdown',e=>{const b=e.target.closest('.tok');if(!b||e.target.closest('.pn.ajuste'))return;
-  e.stopPropagation();tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null};b.setPointerCapture(e.pointerId)},true);
+  if(e.button===2)return;
+  e.stopPropagation();tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null};b.setPointerCapture(e.pointerId);
+  if(e.pointerType!=='mouse'){const g=tg;g.seg=setTimeout(()=>{if(tg===g&&!g.movendo){const t=S.tokens.find(q=>q.id===g.id);tg=null;if(t)abrirMenu(t,g.x,g.y)}},480)}},true);
 $('placa').addEventListener('pointermove',e=>{if(!tg)return;const dx=e.clientX-tg.x,dy=e.clientY-tg.y;
-  if(!tg.movendo&&Math.hypot(dx,dy)>6){tg.movendo=true;const r=tg.b.getBoundingClientRect(),f=tg.b.cloneNode(true);
+  if(!tg.movendo&&Math.hypot(dx,dy)>6){tg.movendo=true;clearTimeout(tg.seg);const r=tg.b.getBoundingClientRect(),f=tg.b.cloneNode(true);
     f.classList.add('fantasma');f.style.width=r.width+'px';tg.ox=e.clientX-r.left;tg.oy=e.clientY-r.top;document.body.appendChild(f);tg.fantasma=f;tg.b.style.opacity='.25'}
   if(tg.movendo){tg.fantasma.style.transform=`translate(${e.clientX-tg.ox}px,${e.clientY-tg.oy}px) scale(1.1)`;
     document.querySelectorAll('.pn.alvo').forEach(p=>p.classList.remove('alvo'));
     tg.fantasma.style.display='none';const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pn');tg.fantasma.style.display='';
     if(p)p.classList.add('alvo')}});
-const soltarTok=e=>{if(!tg)return;const t=S.tokens.find(q=>q.id===tg.id);
+const soltarTok=e=>{if(!tg)return;clearTimeout(tg.seg);const t=S.tokens.find(q=>q.id===tg.id);
   if(tg.movendo){tg.fantasma.remove();document.querySelectorAll('.pn.alvo').forEach(p=>p.classList.remove('alvo'));
     const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pn');
-    if(t&&p){t.zone=+p.dataset.id;save()}tg.b.style.opacity='';tg=null;stage();tokEditor();return}
+    tg.b.style.opacity='';tg=null;if(t&&p)mover(t,+p.dataset.id);else{stage();tokEditor()}return}
   tg=null;if(t)ficha(t.id)};
 $('placa').addEventListener('pointerup',soltarTok);
 $('placa').addEventListener('pointercancel',()=>{if(tg){tg.fantasma?.remove();tg.b.style.opacity='';tg=null}});
 $('placa').addEventListener('keydown',e=>{const b=e.target.closest('.tok');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ficha(+b.dataset.tok)}});
 
 /* ---- editor de tokens ---- */
+/* ---- mover token respeitando as zonas ---- */
+const zonaDe=id=>S.zones.find(z=>z.id===id);
+const nomeTok=t=>nomeVisivel(t)||campo(t,'Nome')?.v||'Token';
+const temTraco=(z,tr)=>z&&z.traits.includes(tr);
+function aviso(txt,botoes=[],cor='#f2b24a',tempo=botoes.length?0:6000){const el=document.createElement('div');el.className='aviso';el.style.setProperty('--c',cor);
+  el.innerHTML=`<p>${txt}</p>${botoes.length?`<div class="ac">${botoes.map((b,i)=>`<button class="${b.pri?'pri':''}" data-i="${i}">${b.t}</button>`).join('')}</div>`:''}`;
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;el.remove();botoes[+b.dataset.i].f?.()});
+  $('avisos').appendChild(el);if(tempo)setTimeout(()=>el.remove(),tempo);
+  while($('avisos').children.length>3)$('avisos').firstChild.remove()}
+function mover(t,zid,forcar=false){
+  if(t.zone===zid){stage();tokEditor();return}
+  const dest=zonaDe(zid),agarrado=S.rel.find(l=>l.tipo==='agarrado'&&l.b===t.id);
+  if(!forcar&&agarrado&&zid!==null){const quem=S.tokens.find(q=>q.id===agarrado.a);
+    aviso(`<b>Agarrado:</b> ${esc(nomeTok(t))} está preso por ${esc(quem?nomeTok(quem):'alguém')} e não pode andar. Só pode tentar se soltar (Força + Atletismo contra Força + Luta).`,
+      [{t:'Cancelar'},{t:'Soltou! Mover',pri:true,f:()=>{S.rel=S.rel.filter(l=>l!==agarrado);mover(t,zid,true)}}],'#ff5d73');stage();tokEditor();return}
+  if(!forcar&&temTraco(dest,'Estreita')&&S.tokens.filter(q=>q.zone===zid&&q!==t).length>=3){
+    aviso(`<b>Estreita:</b> ${esc(dest.name)} já tem 3 combatentes (o máximo).`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#3ddc97');stage();tokEditor();return}
+  // sair da zona: Afastado acaba; quem agarrava solta
+  const antes=S.rel.length,soltou=S.rel.filter(l=>l.tipo==='agarrado'&&l.a===t.id);
+  S.rel=S.rel.filter(l=>!((l.tipo==='afastado'&&(l.a===t.id||l.b===t.id))||(l.tipo==='agarrado'&&l.a===t.id)));
+  t.zone=zid;save();stage();tokEditor();
+  if(soltou.length)aviso(`${esc(nomeTok(t))} saiu da zona e <b>soltou</b> o agarrão.`);
+  if(temTraco(dest,'Instável'))aviso(`<b>Instável:</b> ${esc(nomeTok(t))} entrou em ${esc(dest.name)}. Teste de <b>Agilidade + Acrobacia (7)</b>.`,
+    [{t:'Passou'},{t:'Falhou: No chão',pri:true,f:()=>{t.cond['No chão']=true;save();stage()}}],'#3ddc97');
+  if(temTraco(dest,'Escura'))aviso(`<b>Escura:</b> quem não tem Sentir Energia d6+ fica <b>Cego</b> contra quem está fora de ${esc(dest.name)}.`,[], '#3ddc97');
+}
+
+/* ---- menu do mestre: botão direito (ou segurar no celular) ---- */
+let menuTok=null;
+function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.filter(q=>q.zone===t.zone&&q!==t&&t.zone!==null);
+  const idx=S.zones.findIndex(q=>q.id===t.zone),lados=[S.zones[idx-1],S.zones[idx+1]].filter(Boolean);
+  const rel=(tipo,o)=>S.rel.some(l=>l.tipo===tipo&&((l.a===t.id&&l.b===o.id)||(tipo==='afastado'&&l.a===o.id&&l.b===t.id)));
+  $('menu').innerHTML=`<h3>${esc(nomeTok(t))}</h3>
+    <div class="sec">Condições</div><div class="gr">${CONDS.map(([c,k,d])=>`<button data-m="cond" data-c="${c}" aria-pressed="${!!t.cond[c]}" data-termo="${c}"><b>${k}</b>${c}${d?` (${d})`:''}</button>`).join('')}</div>
+    <div class="sec">Afastar de</div><div class="gr">${vizinhos.length?vizinhos.map(o=>`<button data-m="afs" data-o="${o.id}" aria-pressed="${rel('afastado',o)}"><b>離</b>${esc(nomeTok(o))}</button>`).join(''):'<span class="nada">Ninguém na mesma zona.</span>'}</div>
+    <div class="sec">Agarrar</div><div class="gr">${vizinhos.length?vizinhos.map(o=>`<button data-m="agr" data-o="${o.id}" aria-pressed="${rel('agarrado',o)}"><b>掴</b>${esc(nomeTok(o))}</button>`).join(''):'<span class="nada">Ninguém na mesma zona.</span>'}</div>
+    ${z?`<div class="sec">Empurrão (empurrado)</div><div class="gr">${lados.map(q=>`<button data-m="emp" data-z="${q.id}">→ Mover pra ${esc(q.name)}</button>`).join('')}
+      ${temTraco(z,'Paredes')?'<button data-m="prensar" class="dest"><b>壁</b>Prensar (+1d4)</button>':''}
+      ${temTraco(z,'Borda alta')?'<button data-m="borda" class="dest"><b>崖</b>Pela borda (No chão, 1d6)</button>':''}
+      ${!lados.length&&!temTraco(z,'Paredes')&&!temTraco(z,'Borda alta')?'<span class="nada">Sem opções aqui.</span>':''}</div>`:''}
+    <div class="sec">Ficha</div><div class="gr"><button data-m="ficha">Abrir ficha</button><button data-m="fechar">Fechar menu</button></div>`;
+  $('menu').hidden=false;const W=$('menu').offsetWidth,H=$('menu').offsetHeight;
+  $('menu').style.left=Math.max(8,Math.min(x,innerWidth-W-8))+'px';$('menu').style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
+  $('menu').dataset.aberto=Date.now()}
+const fecharMenu=()=>{$('menu').hidden=true;menuTok=null};
+$('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto||0)<450)return; // o dedo que abriu o menu não aperta nada
+  const b=e.target.closest('button[data-m]');if(!b)return;const t=S.tokens.find(q=>q.id===menuTok);if(!t)return fecharMenu();
+  const m=b.dataset.m,o=+b.dataset.o,r=$('menu').getBoundingClientRect();
+  if(m==='cond'){const c=b.dataset.c,d=(CONDS.find(x=>x[0]===c)||[])[2];if(t.cond[c])delete t.cond[c];else t.cond[c]=d||true}
+  if(m==='afs'){const i=S.rel.findIndex(l=>l.tipo==='afastado'&&((l.a===t.id&&l.b===o)||(l.a===o&&l.b===t.id)));if(i>=0)S.rel.splice(i,1);else S.rel.push({tipo:'afastado',a:t.id,b:o,r:1})}
+  if(m==='agr'){const i=S.rel.findIndex(l=>l.tipo==='agarrado'&&l.a===t.id&&l.b===o);if(i>=0)S.rel.splice(i,1);else S.rel.push({tipo:'agarrado',a:t.id,b:o})}
+  if(m==='emp'){fecharMenu();mover(t,+b.dataset.z,true);aviso(`<b>Empurrão:</b> ${esc(nomeTok(t))} foi jogado pra ${esc(zonaDe(+b.dataset.z).name)}.`);return}
+  if(m==='prensar'){fecharMenu();aviso(`<b>Prensar:</b> ${esc(nomeTok(t))} foi prensado contra a parede. <b>+1d4</b> de dano.`,[],'#3ddc97');return}
+  if(m==='borda'){fecharMenu();t.cond['No chão']=true;save();stage();aviso(`<b>Pela borda:</b> ${esc(nomeTok(t))} caiu. Fica <b>No chão</b> e sofre <b>1d6</b>. Mova pra zona de baixo se houver.`,[],'#3ddc97');return}
+  if(m==='ficha'){fecharMenu();ficha(t.id);return}
+  if(m==='fechar'){fecharMenu();return}
+  save();stage();abrirMenu(t,r.left,r.top)});
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu'))fecharMenu()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)fecharMenu()});
+$('placa').addEventListener('contextmenu',e=>{const b=e.target.closest('.tok');if(!b)return;e.preventDefault();const t=S.tokens.find(q=>q.id===+b.dataset.tok);if(t)abrirMenu(t,e.clientX,e.clientY)});
+// "+N": lista dos tokens que não couberam
+$('placa').addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)return;const ids=m.dataset.lista.split(',').map(Number),r=m.getBoundingClientRect();
+  $('menu').innerHTML=`<h3>Mais tokens</h3><div class="gr">${ids.map(id=>{const t=S.tokens.find(q=>q.id===id);return t?`<button data-l="${id}">${esc(nomeVisivel(t)||'Desconhecido')}</button>`:''}).join('')}</div>`;
+  $('menu').hidden=false;$('menu').style.left=Math.min(r.left,innerWidth-310)+'px';$('menu').style.top=Math.max(8,r.top-$('menu').offsetHeight-8)+'px'});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;fecharMenu();ficha(+b.dataset.l)});
+// rodada: Zonzo (e outras com tempo) e Afastado contam
+$('rodada').addEventListener('click',()=>{S.rodada=(S.rodada||1)+1;
+  S.tokens.forEach(t=>Object.keys(t.cond||{}).forEach(c=>{if(typeof t.cond[c]==='number'){t.cond[c]--;if(t.cond[c]<=0)delete t.cond[c]}}));
+  S.rel=S.rel.filter(l=>l.tipo!=='afastado'||(--l.r)>0);
+  $('rn').textContent=S.rodada;save();stage();aviso(`Rodada <b>${S.rodada}</b>. Zonzo e Afastado foram atualizados.`)});
+
 function tokEditor(){
   $('tked').innerHTML=S.tokens.map((t,i)=>`<div class="tkc" style="--k:${corTok(t)}" data-t="${t.id}">
     <div class="top"><div class="prev" title="${ROSTO[t.id]?'':'Arraste pra enquadrar o rosto'}">${tokHTML(t,false)}</div><div style="flex:1;display:grid;gap:6px">
@@ -589,13 +714,13 @@ $('tked').addEventListener('click',async e=>{const b=e.target.closest('button[da
   if(g==='ver'){ficha(t.id);return}
   if(g==='ajf'){ficha(t.id);$('ficha').querySelector('.fc')?.classList.add('ajustando');return}
   if(g==='tira'){const k=b.dataset.k,M={img:IMGS,cena:CENA,rosto:ROSTO}[k];delete M[t.id];await IDB.del((k==='img'?'tok':k)+t.id);if(k==='img')t.recorte=false}
-  if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);delete IMGS[t.id];delete CENA[t.id];delete ROSTO[t.id];['tok','cena','rosto'].forEach(k=>IDB.del(k+t.id))}
+  if(g==='rm'){S.tokens=S.tokens.filter(q=>q!==t);S.rel=S.rel.filter(l=>l.a!==t.id&&l.b!==t.id);delete IMGS[t.id];delete CENA[t.id];delete ROSTO[t.id];['tok','cena','rosto'].forEach(k=>IDB.del(k+t.id))}
   save();stage();tokEditor()});
 $('tked').addEventListener('input',e=>{const el=e.target,g=el.dataset.g;if(g!=='r'&&g!=='v')return;const t=tokDoCard(el);
   t.campos[+el.dataset.j][g]=el.value;save();clearTimeout(el._t);el._t=setTimeout(stage,250)});
 $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDoCard(el);
   if(g==='lado'){t.lado=el.value;save();stage();tokEditor()}
-  if(g==='zona'){t.zone=el.value?+el.value:null;save();stage();tokEditor()}
+  if(g==='zona'){mover(t,el.value?+el.value:null)}
   if(['img','cena','rosto'].includes(g)&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
     const m=g==='cena'?1600:g==='rosto'?600:1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);
@@ -628,9 +753,11 @@ function start(d){
   if(d&&Array.isArray(d.zones))S=d;
   else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
   if(!Array.isArray(S.tokens))S.tokens=[];
+  if(!Array.isArray(S.rel))S.rel=[];if(!S.rodada)S.rodada=1;
+  S.tokens.forEach(t=>{if(!t.cond)t.cond={}});
   // tokens antigos ganham os campos novos (os que já existiam continuam, como extras)
   S.tokens.forEach(t=>{CAMPOS_PADRAO.forEach((r,i)=>{if(!campo(t,r))t.campos.splice(Math.min(i,t.campos.length),0,{r,v:'',ok:false})})});
-  stage();editor();tokEditor();carregarImagens();
+  $('rn').textContent=S.rodada;stage();editor();tokEditor();carregarImagens();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
