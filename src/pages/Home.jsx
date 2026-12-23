@@ -10,17 +10,22 @@ const ferramentas = [
 export default function Home() {
   const { sessao } = useSessao()
   return (
-    <main className="wrap">
-      <header>
-        <h1><b className="jp">呪術</b> <span>Antes do Gojo</span></h1>
-        <p>Tóquio, anos 80. Guia digital dos jogadores.</p>
+    <main className="wrap home">
+      <header className="capa">
+        {/* faixa vertical, como lombada de mangá */}
+        <div className="lombada" aria-hidden="true"><span>東京 · 一九八九 · 呪術</span></div>
+        <h1 className="desalinhado"><b className="jp">呪術</b></h1>
+        <p className="etiqueta grande">Antes do Gojo</p>
+        <p className="recorte">
+          <span>Tóquio,</span> <span>anos 80.</span> <span>Guia digital</span> <span>dos jogadores.</span>
+        </p>
         <Link className="btn pri grande" to={sessao ? '/feiticeiros' : '/entrar'}>{sessao ? 'Meus feiticeiros' : 'Entrar'}</Link>
       </header>
-      <h2 className="sec">Ferramentas</h2>
+      <h2 className="sec-etq"><span className="etiqueta">Ferramentas</span></h2>
       <section className="grid">
         {ferramentas.map((f) => (
-          <a key={f.href} className="card" href={f.href}>
-            <b className="kanji">{f.kanji}</b>
+          <a key={f.href} className="card corte" href={f.href}>
+            <b className="kanji carimbo">{f.kanji}</b>
             <h2>{f.nome}</h2>
             <p>{f.desc}</p>
           </a>

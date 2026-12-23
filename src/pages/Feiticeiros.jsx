@@ -31,23 +31,29 @@ export default function Feiticeiros() {
     <main className="wrap">
       <div className="topo">
         <Link className="voltar" to="/">← Início</Link>
-        <span className="mute">{perfil ? `${perfil.nome} · mesa ${perfil.mesas?.codigo}${perfil.papel === 'mestre' ? ' · mestre' : ''}` : ''}</span>
+        {perfil && <span className="etiqueta">{perfil.nome} · mesa {perfil.mesas?.codigo}{perfil.papel === 'mestre' ? ' · mestre' : ''}</span>}
         <button className="btn" onClick={sair}>Sair</button>
       </div>
-      <h1 className="tit">Meus feiticeiros</h1>
+      <h1 className="tit desalinhado">Meus feiticeiros</h1>
       {erro && <p className="erro">{erro}</p>}
-      <section className="grid">
-        <button className="card novo" onClick={novo} disabled={!perfil}>
-          <b className="kanji">＋</b><h2>Novo feiticeiro</h2><p>Origem, roleta, atributos e estilo de luta.</p>
+      {/* mural de fotos coladas */}
+      <section className="mural">
+        <button className="polaroid nova" onClick={novo} disabled={!perfil}>
+          <span className="miolo"><b className="kj">＋</b></span>
+          <span className="legenda">Novo feiticeiro</span>
+          <small>Origem, roleta, atributos e estilo</small>
         </button>
         {lista === null && <p className="mute">Carregando…</p>}
         {lista?.map((p) => (
-          <article key={p.id} className="card ficha-card">
+          <article key={p.id} className="polaroid">
+            <i className="fita" aria-hidden="true" />
             <Link to={`/ficha/${p.id}`} className="cobre" aria-label={`Abrir ${p.nome}`} />
-            <b className="kanji">{p.dados?.tecnica?.kj || '呪'}</b>
-            <h2>{p.nome}</h2>
-            <p>{[p.dados?.origem, p.dados?.tecnica?.nome, p.dados?.grau].filter(Boolean).join(' · ') || 'Ficha em branco'}</p>
-            <button className="btn mini perigo" onClick={() => apagar(p)}>Apagar</button>
+            <span className="miolo">
+              {p.dados?.retrato ? <img src={p.dados.retrato} alt="" /> : <b className="kj">{p.dados?.tecnica?.kj || '呪'}</b>}
+            </span>
+            <span className="legenda">{p.nome}</span>
+            <small>{[p.dados?.origem, p.dados?.tecnica?.nome].filter(Boolean).join(' · ') || (p.dados?.status === 'completo' ? '' : 'Em criação')}</small>
+            <button className="apagar" onClick={() => apagar(p)} aria-label={`Apagar ${p.nome}`}>Apagar</button>
           </article>
         ))}
       </section>
