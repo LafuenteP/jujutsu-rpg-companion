@@ -16,6 +16,7 @@ h1,h2,.kj,.big{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*:not(.track),*::before,*::after{animation:none!important;transition:none!important}}
+body.criacao .jj-voltar,body.criacao #reset{display:none!important}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b0a10"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="/registerSW.js"></script>
@@ -440,9 +441,19 @@ function origins(){
 $('ochips').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||b.disabled)return;S.origin=b.dataset.o;save();origins();idle()});
 $('all').innerHTML=R.map((r,i)=>`<div class="tier" style="--r:${r.c}"><h4>${r.n} · ${T[i].length} técnicas · ${r.w}%</h4><div class="grid">${T[i].map(d=>`<div class="mini"><span class="kj">${d[1]}</span>${d[0]}</div>`).join('')}</div></div>`).join('');
 
-function save(){window.claude?.hot?.snapshot?.(()=>S)}
+/* modo criação: a roleta roda dentro do assistente de criação e manda o estado pra ficha (giros ficam salvos lá) */
+const CRIACAO=new URLSearchParams(location.search).has('criacao');
+function resumo(){const e=cur(),o=O[S.origin];const d=e?T[e[0]][e[1]]:null,rc=isRC(),f=e?(rc?0:FACE[S.attr[5]]):0;
+  return{origem:{id:S.origin,nome:o.n,kj:o.k},tecnica:d?{nome:d[0],kj:d[1],raridade:R[e[0]].n,r:e[0],obra:d[2],desc:d[3],preco:d[4]}:null,
+    travada:S.locked,atributos:S.attr.slice(),restantes:S.locked?budget()-spent():null,
+    pv:e?4+FACE[S.attr[2]]*2:null,ea:e?f*2:null,vazao:e?f/2:null,rc,giros:S.hist.length}}
+function save(){window.claude?.hot?.snapshot?.(()=>S);if(CRIACAO)parent.postMessage({tipo:'jj-roleta',estado:JSON.parse(JSON.stringify(S)),resumo:resumo()},location.origin)}
 function start(d){if(d&&Array.isArray(d.hist)){S.hist=d.hist.slice(0,TOTAL);S.chosen=S.hist.length?S.hist.length-1:null;S.locked=!!d.locked&&S.hist.length>0;S.attr=Array.isArray(d.attr)&&d.attr.length===6?d.attr:[0,0,0,0,0,0]}if(d&&O[d.origin])S.origin=d.origin;idle();render()}
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+if(CRIACAO){document.body.classList.add('criacao');
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.tipo==='jj-roleta-iniciar'){start(e.data.estado||{});save()}});
+  new ResizeObserver(()=>parent.postMessage({tipo:'jj-altura',h:document.documentElement.scrollHeight},location.origin)).observe(document.body);
+  parent.postMessage({tipo:'jj-roleta-pronta'},location.origin);
+}else window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 addEventListener('resize',()=>{if(!spinning)idle()});
 }
 </script>

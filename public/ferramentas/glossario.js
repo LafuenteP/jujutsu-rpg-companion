@@ -120,21 +120,24 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') esconder() })
   addEventListener('scroll', esconder, { passive: true, capture: true })
 
-  // marca agora e sempre que o conteúdo mudar
+  // marca agora e sempre que o conteúdo mudar (inclusive telas do app que aparecem depois)
   const alvos = () => document.querySelectorAll('[data-glossario]')
-  const obs = new MutationObserver((ms) => {
-    obs.disconnect()
-    const feitos = new Set()
-    for (const m of ms) { const r = m.target.closest?.('[data-glossario]') || m.target; if (!feitos.has(r)) { feitos.add(r); marcar(r) } }
-    if (aberto && !aberto.isConnected) esconder()
-    ligar()
+  let pend = 0
+  const obs = new MutationObserver(() => {
+    if (pend) return
+    pend = requestAnimationFrame(() => {
+      pend = 0
+      obs.disconnect()
+      alvos().forEach(marcar)
+      if (aberto && !aberto.isConnected) esconder()
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true })
+    })
   })
-  const ligar = () => alvos().forEach((a) => obs.observe(a, { childList: true, subtree: true, characterData: true }))
 
   fetch('/data/glossario.json').then((r) => r.json()).then((j) => {
     montar(j.termos)
     alvos().forEach(marcar)
-    ligar()
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true })
   }).catch(() => {})
 
   window.Glossario = { marcar: (el) => marcar(el) }
