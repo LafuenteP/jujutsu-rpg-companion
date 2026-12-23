@@ -157,8 +157,8 @@ body.show .jj-voltar{display:none}
 .tok .cap.q{background:#111;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff3}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
 .voando{z-index:9001;pointer-events:none;will-change:transform}
-/* aura Na Zona: chama em sprite atrás do token (104×164 por quadro, 25 quadros; vai e volta pra o loop não 'pular') */
-.tok .aura{position:absolute;left:50%;bottom:-22%;width:128%;aspect-ratio:104/164;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
+/* aura Na Zona: chama em sprite atrás do token (102×155 por quadro, 25 quadros; vai e volta pra o loop não 'pular') */
+.tok .aura{position:absolute;left:50%;bottom:-14%;width:116%;aspect-ratio:102/155;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
 .tok .aura img{display:block;height:100%;width:2500%;max-width:none;animation:aura-tira 1.5s steps(24) infinite alternate;will-change:transform}
 @keyframes aura-tira{to{transform:translateX(-96%)}} /* 24 passos até o último quadro (24/25) */
 @media (prefers-reduced-motion:reduce){.tok .aura img{animation:none}}
