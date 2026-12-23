@@ -99,6 +99,14 @@
       "txt": "**0 PV.** A cada rodada, teste de **Vigor + Garra** (Normal 7). **3 sucessos** estabiliza, **3 falhas** morre. Não confundir com No chão."
     },
     {
+      "nome": "Na Zona",
+      "cat": "condicao",
+      "formas": [
+        "na zona"
+      ],
+      "txt": "Depois de um **Black Flash**, por **2 rodadas**: recupera **2 EA** na hora, o **1º golpe reforçado de cada turno sai de graça** e **+1 nos testes de energia amaldiçoada**. Outro Black Flash renova o tempo (não soma)."
+    },
+    {
       "nome": "Paredes",
       "cat": "zona",
       "kj": "壁",
@@ -268,6 +276,16 @@
         "golpes? reforçados?"
       ],
       "txt": "**1 EA**, não gasta ação: **+1d4 de dano** e rola o **Dado Negro** (Black Flash). Conta na vazão."
+    },
+    {
+      "nome": "Black Flash",
+      "cat": "regra",
+      "formas": [
+        "black flash",
+        "kokusen",
+        "黒閃"
+      ],
+      "txt": "Golpe reforçado que tira **20 no Dado Negro** (depois do despertar) e acerta: **dano em dobro**. Revestir funciona normal. Depois, o feiticeiro fica **Na Zona**."
     },
     {
       "nome": "Revestir",
