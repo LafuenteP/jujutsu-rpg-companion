@@ -32,7 +32,7 @@
       "formas": [
         "lent[oa]s?"
       ],
-      "txt": "Andar custa **2 ações**. **Sai:** fim da cena, ou quando a fonte acaba."
+      "txt": "Cada **Andar custa 2 ações** (só dá pra andar 1 zona por turno). **Sai:** fim da cena, ou quando a fonte acaba."
     },
     {
       "nome": "Cego",
@@ -162,12 +162,56 @@
       "txt": "Tem civis. Ataques que erram **podem acertar alguém** (o mestre decide)."
     },
     {
+      "nome": "Difícil acesso",
+      "cat": "zona",
+      "kj": "険",
+      "formas": [
+        "dif[íi]ce?(l|is) acessos?"
+      ],
+      "txt": "Entrar custa **2 ações**. Só se entra **por vontade própria**: um **Empurrão** não leva ninguém pra lá."
+    },
+    {
+      "nome": "Submersa",
+      "cat": "zona",
+      "kj": "水",
+      "formas": [
+        "submers[ao]s?"
+      ],
+      "txt": "Quem está dentro fica **Lento** e tem **desvantagem** nos ataques (técnicas não contam)."
+    },
+    {
+      "nome": "Quente",
+      "cat": "zona",
+      "kj": "熱",
+      "formas": [
+        "quentes?"
+      ],
+      "txt": "Quem **começa o turno** lá **perde 1 PV** (como Sangrando 1, não acumula)."
+    },
+    {
+      "nome": "Fria",
+      "cat": "zona",
+      "kj": "寒",
+      "formas": [
+        "frias?"
+      ],
+      "txt": "Quem **começa o turno** lá fica **Lento** até sair."
+    },
+    {
       "nome": "Empurrão",
       "cat": "regra",
       "formas": [
         "empurr(ão|ões|ar|a|am|ado|ada|ados|adas)"
       ],
       "txt": "Quem empurra escolhe **uma**: **Mover** pra uma zona vizinha · **Prensar** se a zona tem Paredes (+1d4) · **Pela borda** se tem Borda alta (cai, No chão, 1d6)."
+    },
+    {
+      "nome": "Andar",
+      "cat": "regra",
+      "formas": [
+        "andar"
+      ],
+      "txt": "**1 ação:** vai pra uma **zona vizinha**. **No máximo 2 por turno** (habilidades podem mudar isso)."
     },
     {
       "nome": "Encurtar",

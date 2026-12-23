@@ -423,3 +423,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .fc-arte .ajuste .zoom input { flex: 1; accent-color: var(--vermelho); min-height: 32px; }
 .fc-arte .ajuste .bts { display: flex; gap: 8px; }
 .polaroid .miolo, .foto-mini { overflow: hidden; }
+.guia-zonas { margin-top: 10px; }
+.zonas-txt { max-width: 68ch; padding: 16px 20px; background: var(--grafite); border-left: 4px solid var(--zona); }
+.zonas-txt p { margin: 0 0 10px; color: var(--papel-2); line-height: 1.6; }
+.zonas-txt p:last-child { margin: 0; }

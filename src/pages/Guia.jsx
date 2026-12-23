@@ -9,6 +9,12 @@ const GRUPOS = [
   { cat: 'regra', nome: 'Regras', kj: '則' },
 ]
 
+// texto fixo sobre o tabuleiro (os termos ficam coloridos pelo glossário)
+const ZONAS_TXT = `
+<p>O campo de batalha não tem quadradinhos: ele é dividido em <b>zonas</b>, áreas com nome, como “o telhado”, “o beco” ou “dentro do vagão”. Quem está na <b>mesma zona</b> pode trocar golpes corpo a corpo; ataques à distância alcançam a zona vizinha sem penalidade.</p>
+<p>Pra mudar de zona você gasta a ação de <b>Andar</b>, e só pode ir pra uma <b>zona vizinha</b>, que encosta na sua. O mestre mostra no mapa quem é vizinha de quem: nem toda zona encosta nas outras. Dá pra Andar <b>no máximo 2 vezes por turno</b>, a não ser que uma habilidade diga outra coisa. Quem está Lento gasta 2 ações por Andar.</p>
+<p>Cada zona pode ter <b>características</b> que viram regra, como Paredes, Borda alta, Estreita ou Difícil acesso. Elas aparecem com um kanji no painel da zona e estão todas aqui embaixo.</p>`
+
 export default function Guia() {
   const [termos, setTermos] = useState(null)
   const [busca, setBusca] = useState('')
@@ -29,6 +35,11 @@ export default function Guia() {
         <b className="kanji carimbo">拳</b>
         <div><h2>Árvore de estilos</h2><p>Os 9 estilos de luta e seus caminhos. Só pra consulta: pra comprar habilidades, use a árvore da sua ficha.</p></div>
       </a>
+
+      <section className="guia-zonas">
+        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">域</i> Como funciona o tabuleiro</span></h2>
+        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: ZONAS_TXT }} />
+      </section>
 
       <label className="guia-busca">Procurar uma regra
         <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Afastado, Blitz, Paredes" />

@@ -54,6 +54,11 @@ body.show header,body.show .editor,body.show .note{display:none}
 #placa{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .pn .ph{position:absolute;inset:0;will-change:transform}
 .pn .tr,.pn .nm{will-change:transform}
+.pn .vz{position:absolute;left:12%;right:12%;bottom:3%;font:700 clamp(10px,3.4cqmin,15px)/1.2 "Zen Kaku Gothic New",sans-serif;color:#fff;text-shadow:1px 1px 0 #000,-1px -1px 0 #000;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .vz i{display:inline-grid;place-items:center;width:1.5em;height:1.5em;margin-right:.4em;border-radius:50%;color:#000;font-style:normal;text-shadow:none;border:1.5px solid #000}
+.mapa-viz{position:absolute;left:12px;top:12px;width:92px;height:92px;z-index:5;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);pointer-events:auto}
+.mapa-viz line{stroke:#ece6da;stroke-width:2}.mapa-viz circle{stroke:#000;stroke-width:2}.mapa-viz text{font:800 10px sans-serif;fill:#000;text-anchor:middle;pointer-events:none}
+.vzs{display:flex;flex-wrap:wrap;gap:6px}.vzs button{min-height:34px;padding:4px 10px;border:1px solid #3a3444;background:transparent;color:inherit;border-radius:4px;cursor:pointer;font:inherit;font-size:13px}.vzs button[aria-pressed="true"]{background:#ece6da;color:#0e0d10;border-color:#ece6da}
 /* modo ajustar enquadramento */
 .pn.ajuste{cursor:grab;touch-action:none;z-index:2}
 .pn.ajuste:active{cursor:grabbing}
@@ -288,7 +293,14 @@ body.show .jj-voltar{display:none}
 
 <script>
 {
-const TR=[['壁','Paredes'],['崖','Borda alta'],['狭','Estreita'],['闇','Escura'],['遮','Cobertura'],['揺','Instável'],['群','Lotada']];
+const TR=[['壁','Paredes'],['崖','Borda alta'],['狭','Estreita'],['闇','Escura'],['遮','Cobertura'],['揺','Instável'],['群','Lotada'],['険','Difícil acesso'],['水','Submersa'],['熱','Quente'],['寒','Fria']];
+// vizinhas: o mestre marca quem encosta em quem (z.viz = ids). Sem marcação, valem as do lado no quadro.
+const vizinhas=z=>{if(!z)return[];if(Array.isArray(z.viz))return z.viz.map(id=>S.zones.find(q=>q.id===id)).filter(Boolean);
+  const i=S.zones.indexOf(z);return[S.zones[i-1],S.zones[i+1]].filter(Boolean)};
+const marcouViz=()=>S.zones.some(z=>Array.isArray(z.viz));
+// ao marcar a primeira vez, todas passam a usar a lista (começando pelas do lado), e a ligação vale pros dois lados
+function ligarViz(a,b){if(!marcouViz())S.zones.forEach(z=>{z.viz=vizinhas(z).map(q=>q.id)});
+  const tem=a.viz.includes(b.id);a.viz=tem?a.viz.filter(x=>x!==b.id):[...a.viz,b.id];b.viz=tem?b.viz.filter(x=>x!==a.id):[...b.viz,a.id]}
 const COL=['#19c9e6','#ff7a1a','#d23cff','#ff3148','#39d98a','#ffd21f','#7d8cff'];
 const KEY='paineis-zona-v1';
 const def=()=>({zones:[
@@ -405,9 +417,17 @@ function stage(){
       <div class="tr">${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
       ${toksDe(z.id)}
       <div class="nm">${esc(z.name)}</div>
+      ${S.zones.length>2?`<div class="vz" aria-label="Zonas vizinhas"><i style="background:${z.color}">${S.zones.indexOf(z)+1}</i>↔ ${vizinhas(z).map(q=>esc(q.name)).join(' · ')||'nenhuma'}</div>`:''}
     </div></div>`).join('');
+  // mini-mapa fica fora da placa (a placa só tem painéis)
+  let mm=$('stage').querySelector('.mm');if(!mm){mm=document.createElement('div');mm.className='mm';$('stage').appendChild(mm)}
+  mm.innerHTML=miniMapa();
   frame();
 }
+// mini-mapa: bolinhas das zonas em círculo, linhas entre vizinhas
+function miniMapa(){const n=S.zones.length;if(n<3)return'';const R=34,c=46,P=S.zones.map((z,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*R,c+Math.sin(a)*R]});
+  let l='',feito={};S.zones.forEach((z,i)=>vizinhas(z).forEach(q=>{const j=S.zones.indexOf(q),k=[i,j].sort().join();if(feito[k]||j<0)return;feito[k]=1;l+=`<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}"/>`}));
+  return`<svg class="mapa-viz" viewBox="0 0 92 92" aria-label="Mapa de zonas vizinhas">${l}${S.zones.map((z,i)=>`<circle cx="${P[i][0]}" cy="${P[i][1]}" r="9" style="fill:${z.color}"><title>${esc(z.name)}</title></circle><text x="${P[i][0]}" y="${P[i][1]+3.5}">${i+1}</text>`).join('')}</svg>`}
 
 function editor(){
   $('ed').innerHTML=S.zones.map((z,i)=>`<div class="card" style="--c:${z.color}" data-i="${i}">
@@ -417,6 +437,7 @@ function editor(){
       <div class="row"><span style="font-size:13px;color:var(--mute)">Arraste a arte no painel lá em cima.</span><button class="b" data-a="centro">Centralizar</button></div></div>`:''}
     <div><span class="t" style="font-size:13px;color:var(--mute)">Cor</span><div class="cols">${COL.map(c=>`<button style="--k:${c}" data-a="col" data-c="${c}" aria-label="Cor ${c}" aria-pressed="${z.color===c}"></button>`).join('')}</div></div>
     <div><span class="t" style="font-size:13px;color:var(--mute)">Características</span><div class="trs">${TR.map(([k,n])=>`<button data-a="tr" data-t="${n}" data-termo="${n}" aria-pressed="${z.traits.includes(n)}"><span class="kj">${k}</span>${n}</button>`).join('')}</div></div>
+    ${S.zones.length>2?`<div><span class="t" style="font-size:13px;color:var(--mute)">Vizinhas (encostam nesta zona)</span><div class="vzs">${S.zones.filter(q=>q!==z).map(q=>`<button data-a="viz" data-z="${q.id}" aria-pressed="${vizinhas(z).includes(q)}">${esc(q.name)}</button>`).join('')}</div></div>`:''}
     <div class="row">
       <span>${i>0?`<button class="b" data-a="left" aria-label="Mover pra esquerda">←</button>`:''}${i<S.zones.length-1?` <button class="b" data-a="right" aria-label="Mover pra direita">→</button>`:''}</span>
       ${S.zones.length>1?`<button class="b" data-a="del">Remover</button>`:''}
@@ -431,11 +452,12 @@ $('ed').addEventListener('click',e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const i=+b.closest('.card').dataset.i,z=S.zones[i],a=b.dataset.a;
   if(a==='col')z.color=b.dataset.c;
+  if(a==='viz'){const o=S.zones.find(q=>q.id===+b.dataset.z);if(o)ligarViz(z,o)}
   if(a==='tr'){const t=b.dataset.t;z.traits=z.traits.includes(t)?z.traits.filter(x=>x!==t):[...z.traits,t].slice(-3)}
   if(a==='noimg'){z.img='';if(ajuste===z.id)ajuste=null}
   if(a==='ajustar'){ajuste=ajuste===z.id?null:z.id;if(ajuste!==null){alvo={x:0,y:0};atual={x:0,y:0};$('placa').style.transform=''}}
   if(a==='centro'){z.fx=50;z.fy=50;z.zm=1}
-  if(a==='del'){const id=S.zones[i].id;S.zones.splice(i,1);S.tokens.forEach(t=>{if(t.zone===id)t.zone=null})}
+  if(a==='del'){const id=S.zones[i].id;S.zones.splice(i,1);S.zones.forEach(q=>{if(Array.isArray(q.viz))q.viz=q.viz.filter(x=>x!==id)});S.tokens.forEach(t=>{if(t.zone===id)t.zone=null})}
   if(a==='left'&&i>0)[S.zones[i-1],S.zones[i]]=[S.zones[i],S.zones[i-1]];
   if(a==='right'&&i<S.zones.length-1)[S.zones[i+1],S.zones[i]]=[S.zones[i],S.zones[i+1]];
   all();
@@ -627,6 +649,9 @@ function mover(t,zid,forcar=false){
   if(!forcar&&agarrado&&zid!==null){const quem=S.tokens.find(q=>q.id===agarrado.a);
     aviso(`<b>Agarrado:</b> ${esc(nomeTok(t))} está preso por ${esc(quem?nomeTok(quem):'alguém')} e não pode andar. Só pode tentar se soltar (Força + Atletismo contra Força + Luta).`,
       [{t:'Cancelar'},{t:'Soltou! Mover',pri:true,f:()=>{S.rel=S.rel.filter(l=>l!==agarrado);mover(t,zid,true)}}],'#ff5d73');stage();tokEditor();return}
+  const orig=zonaDe(t.zone);
+  if(!forcar&&orig&&dest&&!vizinhas(orig).includes(dest)){
+    aviso(`<b>Não é vizinha:</b> ${esc(dest.name)} não encosta em ${esc(orig.name)}. Andar só vai pra zona vizinha (a não ser com uma habilidade).`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#f0b44c');stage();tokEditor();return}
   if(!forcar&&temTraco(dest,'Estreita')&&S.tokens.filter(q=>q.zone===zid&&q!==t).length>=3){
     aviso(`<b>Estreita:</b> ${esc(dest.name)} já tem 3 combatentes (o máximo).`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#3ddc97');stage();tokEditor();return}
   // sair da zona: Afastado acaba; quem agarrava solta
@@ -636,13 +661,17 @@ function mover(t,zid,forcar=false){
   if(soltou.length)aviso(`${esc(nomeTok(t))} saiu da zona e <b>soltou</b> o agarrão.`);
   if(temTraco(dest,'Instável'))aviso(`<b>Instável:</b> ${esc(nomeTok(t))} entrou em ${esc(dest.name)}. Teste de <b>Agilidade + Acrobacia (7)</b>.`,
     [{t:'Passou'},{t:'Falhou: No chão',pri:true,f:()=>{t.cond['No chão']=true;save();stage()}}],'#3ddc97');
+  if(temTraco(dest,'Difícil acesso'))aviso(`<b>Difícil acesso:</b> entrar em ${esc(dest.name)} custa <b>2 ações</b>.`,[],'#3ddc97');
+  if(temTraco(dest,'Submersa'))aviso(`<b>Submersa:</b> dentro de ${esc(dest.name)}, ${esc(nomeTok(t))} fica <b>Lento</b> e tem <b>desvantagem</b> nos ataques (técnicas não contam).`,[],'#3ddc97');
+  if(temTraco(dest,'Quente'))aviso(`<b>Quente:</b> quem começar o turno em ${esc(dest.name)} perde <b>1 PV</b>.`,[],'#3ddc97');
+  if(temTraco(dest,'Fria'))aviso(`<b>Fria:</b> quem começar o turno em ${esc(dest.name)} fica <b>Lento</b> até sair.`,[],'#3ddc97');
   if(temTraco(dest,'Escura'))aviso(`<b>Escura:</b> quem não tem Sentir Energia d6+ fica <b>Cego</b> contra quem está fora de ${esc(dest.name)}.`,[], '#3ddc97');
 }
 
 /* ---- menu do mestre: botão direito (ou segurar no celular) ---- */
 let menuTok=null;
 function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.filter(q=>q.zone===t.zone&&q!==t&&t.zone!==null);
-  const idx=S.zones.findIndex(q=>q.id===t.zone),lados=[S.zones[idx-1],S.zones[idx+1]].filter(Boolean);
+  const lados=vizinhas(z).filter(q=>!temTraco(q,'Difícil acesso')&&!(temTraco(q,'Estreita')&&S.tokens.filter(o=>o.zone===q.id).length>=3));
   const rel=(tipo,o)=>S.rel.some(l=>l.tipo===tipo&&((l.a===t.id&&l.b===o.id)||(tipo==='afastado'&&l.a===o.id&&l.b===t.id)));
   $('menu').innerHTML=`<h3>${esc(nomeTok(t))}</h3>
     <div class="sec">Condições</div><div class="gr">${CONDS.map(([c,k,d])=>`<button data-m="cond" data-c="${c}" aria-pressed="${!!t.cond[c]}" data-termo="${c}"><b>${k}</b>${c}${d?` (${d})`:''}${CONDS.find(x=>x[0]===c)[3]&&t.cond[c]?` ${t.cond[c]}`:''}</button>`).join('')}</div>
@@ -683,7 +712,11 @@ $('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-l]'
 $('rodada').addEventListener('click',()=>{S.rodada=(S.rodada||1)+1;
   S.tokens.forEach(t=>Object.keys(t.cond||{}).forEach(c=>{if(typeof t.cond[c]==='number'&&(CONDS.find(x=>x[0]===c)||[])[3]!=='pilha'){t.cond[c]--;if(t.cond[c]<=0)delete t.cond[c]}}));
   S.rel=S.rel.filter(l=>l.tipo!=='afastado'||(--l.r)>0);
-  $('rn').textContent=S.rodada;save();stage();aviso(`Rodada <b>${S.rodada}</b>. Zonzo e Afastado foram atualizados.`)});
+  $('rn').textContent=S.rodada;save();stage();aviso(`Rodada <b>${S.rodada}</b>. Zonzo e Afastado foram atualizados.`);
+  const em=tr=>S.tokens.filter(t=>temTraco(zonaDe(t.zone),tr)).map(t=>esc(nomeTok(t)));
+  const q=em('Quente'),f=em('Fria');
+  if(q.length)aviso(`<b>Quente:</b> no começo do turno, ${q.join(', ')} perde 1 PV.`,[],'#3ddc97');
+  if(f.length)aviso(`<b>Fria:</b> ${f.join(', ')} fica Lento até sair.`,[],'#3ddc97')});
 
 function tokEditor(){
   $('tked').innerHTML=S.tokens.map((t,i)=>`<div class="tkc" style="--k:${corTok(t)}" data-t="${t.id}">
