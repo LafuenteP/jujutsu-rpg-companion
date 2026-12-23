@@ -471,7 +471,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 @keyframes cine-faixa { to { transform: translateX(0) skewY(-7deg) } }
 @keyframes cine-foto { to { transform: translateX(0); opacity: 1 } }
 @keyframes cine-aparece { to { opacity: 1 } }
-.fase-sai { animation: cine-sai .6s ease-in forwards; }
+.fase-sai { animation: cine-sai .6s ease-in forwards; pointer-events: none; }
 .fase-sai .cine-branco { opacity: 0; } .fase-sai .cine-faixa { transform: translateX(0) skewY(-7deg); } .fase-sai .cine-foto, .fase-sai .cine-quem { opacity: 1; transform: none; }
 @keyframes cine-sai { to { opacity: 0 } }
 @media (max-width: 700px) {
