@@ -62,11 +62,11 @@ export default function FichaCompleta({ p, salvar, estado }) {
         {d.conceito && <p className="fc-conceito">{d.conceito}</p>}
       </header>
 
-      <Retrato d={d} salvar={salvar} />
+      <Retrato d={d} salvar={salvar} nome={p.nome} />
 
       <div className="fc-esq">
       <section className="fc-atr" aria-label="Atributos">
-        <h2 className="fc-sec">Atributos</h2>
+        <h2 className="fc-sec"><span>Atributos</span></h2>
         <ol>
           {ATRIBUTOS.map((a, i) => (
             <li key={a.id}>
@@ -89,7 +89,7 @@ export default function FichaCompleta({ p, salvar, estado }) {
       </section>
 
       <section className="fc-hab" aria-label="Técnica e habilidades">
-        <h2 className="fc-sec">Técnica e habilidades</h2>
+        <h2 className="fc-sec"><span>Técnica e habilidades</span></h2>
         {d.tecnica && (
           <article className="bloco tecnica" style={{ '--cor': RARIDADE[d.tecnica.r ?? 0] }}>
             <h3><i className="kj">{d.tecnica.kj}</i>{d.tecnica.nome}<small>{d.tecnica.raridade}</small></h3>
@@ -189,7 +189,7 @@ function Estado({ d, pv, salvar }) {
   )
 }
 
-function Retrato({ d, salvar }) {
+function Retrato({ d, salvar, nome }) {
   const inp = useRef(null)
   const [erro, setErro] = useState('')
   const escolher = async (e) => {
@@ -199,9 +199,16 @@ function Retrato({ d, salvar }) {
   }
   return (
     <figure className={'fc-arte' + (d.retrato ? '' : ' vazia')}>
-      {d.retrato
-        ? <img src={d.retrato} alt="" />
-        : <span className="kj fundo" aria-hidden="true">{d.tecnica?.kj || '呪'}</span>}
+      {/* foto colada com fita: moldura de papel, fundo em retícula e legenda */}
+      <div className="foto">
+        <div className="miolo">
+          {d.retrato
+            ? <img src={d.retrato} alt="" />
+            : <span className="kj fundo" aria-hidden="true">{d.tecnica?.kj || '呪'}</span>}
+        </div>
+        <p className="legenda">{nome} · 1989</p>
+        <i className="fita f1" aria-hidden="true" /><i className="fita f2" aria-hidden="true" />
+      </div>
       <figcaption>
         <button className="btn mini" onClick={() => inp.current.click()}>{d.retrato ? 'Trocar imagem' : 'Pôr imagem do personagem'}</button>
         {d.retrato && <button className="btn mini perigo" onClick={() => salvar({ retrato: null })}>Tirar</button>}
@@ -218,7 +225,7 @@ function Inventario({ d, salvar }) {
   const add = (e) => { e.preventDefault(); const t = novo.trim(); if (!t) return; salvar({ inventario: [...inv, t] }); setNovo('') }
   return (
     <section className="fc-inv" aria-label="Inventário">
-      <h2 className="fc-sec">Inventário</h2>
+      <h2 className="fc-sec"><span>Inventário</span></h2>
       <ul>
         <li><span>Uniforme do Colégio</span></li>
         {d.equip?.arma && <li><span>{d.equip.arma}</span><small className="mute">arma</small></li>}
@@ -241,7 +248,7 @@ function Inventario({ d, salvar }) {
 function Pericias({ d, r }) {
   return (
     <section className="fc-per" aria-label="Perícias">
-        <h2 className="fc-sec">Perícias</h2>
+        <h2 className="fc-sec"><span>Perícias</span></h2>
         <ul>
           {[...PERICIAS].sort((a, b) => a.nome.localeCompare(b.nome)).map((pe) => {
             const nv = d.pericias?.[pe.nome] ?? 0, ai = ATRIBUTOS.findIndex((a) => a.id === pe.at)
