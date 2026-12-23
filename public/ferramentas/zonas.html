@@ -634,6 +634,24 @@ $('placa').addEventListener('pointercancel',()=>{if(tg){tg.fantasma?.remove();tg
 $('placa').addEventListener('keydown',e=>{const b=e.target.closest('.tok');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ficha(+b.dataset.tok)}});
 
 /* ---- editor de tokens ---- */
+
+/* ---- cinematics no telão: a página /cena (app, fundo transparente) fica por cima de tudo ---- */
+const CENA_INFO={papel:null,lista:[]};
+const cenaFrame=document.createElement('iframe');
+cenaFrame.src='/cena';cenaFrame.title='Cinematics';cenaFrame.setAttribute('allow','autoplay');cenaFrame.setAttribute('aria-hidden','true');
+cenaFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:20000;pointer-events:none;background:transparent';
+document.body.appendChild(cenaFrame);
+const cena=(tipo,extra={})=>cenaFrame.contentWindow?.postMessage({tipo,...extra},location.origin);
+let desfazDist=null;
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFrame.contentWindow)return;const m=e.data||{};
+  if(m.tipo==='jj-cena-pronta')cena('jj-cena-lista');
+  if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];tokEditor()}
+  if(m.tipo==='jj-cena-disparou'&&!m.ok)aviso(`Não tocou: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
+  // a cena pede pra distorcer o quadro também (o iframe não alcança esta página)
+  if(m.tipo==='jj-cena-fase'){if(m.fase==='flash'&&window.jjDistorcer){desfazDist?.();desfazDist=jjDistorcer($('stage'),m.dur||1100,{real:m.real&&matchMedia('(pointer: fine)').matches})}
+    if(m.fase==='fim'){desfazDist?.();desfazDist=null}}
+});
+
 /* ---- mover token respeitando as zonas ---- */
 const zonaDe=id=>S.zones.find(z=>z.id===id);
 const nomeTok=t=>nomeVisivel(t)||campo(t,'Nome')?.v||'Token';
@@ -681,6 +699,7 @@ function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.
       ${temTraco(z,'Paredes')?'<button data-m="prensar" class="dest"><b>壁</b>Prensar (+1d4)</button>':''}
       ${temTraco(z,'Borda alta')?'<button data-m="borda" class="dest"><b>崖</b>Pela borda (No chão, 1d6)</button>':''}
       ${!lados.length&&!temTraco(z,'Paredes')&&!temTraco(z,'Borda alta')?'<span class="nada">Sem opções aqui.</span>':''}</div>`:''}
+    ${CENA_INFO.papel==='mestre'?`<div class="sec">Cinematic</div><div class="gr">${t.fichaId?`<button data-m="bf" class="dest"><b>黒閃</b>Black Flash</button>`:'<span class="nada">Ligue o token a uma ficha (lá embaixo, no cartão do token) pra usar o Black Flash.</span>'}</div>`:''}
     <div class="sec">Ficha</div><div class="gr"><button data-m="ficha">Abrir ficha</button><button data-m="fechar">Fechar menu</button></div>`;
   $('menu').hidden=false;const W=$('menu').offsetWidth,H=$('menu').offsetHeight;
   $('menu').style.left=Math.max(8,Math.min(x,innerWidth-W-8))+'px';$('menu').style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
@@ -698,6 +717,7 @@ $('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto|
   if(m==='prensar'){fecharMenu();aviso(`<b>Prensar:</b> ${esc(nomeTok(t))} foi prensado contra a parede. <b>+1d4</b> de dano.`,[],'#3ddc97');return}
   if(m==='borda'){fecharMenu();t.cond['No chão']=true;save();stage();aviso(`<b>Pela borda:</b> ${esc(nomeTok(t))} caiu. Fica <b>No chão</b> e sofre <b>1d6</b>. Mova pra zona de baixo se houver.`,[],'#3ddc97');return}
   if(m==='ficha'){fecharMenu();ficha(t.id);return}
+  if(m==='bf'){fecharMenu();cena('jj-cena-disparar',{personagem:t.fichaId,distorcao:(()=>{try{return localStorage.getItem('jj-distorcao')||'leve'}catch(e){return 'leve'}})()});aviso(`<b>黒閃 Black Flash</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
   if(m==='fechar'){fecharMenu();return}
   save();stage();abrirMenu(t,r.left,r.top)});
 document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu'))fecharMenu()},true);
@@ -730,6 +750,7 @@ function tokEditor(){
         ${k==='img'&&M[t.id]?`<span class="t">${t.recorte?'✓ sem fundo: sai pra fora do quadro':'Tem fundo: vai dentro do quadro'}</span>`:''}</div>`).join('')}
     </div>
     <div class="duo"><div><label class="t" for="tl${t.id}">Lado</label><select id="tl${t.id}" data-g="lado">${Object.entries(LADOS).map(([k,v])=>`<option value="${k}" ${t.lado===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+      ${CENA_INFO.papel==='mestre'?`<div style="grid-column:1/-1"><label class="t" for="tf${t.id}">Ficha ligada (pra Black Flash)</label><select id="tf${t.id}" data-g="fichaId"><option value="">Nenhuma</option>${CENA_INFO.lista.map(f=>`<option value="${f.id}" ${t.fichaId===f.id?'selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div>`:''}
       <div><label class="t" for="tz${t.id}">Zona</label><select id="tz${t.id}" data-g="zona"><option value="">Fora do quadro</option>${S.zones.map(z=>`<option value="${z.id}" ${t.zone===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div></div>
     <div style="display:grid;gap:6px"><span class="t">Informações (👁 = os jogadores veem)</span>
       ${t.campos.map((c,j)=>`<div class="campo">
@@ -756,6 +777,7 @@ $('tked').addEventListener('input',e=>{const el=e.target,g=el.dataset.g;if(g!=='
   t.campos[+el.dataset.j][g]=el.value;save();clearTimeout(el._t);el._t=setTimeout(stage,250)});
 $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDoCard(el);
   if(g==='lado'){t.lado=el.value;save();stage();tokEditor()}
+  if(g==='fichaId'){t.fichaId=el.value||null;save();return}
   if(g==='zona'){mover(t,el.value?+el.value:null)}
   if(['img','cena','rosto'].includes(g)&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
     const m=g==='cena'?1600:g==='rosto'?600:1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
@@ -798,6 +820,7 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script src="/ferramentas/distorcao.js"></script>
 <script src="/ferramentas/glossario.js"></script>
 <style>
 /* identidade visual (mangá/recorte): tinta, papel e vermelho nas telas do mestre; o quadro em si já é mangá */

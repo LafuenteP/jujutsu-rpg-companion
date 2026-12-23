@@ -89,8 +89,11 @@ export default function Cinematica() {
     const diag = Math.hypot(W, H) / 2 + 40, cx = W / 2, cy = H / 2
     const fases = Array.from({ length: 5 }, () => Math.random() * 6.28)
     const pontos = Array.from({ length: 70 }, () => [Math.random() * 6.28, Math.random()])
-    // a página inteira é puxada pro centro (só transform, na GPU)
-    if (raiz) { raiz.style.transition = `transform ${DUR.flash}ms cubic-bezier(.55,0,.85,.35)`; raiz.style.transformOrigin = '50% 50%'; requestAnimationFrame(() => { raiz.style.transform = 'scale(.86, .74) rotate(-4deg) skewX(5deg)' }) }
+    // a página é puxada pro centro. "De verdade" (filtro que deforma os pixels) só em tela grande com mouse
+    const real = ev?.distorcao === 'real' && matchMedia('(pointer: fine)').matches && innerWidth >= 900
+    const desfaz = window.jjDistorcer?.(raiz, DUR.flash, { real }) || (() => {})
+    // dentro do telão (Painéis de Zona), avisa a página de fora pra ela se distorcer também
+    if (window.parent !== window) parent.postMessage({ tipo: 'jj-cena-fase', fase: 'flash', dur: DUR.flash, real: ev?.distorcao === 'real' }, location.origin)
     let id, t0 = performance.now()
     const borda = (a, t) => 1 + 0.15 * Math.sin(a * 3 + fases[0] + t * 5) + 0.09 * Math.sin(a * 7 + fases[1] - t * 8) + 0.045 * Math.sin(a * 13 + fases[2] + t * 11) + 0.025 * Math.sin(a * 29 + fases[3] - t * 17)
     const quadro = (agora) => {
@@ -113,7 +116,7 @@ export default function Cinematica() {
       if (p < 1) id = requestAnimationFrame(quadro)
     }
     id = requestAnimationFrame(quadro)
-    return () => { cancelAnimationFrame(id); if (raiz) { raiz.style.transition = ''; raiz.style.transform = ''; raiz.style.transformOrigin = '' } }
+    return () => { cancelAnimationFrame(id); desfaz(); if (window.parent !== window) parent.postMessage({ tipo: 'jj-cena-fase', fase: 'fim' }, location.origin) }
   }, [fase])
 
   if (!ev) return null

@@ -106,6 +106,7 @@ function Aluno({ p, dono, darPonto, abrirCine }) {
 function EditorCine({ p, mesa, fechar }) {
   const [c, setC] = useState({ foto: '', frase: '' })
   const [estado, setEstado] = useState('Carregando…')
+  const [distorcao, setDistorcao] = useState(() => { try { return localStorage.getItem('jj-distorcao') || 'leve' } catch { return 'leve' } })
   const inp = useRef(null)
   useEffect(() => {
     supabase.from('cinematicas').select('foto,frase').eq('personagem_id', p.id).eq('tipo', 'black_flash').maybeSingle()
@@ -119,7 +120,8 @@ function EditorCine({ p, mesa, fechar }) {
     setEstado(error ? 'Não salvou: ' + error.message : 'Salvo ✓')
   }
   const escolher = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) guardar({ ...c, foto: await reduzirImagem(f, 800, 1000) }) }
-  const evento = { nome: p.nome, foto: c.foto, frase: c.frase }
+  const evento = { nome: p.nome, foto: c.foto, frase: c.frase, distorcao }
+  const mudaDist = (v) => { setDistorcao(v); try { localStorage.setItem('jj-distorcao', v) } catch {} }
   const tocar = async () => {
     setEstado('Tocando pra todos…')
     const { error } = await supabase.from('eventos').insert({ mesa_id: mesa, tipo: 'black_flash', dados: evento })
@@ -138,6 +140,11 @@ function EditorCine({ p, mesa, fechar }) {
             <label>Frase
               <textarea rows={3} maxLength={90} value={c.frase} onChange={(e) => setC({ ...c, frase: e.target.value })} onBlur={() => guardar(c)} placeholder="Ex.: Agora eu entendi." />
             </label>
+            <fieldset className="dist">
+              <legend>Distorção do começo</legend>
+              <label><input type="radio" name="dist" checked={distorcao === 'leve'} onChange={() => mudaDist('leve')} /> Leve <small>(roda em tudo)</small></label>
+              <label><input type="radio" name="dist" checked={distorcao === 'real'} onChange={() => mudaDist('real')} /> De verdade <small>(PC e telão; celular continua leve)</small></label>
+            </fieldset>
             <div className="bts">
               <button className="btn" onClick={() => previaCinematica(evento)}>Prévia (só pra mim)</button>
               <button className="btn pri" onClick={tocar}>Tocar pra todos</button>

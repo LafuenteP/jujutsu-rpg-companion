@@ -7,6 +7,7 @@ import Ficha from './pages/Ficha'
 import Guia from './pages/Guia'
 import Cinematica from './components/Cinematica'
 import Mesa from './pages/Mesa'
+import Cena from './pages/Cena'
 import MinhaArvore from './pages/ficha/MinhaArvore'
 
 function Protegida({ children, mestre }) {
@@ -26,6 +27,7 @@ export default function App() {
       <Route path="/entrar" element={<Entrar />} />
       <Route path="/feiticeiros" element={<Protegida><Feiticeiros /></Protegida>} />
       <Route path="/guia" element={<Guia />} />
+      <Route path="/cena" element={<Cena />} />
       <Route path="/mesa" element={<Protegida mestre><Mesa /></Protegida>} />
       <Route path="/ficha/:id/arvore" element={<Protegida><MinhaArvore /></Protegida>} />
       <Route path="/ficha/:id" element={<Protegida><Ficha /></Protegida>} />
