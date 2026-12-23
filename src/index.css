@@ -65,7 +65,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .campos label, .grupo { display: grid; gap: 6px; font-size: 14px; color: var(--mute); }
 .campos input { min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 17px Inter, sans-serif; }
 .acoes-fixas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc((100vw - 1000px) / 2)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); background: rgba(14,13,16,.94); border-top: 1px solid var(--traco); backdrop-filter: blur(8px); }
-.acoes-fixas .falta { flex: 1; margin: 0; text-align: right; color: #f2b24a; font-size: 14px; }
+.acoes-fixas .falta { flex: 1; margin: 0; text-align: right; color: var(--regra); font-size: 14px; }
 .roleta-emb { width: 100%; border: 0; border-radius: 16px; background: var(--tinta); display: block; }
 .contador { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--grafite-2); border: 1px solid var(--traco-forte); margin-bottom: 8px; }
 .contador b { color: var(--acc); font-size: 20px; }
@@ -323,3 +323,40 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .polaroid.nova:hover { outline-color: var(--vermelho); }
 .polaroid:focus-visible, .polaroid .cobre:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 4px; }
 @media (max-width: 700px) { .topo .etiqueta { order: 3; } .mural { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 16px; } .polaroid .legenda { font-size: 14px; } .polaroid .miolo .kj { font-size: 60px; } }
+
+/* ---------- recorte: botões, entrar e criação ---------- */
+.btn { border-radius: 4px; }
+.btn.pri { box-shadow: 3px 3px 0 var(--papel); }
+.btn.pri:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--papel); }
+.btn.pri:disabled { box-shadow: none; }
+.tit { color: var(--papel); text-shadow: .05em .04em 0 var(--vermelho); }
+
+/* entrar: ficha de inscrição colada com fita */
+.painel { position: relative; border-radius: 0; clip-path: polygon(0 -30px, 100% -30px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%); }
+.painel input, .nome-ficha input, .campos input { border-radius: 4px; }
+.painel .grande-kj { display: inline-grid; place-items: center; width: 76px; height: 76px; font-size: 46px; border: 4px solid var(--vermelho); color: var(--vermelho); transform: rotate(-6deg); }
+.estreito { position: relative; }
+.estreito .painel::before { content: ''; position: absolute; top: -10px; right: 18%; width: 90px; height: 22px; background: rgba(229,38,47,.6); transform: rotate(6deg); }
+
+/* criação: barra de passos como abas de papel */
+.passos .barra { height: 6px; border-radius: 0; background: var(--traco) radial-gradient(rgba(236,230,218,.15) 1px, transparent 1.3px) 0 0 / 5px 5px; }
+.passos li button { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%); }
+.passos li button.feito .kj { color: var(--vermelho); }
+.passos li button.atual { background: var(--papel); border-color: var(--papel); color: var(--tinta); transform: rotate(-2deg); clip-path: polygon(0 6%, 5% 0, 96% 3%, 100% 92%, 94% 100%, 3% 96%); }
+.passos li button.atual .kj { color: var(--vermelho); }
+.passo .tit .kj { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border: 3px solid var(--vermelho); text-shadow: none; transform: rotate(-6deg); font-size: .8em; vertical-align: .1em; margin-right: .2em; }
+.grupo, .rv { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.grupo legend { background: var(--papel); color: var(--tinta); padding: 3px 10px; transform: rotate(-1.5deg); font-size: 13px; }
+.chip { border-radius: 4px; }
+.chip.on { box-shadow: 2px 2px 0 var(--papel); }
+.acoes-fixas { border-top: 2px solid var(--vermelho); }
+
+/* estilos: painéis de mangá; o escolhido ganha etiqueta */
+.estilo2 { border-radius: 0; border: 2px solid var(--traco); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.estilo2.on { border-color: var(--vermelho); box-shadow: none; }
+.estilo2.on::before { content: 'Escolhido'; position: absolute; top: 10px; right: -4px; z-index: 2; background: var(--papel); color: var(--tinta); font: 400 11px/1 'Dela Gothic One', sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; transform: rotate(4deg); }
+.faixa-estilo { border-radius: 0; border: 0; border-left: 6px solid var(--vermelho); background: var(--grafite) radial-gradient(rgba(236,230,218,.07) 1.1px, transparent 1.5px) 0 0 / 7px 7px; }
+.faixa-estilo .kj { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; border: 4px solid var(--vermelho); transform: rotate(-6deg); font-size: 40px; }
+.caminho2 { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+.caminho2 .cn { display: inline-block; justify-self: start; background: var(--k); color: var(--tinta); padding: 3px 8px; transform: rotate(-2deg); }
+.caminho2.on { box-shadow: inset 0 0 0 2px var(--k); }
