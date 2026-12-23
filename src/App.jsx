@@ -4,11 +4,15 @@ import Home from './pages/Home'
 import Entrar from './pages/Entrar'
 import Feiticeiros from './pages/Feiticeiros'
 import Ficha from './pages/Ficha'
+import Guia from './pages/Guia'
+import Mesa from './pages/Mesa'
 
-function Protegida({ children }) {
-  const { sessao } = useSessao()
-  if (sessao === undefined) return <main className="wrap"><p className="mute">Carregando…</p></main>
-  return sessao ? children : <Navigate to="/entrar" replace />
+function Protegida({ children, mestre }) {
+  const { sessao, perfil } = useSessao()
+  if (sessao === undefined || (sessao && mestre && !perfil)) return <main className="wrap"><p className="mute">Carregando…</p></main>
+  if (!sessao) return <Navigate to="/entrar" replace />
+  if (mestre && perfil?.papel !== 'mestre') return <Navigate to="/feiticeiros" replace />
+  return children
 }
 
 export default function App() {
@@ -17,6 +21,8 @@ export default function App() {
       <Route path="/" element={<Home />} />
       <Route path="/entrar" element={<Entrar />} />
       <Route path="/feiticeiros" element={<Protegida><Feiticeiros /></Protegida>} />
+      <Route path="/guia" element={<Guia />} />
+      <Route path="/mesa" element={<Protegida mestre><Mesa /></Protegida>} />
       <Route path="/ficha/:id" element={<Protegida><Ficha /></Protegida>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
@@ -26,6 +26,9 @@ export default function Feiticeiros() {
     const { error } = await supabase.from('personagens').delete().eq('id', p.id)
     if (error) setErro(error.message); else carregar()
   }
+
+  // o mestre não tem feiticeiros: vai direto pra Mesa
+  if (perfil?.papel === 'mestre') return <Navigate to="/mesa" replace />
 
   return (
     <main className="wrap">

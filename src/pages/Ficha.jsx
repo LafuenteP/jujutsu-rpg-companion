@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Criacao from './criacao/Criacao'
+import { useSessao } from '../lib/sessao'
 import FichaCompleta from './ficha/FichaCompleta'
 
 export default function Ficha() {
@@ -9,7 +10,8 @@ export default function Ficha() {
   const [p, setP] = useState(null)
   const [erro, setErro] = useState('')
   const [estado, setEstado] = useState('Salvo ✓')
-  const pend = useRef({ dados: null, campos: {} })
+  const { perfil } = useSessao()
+  const pend = useRef({ dados: null, campos: {}, chaves: new Set() })
   const timer = useRef(null)
   const atual = useRef(null)
 
@@ -22,7 +24,7 @@ export default function Ficha() {
   // salva junto o que mudou nos últimos instantes (não manda uma requisição por tecla)
   const gravar = useCallback(async () => {
     const { dados, campos } = pend.current
-    pend.current = { dados: null, campos: {} }
+    pend.current = { dados: null, campos: {}, chaves: new Set() }
     const up = { ...campos }; if (dados) up.dados = dados
     if (!Object.keys(up).length) return
     setEstado('Salvando…')
@@ -34,12 +36,26 @@ export default function Ficha() {
     const base = atual.current
     const novo = { ...base, ...patchCampos, dados: { ...(base.dados || {}), ...patchDados } }
     atual.current = novo; setP(novo)
-    pend.current = { dados: Object.keys(patchDados).length ? novo.dados : pend.current.dados, campos: { ...pend.current.campos, ...patchCampos } }
+    Object.keys(patchDados).forEach((k) => pend.current.chaves.add(k))
+    pend.current = { ...pend.current, dados: Object.keys(patchDados).length ? novo.dados : pend.current.dados, campos: { ...pend.current.campos, ...patchCampos } }
     setEstado('Salvando…')
     clearTimeout(timer.current); timer.current = setTimeout(gravar, 500)
   }, [gravar])
 
   useEffect(() => () => { clearTimeout(timer.current); gravar() }, [gravar])
+
+  // ao vivo: se o mestre mudar a ficha (ex.: dar Pontos de Treino), junta com o que o jogador ainda não salvou
+  useEffect(() => {
+    const canal = supabase.channel('ficha-' + id)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'personagens', filter: `id=eq.${id}` }, ({ new: novo }) => {
+        const base = atual.current; if (!base || !novo?.dados) return
+        const meus = {}; pend.current.chaves.forEach((k) => { meus[k] = base.dados?.[k] })
+        const junto = { ...base, ...novo, ...pend.current.campos, dados: { ...novo.dados, ...meus } }
+        atual.current = junto; setP(junto)
+      })
+      .subscribe()
+    return () => { supabase.removeChannel(canal) }
+  }, [id])
 
   const finalizar = () => {
     const d = atual.current.dados
@@ -49,7 +65,9 @@ export default function Ficha() {
 
   return (
     <main className={'wrap' + (p?.dados?.status === 'completo' ? ' larga' : '')}>
-      <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>
+      {perfil?.papel === 'mestre'
+        ? <Link className="voltar" to="/mesa">← Mesa</Link>
+        : <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>}
       {erro && <p className="erro">{erro}</p>}
       {p && (p.dados?.status === 'completo'
         ? <FichaCompleta p={p} salvar={salvar} estado={estado} />

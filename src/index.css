@@ -360,3 +360,43 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .caminho2 { border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
 .caminho2 .cn { display: inline-block; justify-self: start; background: var(--k); color: var(--tinta); padding: 3px 8px; transform: rotate(-2deg); }
 .caminho2.on { box-shadow: inset 0 0 0 2px var(--k); }
+
+/* ---------- guia ---------- */
+.guia-arvore { display: flex; gap: 18px; align-items: center; margin: 22px 0 8px; }
+.guia-arvore .carimbo { font-size: 34px; flex: none; }
+.guia-arvore h2 { margin-top: 0; }
+.guia-busca { display: grid; gap: 6px; margin: 26px 0 0; max-width: 460px; font-size: 14px; color: var(--cinza); }
+.guia-busca input { min-height: 48px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--papel); font: 500 16px Inter, sans-serif; }
+.guia-grupo dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.termo-guia { padding: 12px 14px; background: var(--grafite); border-left: 3px solid var(--c); }
+.guia-grupo.condicao { --c: var(--cond); } .guia-grupo.zona { --c: var(--zona); } .guia-grupo.regra { --c: var(--regra); }
+.termo-guia dt { font: 400 16px/1.2 'Dela Gothic One', sans-serif; color: var(--c); display: flex; gap: 8px; align-items: center; }
+.termo-guia dd { margin: 6px 0 0; color: var(--papel-2); font-size: 14.5px; line-height: 1.5; }
+.sec-etq .etiqueta .kj { color: var(--vermelho); font-style: normal; }
+
+/* ---------- mesa do mestre ---------- */
+.ferr-mestre { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 8px; }
+.ferr { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 18px 8px 10px; background: var(--grafite); border: 1px solid var(--traco); color: var(--papel); text-decoration: none; font-weight: 600; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.ferr:hover { border-color: var(--vermelho); }
+.ferr .carimbo { font-size: 22px; }
+.turma { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.aluno { display: flex; gap: 14px; padding: 12px; background: var(--grafite); border: 1px solid var(--traco); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+.foto-mini { flex: none; width: 86px; aspect-ratio: 3 / 4; background: var(--papel); padding: 4px 4px 12px; transform: rotate(-2deg); display: flex; }
+.foto-mini img, .foto-mini .kj { flex: 1; min-width: 0; background: #19181c; object-fit: contain; object-position: bottom; }
+.foto-mini .kj { display: grid; place-items: center; font-size: 34px; color: #36333a; }
+.aluno .info { flex: 1; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.aluno h3 { margin: 0; font: 400 18px/1.1 'Dela Gothic One', sans-serif; text-transform: uppercase; }
+.aluno h3 a { color: var(--papel); text-decoration: none; }
+.aluno h3 a:hover { color: var(--vermelho); }
+.barras { display: grid; gap: 4px; }
+.barras .b { position: relative; display: block; padding: 3px 8px; font-size: 12.5px; color: var(--cinza); background: var(--tinta); overflow: hidden; }
+.barras .b i { position: absolute; inset: 0 auto 0 0; width: var(--p); background: color-mix(in srgb, var(--c) 30%, transparent); }
+.barras .b b { color: var(--papel); }
+.barras .pv { --c: var(--cond); } .barras .ea { --c: var(--energia); }
+.barras .b > * { position: relative; }
+.conds-mini { display: flex; flex-wrap: wrap; gap: 4px; }
+.conds-mini span { padding: 2px 8px; font-size: 12px; font-weight: 600; background: var(--cond); color: var(--sobre-cond); }
+.pt { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--cinza); }
+.pt span { flex: 1; } .pt b { color: var(--papel); font-size: 15px; }
+.pt .btn { min-width: 40px; }
+@media (max-width: 700px) { .turma { grid-template-columns: 1fr; } .ferr { flex: 1 1 45%; } }
