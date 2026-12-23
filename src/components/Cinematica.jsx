@@ -3,6 +3,7 @@
 // Sequência do Black Flash: flashbang com buraco negro → tela branca com o vídeo (guitarra + raios) → cut-in "黒閃 Kokusen!".
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import Dominio from './Dominio'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
@@ -29,6 +30,7 @@ export default function Cinematica() {
   const parar = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; video.current?.pause(); setEv(null); setFase(''); setVid(null) }, [])
 
   const tocar = useCallback((novo) => {
+    if (novo.tipo === 'dominio') { timers.current.forEach(clearTimeout); timers.current = []; setVid(null); setFase('dominio'); setEv(novo); return }
     timers.current.forEach(clearTimeout); timers.current = []
     // escolhe um dos vídeos de Black Flash (o mestre pode mandar um específico em novo.video)
     const opcoes = lista.current.black_flash || []
@@ -58,6 +60,7 @@ export default function Cinematica() {
         // busca a linha inteira (a foto pode ser grande pro aviso ao vivo)
         const { data } = await supabase.from('eventos').select('tipo,dados').eq('id', n.id).maybeSingle()
         if (data?.tipo === 'black_flash') tocar(data.dados || {})
+        if (data?.tipo === 'dominio') tocar({ ...(data.dados || {}), tipo: 'dominio' })
       })
       .subscribe()
     return () => { supabase.removeChannel(canal) }
@@ -121,6 +124,7 @@ export default function Cinematica() {
   }, [fase])
 
   if (!ev) return null
+  if (ev.tipo === 'dominio') return createPortal(<div className="cine cine-dm" onClick={parar}><Dominio key={ev.t || ev.nome} ev={ev} aoFim={parar} /></div>, document.body)
   const frase = ev.frase || ''
   return createPortal(
     <div className={`cine fase-${fase}`} role="dialog" aria-label={`Black Flash de ${ev.nome || 'alguém'}`} onClick={parar}>

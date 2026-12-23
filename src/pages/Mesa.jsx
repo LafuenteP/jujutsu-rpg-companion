@@ -19,7 +19,7 @@ export default function Mesa() {
   const [lista, setLista] = useState(null)
   const [donos, setDonos] = useState({})
   const [erro, setErro] = useState('')
-  const [cine, setCine] = useState(null) // personagem com o editor de cinematic aberto
+  const [cine, setCine] = useState(null) // { p, tipo } com o editor de cinematic aberto
 
   useEffect(() => {
     const carregar = () => supabase.from('personagens').select('id,nome,dono,dados,atualizado_em').eq('mesa_id', perfil.mesa_id).order('nome')
@@ -63,9 +63,9 @@ export default function Mesa() {
       {lista === null && <p className="mute">Carregando…</p>}
       {lista?.length === 0 && <p className="mute">Ninguém criou feiticeiro ainda. Passe o código <b>{perfil.mesas?.codigo}</b> pros jogadores.</p>}
       <section className="turma">
-        {lista?.map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={() => setCine(p)} />)}
+        {lista?.map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={(tipo) => setCine({ p, tipo })} />)}
       </section>
-      {cine && <EditorCine p={cine} mesa={perfil.mesa_id} fechar={() => setCine(null)} />}
+      {cine && <EditorCine key={cine.p.id + cine.tipo} p={cine.p} tipo={cine.tipo} mesa={perfil.mesa_id} fechar={() => setCine(null)} />}
     </main>
   )
 }
@@ -94,7 +94,10 @@ function Aluno({ p, dono, darPonto, abrirCine }) {
               <button className="btn mini" aria-label={`Tirar 1 Ponto de Treino de ${p.nome}`} onClick={() => darPonto(p, -1)}>−</button>
               <button className="btn mini" aria-label={`Dar 1 Ponto de Treino a ${p.nome}`} onClick={() => darPonto(p, 1)}>+1</button>
             </div>
-            <button className="btn mini cine-bt" onClick={abrirCine}><b className="kj">黒閃</b> Black Flash</button>
+            <div className="cine-bts">
+              <button className="btn mini cine-bt" onClick={() => abrirCine('black_flash')}><b className="kj">黒閃</b> Black Flash</button>
+              <button className="btn mini cine-bt" onClick={() => abrirCine('dominio')}><b className="kj">領域</b> Domínio</button>
+            </div>
           </>
         )}
       </div>
@@ -102,49 +105,90 @@ function Aluno({ p, dono, darPonto, abrirCine }) {
   )
 }
 
-// Editor da cinematic: foto e frase ficam só com o mestre; "Tocar pra todos" manda pra mesa inteira
-function EditorCine({ p, mesa, fechar }) {
-  const [c, setC] = useState({ foto: '', frase: '' })
+// envia um arquivo grande (vídeo/áudio) pro Storage, numa pasta da mesa com nome sorteado (ninguém adivinha antes da cena)
+async function enviarArquivo(mesa, arq) {
+  const ext = (arq.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const caminho = `${mesa}/cine/${crypto.randomUUID()}.${ext}`
+  const { error } = await supabase.storage.from('tabuleiro').upload(caminho, arq, { contentType: arq.type || undefined })
+  if (error) throw error
+  return supabase.storage.from('tabuleiro').getPublicUrl(caminho).data.publicUrl
+}
+
+// Editor da cinematic: tudo fica só com o mestre; "Tocar pra todos" manda pra mesa inteira
+const TIPOS = {
+  black_flash: { kj: '黒閃', nome: 'Black Flash' },
+  dominio: { kj: '領域展開', nome: 'Expansão de Domínio' },
+}
+function EditorCine({ p, tipo, mesa, fechar }) {
+  const [c, setC] = useState({ foto: '', frase: '', extra: {} })
   const [estado, setEstado] = useState('Carregando…')
   const [distorcao, setDistorcao] = useState(() => { try { return localStorage.getItem('jj-distorcao') || 'leve' } catch { return 'leve' } })
   const inp = useRef(null)
+  const dm = tipo === 'dominio'
   useEffect(() => {
-    supabase.from('cinematicas').select('foto,frase').eq('personagem_id', p.id).eq('tipo', 'black_flash').maybeSingle()
-      .then(({ data }) => { if (data) setC({ foto: data.foto || '', frase: data.frase || '' }); setEstado('') })
+    supabase.from('cinematicas').select('foto,frase,extra').eq('personagem_id', p.id).eq('tipo', tipo).maybeSingle()
+      .then(({ data }) => { if (data) setC({ foto: data.foto || '', frase: data.frase || '', extra: data.extra || {} }); setEstado('') })
     const esc = (e) => { if (e.key === 'Escape') fechar() }
     addEventListener('keydown', esc); return () => removeEventListener('keydown', esc)
-  }, [p.id])
+  }, [p.id, tipo])
   const guardar = async (n) => {
     setC(n); setEstado('Salvando…')
-    const { error } = await supabase.from('cinematicas').upsert({ mesa_id: mesa, personagem_id: p.id, tipo: 'black_flash', foto: n.foto, frase: n.frase, atualizado_em: new Date().toISOString() }, { onConflict: 'personagem_id,tipo' })
+    const { error } = await supabase.from('cinematicas').upsert({ mesa_id: mesa, personagem_id: p.id, tipo, foto: n.foto, frase: n.frase, extra: n.extra || {}, atualizado_em: new Date().toISOString() }, { onConflict: 'personagem_id,tipo' })
     setEstado(error ? 'Não salvou: ' + error.message : 'Salvo ✓')
   }
   const escolher = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) guardar({ ...c, foto: await reduzirImagem(f, 800, 1000) }) }
-  const evento = { nome: p.nome, foto: c.foto, frase: c.frase, distorcao }
+  const arquivo = async (campo, f) => {
+    if (!f) return
+    try { setEstado('Enviando ' + f.name + '…'); const url = await enviarArquivo(mesa, f); await guardar({ ...c, extra: { ...c.extra, [campo]: url } }) }
+    catch (err) { setEstado('Não enviou: ' + err.message) }
+  }
+  const evento = { nome: p.nome, foto: c.foto, frase: c.frase, distorcao, extra: c.extra, tipo }
   const mudaDist = (v) => { setDistorcao(v); try { localStorage.setItem('jj-distorcao', v) } catch {} }
   const tocar = async () => {
     setEstado('Tocando pra todos…')
-    const { error } = await supabase.from('eventos').insert({ mesa_id: mesa, tipo: 'black_flash', dados: evento })
+    const { tipo: _, ...dados } = evento
+    const { error } = await supabase.from('eventos').insert({ mesa_id: mesa, tipo, dados })
     setEstado(error ? 'Não tocou: ' + error.message : 'Tocou ✓')
   }
+  const Arq = ({ campo, rot, aceita, dica }) => (
+    <label className="arq">{rot}
+      <span className="linha">
+        <input type="file" accept={aceita} onChange={(e) => { arquivo(campo, e.target.files?.[0]); e.target.value = '' }} />
+        {c.extra?.[campo] ? <><span className="ok">✓ enviado</span><button type="button" className="btn mini" onClick={() => guardar({ ...c, extra: { ...c.extra, [campo]: '' } })}>Tirar</button></> : <small className="mute">{dica}</small>}
+      </span>
+    </label>
+  )
   return (
     <div className="modal-fundo" onClick={fechar}>
-      <section className="modal corte" role="dialog" aria-label={`Black Flash de ${p.nome}`} onClick={(e) => e.stopPropagation()}>
-        <h2 className="tit"><b className="kj carimbo">黒閃</b> {p.nome}</h2>
-        <p className="mute pequeno">A foto e a frase ficam só com você. O jogador só vê quando a cena toca.</p>
+      <section className="modal corte" role="dialog" aria-label={`${TIPOS[tipo].nome} de ${p.nome}`} onClick={(e) => e.stopPropagation()}>
+        <h2 className="tit"><b className="kj carimbo">{TIPOS[tipo].kj}</b> {p.nome}</h2>
+        <p className="mute pequeno">Tudo aqui fica só com você. O jogador só vê quando a cena toca.</p>
         <div className="cine-ed">
           <button className="cine-ed-foto" onClick={() => inp.current.click()} aria-label="Escolher a foto do personagem">
             {c.foto ? <img src={c.foto} alt="" /> : <span>PNG sem fundo<br />do personagem</span>}
           </button>
           <div className="cine-ed-campos">
+            {dm && (
+              <label>Nome do domínio
+                <input value={c.extra?.nomeDominio || ''} maxLength={60} onChange={(e) => setC({ ...c, extra: { ...c.extra, nomeDominio: e.target.value } })} onBlur={() => guardar(c)} placeholder="Ex.: Santuário Malevolente" />
+              </label>
+            )}
             <label>Frase
-              <textarea rows={3} maxLength={90} value={c.frase} onChange={(e) => setC({ ...c, frase: e.target.value })} onBlur={() => guardar(c)} placeholder="Ex.: Agora eu entendi." />
+              <textarea rows={2} maxLength={90} value={c.frase} onChange={(e) => setC({ ...c, frase: e.target.value })} onBlur={() => guardar(c)} placeholder="Ex.: Agora eu entendi." />
             </label>
-            <fieldset className="dist">
-              <legend>Distorção do começo</legend>
-              <label><input type="radio" name="dist" checked={distorcao === 'leve'} onChange={() => mudaDist('leve')} /> Leve <small>(roda em tudo)</small></label>
-              <label><input type="radio" name="dist" checked={distorcao === 'real'} onChange={() => mudaDist('real')} /> De verdade <small>(PC e telão; celular continua leve)</small></label>
-            </fieldset>
+            {dm && <>
+              <Arq campo="fundo" rot="Vídeo de fundo do domínio" aceita="video/*" dica="MP4 (o mar, o metrô...). Fica em loop atrás." />
+              <Arq campo="anim" rot="Animação do selo de mão (opcional)" aceita="video/*" dica="Vídeo do personagem; se não tiver, usa a foto." />
+              <Arq campo="voz" rot="Voz “Ryōiki Tenkai” (opcional)" aceita="audio/*,video/*" dica="Áudio que toca junto com os kanji." />
+              <Arq campo="gota" rot="Som de gota (opcional)" aceita="audio/*" dica="Sem arquivo, o site faz um som de gota." />
+            </>}
+            {!dm && (
+              <fieldset className="dist">
+                <legend>Distorção do começo</legend>
+                <label><input type="radio" name="dist" checked={distorcao === 'leve'} onChange={() => mudaDist('leve')} /> Leve <small>(roda em tudo)</small></label>
+                <label><input type="radio" name="dist" checked={distorcao === 'real'} onChange={() => mudaDist('real')} /> De verdade <small>(PC e telão; celular continua leve)</small></label>
+              </fieldset>
+            )}
             <div className="bts">
               <button className="btn" onClick={() => previaCinematica(evento)}>Prévia (só pra mim)</button>
               <button className="btn pri" onClick={tocar}>Tocar pra todos</button>

@@ -786,7 +786,7 @@ function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.
       ${temTraco(z,'Paredes')?'<button data-m="prensar" class="dest"><b>壁</b>Prensar (+1d4)</button>':''}
       ${temTraco(z,'Borda alta')?'<button data-m="borda" class="dest"><b>崖</b>Pela borda (No chão, 1d6)</button>':''}
       ${!lados.length&&!temTraco(z,'Paredes')&&!temTraco(z,'Borda alta')?'<span class="nada">Sem opções aqui.</span>':''}</div>`:''}
-    ${CENA_INFO.papel==='mestre'?`<div class="sec">Cinematic</div><div class="gr">${t.fichaId?`<button data-m="bf" class="dest"><b>黒閃</b>Black Flash</button>`:'<span class="nada">Ligue o token a uma ficha (lá embaixo, no cartão do token) pra usar o Black Flash.</span>'}</div>`:''}
+    ${CENA_INFO.papel==='mestre'?`<div class="sec">Cinematic</div><div class="gr">${t.fichaId?`<button data-m="bf" class="dest"><b>黒閃</b>Black Flash</button><button data-m="dm" class="dest"><b>領域</b>Expansão de Domínio</button>`:'<span class="nada">Ligue o token a uma ficha (lá embaixo, no cartão do token) pra usar o Black Flash.</span>'}</div>`:''}
     <div class="sec">Ficha</div><div class="gr"><button data-m="ficha">Abrir ficha</button><button data-m="fechar">Fechar menu</button></div>`;
   $('menu').hidden=false;const W=$('menu').offsetWidth,H=$('menu').offsetHeight;
   $('menu').style.left=Math.max(8,Math.min(x,innerWidth-W-8))+'px';$('menu').style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
@@ -804,6 +804,7 @@ $('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto|
   if(m==='prensar'){fecharMenu();aviso(`<b>Prensar:</b> ${esc(nomeTok(t))} foi prensado contra a parede. <b>+1d4</b> de dano.`,[],'#3ddc97');return}
   if(m==='borda'){fecharMenu();t.cond['No chão']=true;save();stage();aviso(`<b>Pela borda:</b> ${esc(nomeTok(t))} caiu. Fica <b>No chão</b> e sofre <b>1d6</b>. Mova pra zona de baixo se houver.`,[],'#3ddc97');return}
   if(m==='ficha'){fecharMenu();ficha(t.id);return}
+  if(m==='dm'){fecharMenu();cena('jj-cena-disparar',{personagem:t.fichaId,cena:'dominio'});aviso(`<b>領域展開</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
   if(m==='bf'){fecharMenu();t.cond=t.cond||{};t.cond['Na Zona']=2;save();stage();cena('jj-cena-disparar',{personagem:t.fichaId,distorcao:(()=>{try{return localStorage.getItem('jj-distorcao')||'leve'}catch(e){return 'leve'}})()});aviso(`<b>黒閃 Black Flash</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
   if(m==='fechar'){fecharMenu();return}
   save();stage();abrirMenu(t,r.left,r.top)});

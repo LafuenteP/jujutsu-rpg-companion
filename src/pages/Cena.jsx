@@ -48,10 +48,10 @@ export default function Cena() {
       }
       if (m.tipo === 'jj-cena-disparar' && perfil?.papel === 'mestre') {
         const [{ data: c }, { data: p }] = await Promise.all([
-          supabase.from('cinematicas').select('foto,frase').eq('personagem_id', m.personagem).eq('tipo', 'black_flash').maybeSingle(),
+          supabase.from('cinematicas').select('foto,frase,extra').eq('personagem_id', m.personagem).eq('tipo', m.cena === 'dominio' ? 'dominio' : 'black_flash').maybeSingle(),
           supabase.from('personagens').select('nome').eq('id', m.personagem).maybeSingle(),
         ])
-        const { error } = await supabase.from('eventos').insert({ mesa_id: perfil.mesa_id, tipo: 'black_flash', dados: { nome: p?.nome || '', foto: c?.foto || '', frase: c?.frase || '', distorcao: m.distorcao || 'leve' } })
+        const { error } = await supabase.from('eventos').insert({ mesa_id: perfil.mesa_id, tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash', dados: { nome: p?.nome || '', foto: c?.foto || '', frase: c?.frase || '', distorcao: m.distorcao || 'leve', extra: c?.extra || {} } })
         responder({ tipo: 'jj-cena-disparou', ok: !error, erro: error?.message })
       }
     }
