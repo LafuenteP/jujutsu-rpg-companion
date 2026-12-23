@@ -424,6 +424,9 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .fc-arte .ajuste .bts { display: flex; gap: 8px; }
 .polaroid .miolo, .foto-mini { overflow: hidden; }
 .guia-zonas { margin-top: 10px; }
-.zonas-txt { max-width: 68ch; padding: 16px 20px; background: var(--grafite); border-left: 4px solid var(--zona); }
-.zonas-txt p { margin: 0 0 10px; color: var(--papel-2); line-height: 1.6; }
-.zonas-txt p:last-child { margin: 0; }
+.zonas-txt { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.zb { padding: 14px 18px; background: var(--grafite); border-left: 4px solid var(--zona); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+.zb h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 10px; font: 400 17px/1.2 'Dela Gothic One', sans-serif; color: var(--papel); }
+.zb h3 i { font: 800 20px/1 'Shippori Mincho B1', serif; font-style: normal; color: var(--zona); }
+.zb p, .zb li { color: var(--papel-2); line-height: 1.55; font-size: 15px; }
+.zb p { margin: 0; } .zb ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; }

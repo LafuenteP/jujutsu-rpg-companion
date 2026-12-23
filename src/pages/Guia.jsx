@@ -11,9 +11,24 @@ const GRUPOS = [
 
 // texto fixo sobre o tabuleiro (os termos ficam coloridos pelo glossário)
 const ZONAS_TXT = `
-<p>O campo de batalha não tem quadradinhos: ele é dividido em <b>zonas</b>, áreas com nome, como “o telhado”, “o beco” ou “dentro do vagão”. Quem está na <b>mesma zona</b> pode trocar golpes corpo a corpo; ataques à distância alcançam a zona vizinha sem penalidade.</p>
-<p>Pra mudar de zona você gasta a ação de <b>Andar</b>, e só pode ir pra uma <b>zona vizinha</b>, que encosta na sua. O mestre mostra no mapa quem é vizinha de quem: nem toda zona encosta nas outras. Dá pra Andar <b>no máximo 2 vezes por turno</b>, a não ser que uma habilidade diga outra coisa. Quem está Lento gasta 2 ações por Andar.</p>
-<p>Cada zona pode ter <b>características</b> que viram regra, como Paredes, Borda alta, Estreita ou Difícil acesso. Elas aparecem com um kanji no painel da zona e estão todas aqui embaixo.</p>`
+<div class="zb"><h3><i>域</i> O que é uma zona</h3>
+<p>O campo de batalha não tem quadradinhos. Ele é dividido em <b>zonas</b>: áreas com nome, como “o telhado”, “o beco” ou “dentro do vagão”. Barreiras e domínios também são zonas. Cada zona pode ter <b>características</b> que viram regra (lista no fim desta página).</p></div>
+<div class="zb"><h3><i>歩</i> Andar</h3>
+<ul><li><b>Andar</b> gasta 1 ação e leva pra uma <b>zona vizinha</b>, que encosta na sua.</li>
+<li>Nem toda zona encosta nas outras: o mestre mostra no mapa quem é vizinha de quem. Pra chegar numa zona que não é vizinha, você passa pelas do meio.</li>
+<li>No máximo <b>2 Andar por turno</b> (a não ser que uma habilidade diga outra coisa).</li>
+<li>Quem está <b>Lento</b> gasta 2 ações por Andar. Entrar numa zona de <b>Difícil acesso</b> também custa 2 ações.</li></ul></div>
+<div class="zb"><h3><i>距</i> Alcance</h3>
+<ul><li><b>Corpo a corpo:</b> só contra quem está na <b>mesma zona</b>.</li>
+<li><b>À distância:</b> a zona vizinha sem penalidade; uma zona mais longe com <b>−2</b>.</li>
+<li><b>Técnicas:</b> cada uma diz o próprio alcance (toque, mesma zona, vizinha ou longe).</li></ul></div>
+<div class="zb"><h3><i>離</i> Perto e longe dentro da zona</h3>
+<ul><li>Dentro da mesma zona, alguém pode ficar <b>Afastado</b> de você: aí, pra bater corpo a corpo nele, você gasta 1 ação pra <b>Encurtar</b> antes.</li>
+<li>Afastado não atrapalha ataques à distância nem técnicas. Armas de duas mãos (lança, naginata, bō) ignoram o Afastado.</li>
+<li>Sair da zona acaba com o Afastado.</li></ul></div>
+<div class="zb"><h3><i>押</i> Empurrão</h3>
+<ul><li>Quem empurra escolhe: <b>mover</b> o alvo pra uma zona vizinha, <b>prensar</b> na parede (se a zona tiver Paredes) ou <b>jogar pela borda</b> (se tiver Borda alta).</li>
+<li>Ninguém é empurrado pra uma zona de <b>Difícil acesso</b> nem pra uma <b>Estreita</b> que já está cheia.</li></ul></div>`
 
 export default function Guia() {
   const [termos, setTermos] = useState(null)
