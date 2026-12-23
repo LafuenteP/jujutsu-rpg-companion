@@ -1,9 +1,11 @@
 // Mesa do mestre: todas as fichas da turma ao vivo, Pontos de Treino e as ferramentas do mestre
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 import { estiloRetrato } from '../lib/retrato'
+import { reduzirImagem } from '../lib/imagem'
+import { previaCinematica } from '../components/Cinematica'
 
 const FERRAMENTAS = [
   { kj: '域', nome: 'Painéis de Zona', href: '/ferramentas/zonas.html' },
@@ -17,6 +19,7 @@ export default function Mesa() {
   const [lista, setLista] = useState(null)
   const [donos, setDonos] = useState({})
   const [erro, setErro] = useState('')
+  const [cine, setCine] = useState(null) // personagem com o editor de cinematic aberto
 
   useEffect(() => {
     const carregar = () => supabase.from('personagens').select('id,nome,dono,dados,atualizado_em').eq('mesa_id', perfil.mesa_id).order('nome')
@@ -60,13 +63,14 @@ export default function Mesa() {
       {lista === null && <p className="mute">Carregando…</p>}
       {lista?.length === 0 && <p className="mute">Ninguém criou feiticeiro ainda. Passe o código <b>{perfil.mesas?.codigo}</b> pros jogadores.</p>}
       <section className="turma">
-        {lista?.map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} />)}
+        {lista?.map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={() => setCine(p)} />)}
       </section>
+      {cine && <EditorCine p={cine} mesa={perfil.mesa_id} fechar={() => setCine(null)} />}
     </main>
   )
 }
 
-function Aluno({ p, dono, darPonto }) {
+function Aluno({ p, dono, darPonto, abrirCine }) {
   const d = p.dados || {}
   const pronto = d.status === 'completo'
   const pv = d.pvAtual ?? d.pv ?? 0, ea = d.eaAtual ?? d.ea ?? 0
@@ -90,9 +94,60 @@ function Aluno({ p, dono, darPonto }) {
               <button className="btn mini" aria-label={`Tirar 1 Ponto de Treino de ${p.nome}`} onClick={() => darPonto(p, -1)}>−</button>
               <button className="btn mini" aria-label={`Dar 1 Ponto de Treino a ${p.nome}`} onClick={() => darPonto(p, 1)}>+1</button>
             </div>
+            <button className="btn mini cine-bt" onClick={abrirCine}><b className="kj">黒閃</b> Black Flash</button>
           </>
         )}
       </div>
     </article>
+  )
+}
+
+// Editor da cinematic: foto e frase ficam só com o mestre; "Tocar pra todos" manda pra mesa inteira
+function EditorCine({ p, mesa, fechar }) {
+  const [c, setC] = useState({ foto: '', frase: '' })
+  const [estado, setEstado] = useState('Carregando…')
+  const inp = useRef(null)
+  useEffect(() => {
+    supabase.from('cinematicas').select('foto,frase').eq('personagem_id', p.id).eq('tipo', 'black_flash').maybeSingle()
+      .then(({ data }) => { if (data) setC({ foto: data.foto || '', frase: data.frase || '' }); setEstado('') })
+    const esc = (e) => { if (e.key === 'Escape') fechar() }
+    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc)
+  }, [p.id])
+  const guardar = async (n) => {
+    setC(n); setEstado('Salvando…')
+    const { error } = await supabase.from('cinematicas').upsert({ mesa_id: mesa, personagem_id: p.id, tipo: 'black_flash', foto: n.foto, frase: n.frase, atualizado_em: new Date().toISOString() }, { onConflict: 'personagem_id,tipo' })
+    setEstado(error ? 'Não salvou: ' + error.message : 'Salvo ✓')
+  }
+  const escolher = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) guardar({ ...c, foto: await reduzirImagem(f, 800, 1000) }) }
+  const evento = { nome: p.nome, foto: c.foto, frase: c.frase }
+  const tocar = async () => {
+    setEstado('Tocando pra todos…')
+    const { error } = await supabase.from('eventos').insert({ mesa_id: mesa, tipo: 'black_flash', dados: evento })
+    setEstado(error ? 'Não tocou: ' + error.message : 'Tocou ✓')
+  }
+  return (
+    <div className="modal-fundo" onClick={fechar}>
+      <section className="modal corte" role="dialog" aria-label={`Black Flash de ${p.nome}`} onClick={(e) => e.stopPropagation()}>
+        <h2 className="tit"><b className="kj carimbo">黒閃</b> {p.nome}</h2>
+        <p className="mute pequeno">A foto e a frase ficam só com você. O jogador só vê quando a cena toca.</p>
+        <div className="cine-ed">
+          <button className="cine-ed-foto" onClick={() => inp.current.click()} aria-label="Escolher a foto do personagem">
+            {c.foto ? <img src={c.foto} alt="" /> : <span>PNG sem fundo<br />do personagem</span>}
+          </button>
+          <div className="cine-ed-campos">
+            <label>Frase
+              <textarea rows={3} maxLength={90} value={c.frase} onChange={(e) => setC({ ...c, frase: e.target.value })} onBlur={() => guardar(c)} placeholder="Ex.: Agora eu entendi." />
+            </label>
+            <div className="bts">
+              <button className="btn" onClick={() => previaCinematica(evento)}>Prévia (só pra mim)</button>
+              <button className="btn pri" onClick={tocar}>Tocar pra todos</button>
+            </div>
+            <span className="mute pequeno" aria-live="polite">{estado}</span>
+          </div>
+        </div>
+        <input ref={inp} type="file" accept="image/*" hidden onChange={escolher} />
+        <button className="btn mini fechar-modal" onClick={fechar} aria-label="Fechar">×</button>
+      </section>
+    </div>
   )
 }

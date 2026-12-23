@@ -103,3 +103,8 @@ insert into mesas (codigo, nome) values ('TOKYO89', 'Antes do Gojo') on conflict
 
 -- Depois de criar a sua conta pelo app, vire mestre com:
 -- update perfis set papel = 'mestre' where nome = 'SEU NOME';
+
+-- ---------- cinematics (23/12) ----------
+-- cinematicas: foto + frase por personagem e momento, só o mestre lê.
+-- eventos: o mestre insere e a turma recebe ao vivo (a foto vai junto só na hora).
+-- (ver migração "cinematicas" no Supabase)
