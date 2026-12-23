@@ -2,6 +2,7 @@
 // O mestre insere um "evento" e todo mundo logado na mesa recebe ao vivo e vê a cena.
 // Sequência do Black Flash: flashbang com buraco negro → tela branca com o vídeo (guitarra + raios) → cut-in "黒閃 Kokusen!".
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
@@ -20,6 +21,7 @@ export default function Cinematica() {
   const [semSom, setSemSom] = useState(false)
   const timers = useRef([])
   const video = useRef(null)
+  const tela = useRef(null)
   const lista = useRef({}) // tipo → [{ src, preto, dur }]
   const [vid, setVid] = useState(null) // vídeo escolhido pra cena atual
 
@@ -76,19 +78,50 @@ export default function Cinematica() {
     }
   }, [fase])
 
+  // distorção do flashbang: desenhada 1x por quadro num canvas em meia resolução
+  useEffect(() => {
+    if (fase !== 'flash') return
+    const cv = tela.current, raiz = document.getElementById('root')
+    if (!cv) return
+    const W = Math.ceil(innerWidth / 2), H = Math.ceil(innerHeight / 2)
+    cv.width = W; cv.height = H
+    const ctx = cv.getContext('2d')
+    const diag = Math.hypot(W, H) / 2 + 40, cx = W / 2, cy = H / 2
+    const fases = Array.from({ length: 5 }, () => Math.random() * 6.28)
+    const pontos = Array.from({ length: 70 }, () => [Math.random() * 6.28, Math.random()])
+    // a página inteira é puxada pro centro (só transform, na GPU)
+    if (raiz) { raiz.style.transition = `transform ${DUR.flash}ms cubic-bezier(.55,0,.85,.35)`; raiz.style.transformOrigin = '50% 50%'; requestAnimationFrame(() => { raiz.style.transform = 'scale(.86, .74) rotate(-4deg) skewX(5deg)' }) }
+    let id, t0 = performance.now()
+    const borda = (a, t) => 1 + 0.15 * Math.sin(a * 3 + fases[0] + t * 5) + 0.09 * Math.sin(a * 7 + fases[1] - t * 8) + 0.045 * Math.sin(a * 13 + fases[2] + t * 11) + 0.025 * Math.sin(a * 29 + fases[3] - t * 17)
+    const quadro = (agora) => {
+      const p = Math.min(1, (agora - t0) / DUR.flash), t = (agora - t0) / 1000
+      const R = diag * Math.pow(1 - p, 1.25) * 1.05
+      ctx.globalCompositeOperation = 'source-over'
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H)
+      if (R > 1) {
+        const caminho = new Path2D()
+        for (let k = 0; k <= 96; k++) { const a = (k / 96) * 6.2832, r = R * borda(a, t); const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; k ? caminho.lineTo(x, y) : caminho.moveTo(x, y) }
+        caminho.closePath()
+        ctx.globalCompositeOperation = 'destination-out'; ctx.fill(caminho)       // buraco: a página aparece no meio
+        ctx.globalCompositeOperation = 'source-over'
+        ctx.lineJoin = 'round' // sem pontas compridas nas curvas
+        // borda de tinta esfumada (várias passadas finas por cima de grossas, sem blur)
+        ;[[34, .12], [22, .2], [13, .35], [6, .7], [2.5, 1]].forEach(([l, a]) => { ctx.strokeStyle = `rgba(14,13,16,${a})`; ctx.lineWidth = l; ctx.stroke(caminho) })
+        ctx.fillStyle = '#0e0d10'                                                    // respingos perto da borda
+        pontos.forEach(([a, d]) => { const r = R * borda(a, t) * (1.02 + d * 0.12); ctx.fillRect(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.5, 1.5) })
+      }
+      if (p < 1) id = requestAnimationFrame(quadro)
+    }
+    id = requestAnimationFrame(quadro)
+    return () => { cancelAnimationFrame(id); if (raiz) { raiz.style.transition = ''; raiz.style.transform = ''; raiz.style.transformOrigin = '' } }
+  }, [fase])
+
   if (!ev) return null
   const frase = ev.frase || ''
-  return (
+  return createPortal(
     <div className={`cine fase-${fase}`} role="dialog" aria-label={`Black Flash de ${ev.nome || 'alguém'}`} onClick={parar}>
-      {/* 1. flashbang: tudo fica branco enquanto um buraco negro suga as linhas pro centro */}
-      <div className="cine-branco" />
-      <svg className="cine-suga" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        {Array.from({ length: 28 }, (_, i) => {
-          const a = (i / 28) * Math.PI * 2, r1 = 150, r2 = 18 + (i % 3) * 6
-          return <line key={i} x1={Math.cos(a) * r1} y1={Math.sin(a) * r1} x2={Math.cos(a) * r2} y2={Math.sin(a) * r2} style={{ '--d': `${(i % 7) * 40}ms` }} />
-        })}
-      </svg>
-      <div className="cine-buraco" aria-hidden="true" />
+      {/* 1. flashbang: a tela é puxada pro centro enquanto o branco come as bordas, com borda de tinta tremida */}
+      <canvas ref={tela} className="cine-warp" aria-hidden="true" />
 
       {/* 2. tela branca: vídeo do mestre (guitarra + raios). Sem vídeo: raios desenhados */}
       {vid
@@ -112,6 +145,7 @@ export default function Cinematica() {
       </div>
       {ev.foto && <img className="cine-foto" src={ev.foto} alt="" />}
       <span className="cine-quem">{ev.nome}</span>
-    </div>
+    </div>,
+    document.body
   )
 }

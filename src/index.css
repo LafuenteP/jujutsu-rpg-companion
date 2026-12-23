@@ -435,21 +435,14 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 /* só transform e opacity animam; nada de filter em coisa que se mexe */
 .cine { position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer; background: transparent; }
 .cine-branco { position: absolute; inset: 0; background: #fff; opacity: 0; }
-.cine-suga, .cine-raios, .cine-video { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cine-suga { opacity: 0; transform-origin: 50% 50%; }
-.cine-suga line { stroke: #0e0d10; stroke-width: 1.6; stroke-linecap: round; }
-.cine-buraco { position: absolute; left: 50%; top: 50%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; background: #0e0d10; box-shadow: 0 0 0 1.2vmin #fff, 0 0 0 1.8vmin #0e0d10; transform: scale(0); }
+.cine-warp, .cine-raios, .cine-video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cine-warp { display: none; }
+.fase-flash .cine-warp { display: block; }
 .cine-video { object-fit: cover; opacity: 0; background: #fff; }
 .cine-raios { opacity: 0; }
 .cine-raios .r { fill: none; stroke: #0e0d10; stroke-width: 6; stroke-linejoin: miter; opacity: 0; }
 .cine-som { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); margin: 0; padding: 6px 12px; background: #0e0d10; color: #ece6da; font-size: 13px; opacity: 0; }
 
-.fase-flash .cine-branco { animation: cine-branco 1.1s ease-in forwards; }
-.fase-flash .cine-suga { animation: cine-suga 1.1s cubic-bezier(.6, 0, .9, .4) forwards; }
-.fase-flash .cine-buraco { animation: cine-buraco 1.1s cubic-bezier(.5, 0, .3, 1) forwards; }
-@keyframes cine-branco { 0% { opacity: 0 } 30% { opacity: .92 } 100% { opacity: 1 } }
-@keyframes cine-suga { 0% { opacity: 0; transform: scale(1.6) rotate(0) } 25% { opacity: 1 } 85% { opacity: 1; transform: scale(.15) rotate(40deg) } 100% { opacity: 0; transform: scale(0) rotate(50deg) } }
-@keyframes cine-buraco { 0% { transform: scale(0) } 35% { transform: scale(.35) } 70% { transform: scale(.7) } 92% { transform: scale(.05) } 100% { transform: scale(0) } }
 
 .fase-raios .cine-branco { opacity: 1; }
 /* a tela volta (escurecida) e o cut-in entra por cima */
