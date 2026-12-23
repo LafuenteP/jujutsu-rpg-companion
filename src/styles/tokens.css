@@ -24,6 +24,11 @@
   --regra: #f0b44c;
   --perigo: #ff8a8f;
 
+  /* fontes: títulos, kanji, texto */
+  --f-titulo: 'Dela Gothic One', sans-serif;
+  --f-kanji: 'Shippori Mincho B1', serif;
+  --f-texto: 'Zen Kaku Gothic New', system-ui, sans-serif;
+
   /* nomes antigos, apontando pros novos (até trocar tudo) */
   --bg: var(--tinta); --fg: var(--papel); --mute: var(--cinza); --acc: var(--vermelho);
 }

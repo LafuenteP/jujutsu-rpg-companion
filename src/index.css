@@ -1,6 +1,6 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--tinta); color: var(--fg); font-family: Inter, system-ui, sans-serif; min-height: 100vh; }
+body { margin: 0; background: var(--tinta); color: var(--fg); font-family: 'Zen Kaku Gothic New', system-ui, sans-serif; min-height: 100vh; }
 /* textura de mangá: grão de papel no fundo todo + retícula no canto de cima (tudo parado, sem custo por quadro) */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .85 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -23,7 +23,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .sec { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 18px; color: var(--mute); margin: 40px 0 14px; }
 .tit { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 10px 0 18px; }
 .mute { color: var(--mute); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--traco-forte); background: var(--grafite-2); color: var(--fg); font: 600 15px/1 Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--traco-forte); background: var(--grafite-2); color: var(--fg); font: 600 15px/1 'Zen Kaku Gothic New', sans-serif; text-decoration: none; cursor: pointer; }
 .btn:hover { border-color: var(--acc); }
 .btn:focus-visible, .card:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
 .btn.pri { background: var(--acc); border-color: var(--acc); color: var(--sobre-vermelho); }
@@ -36,7 +36,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .estreito { max-width: 460px; }
 .painel { display: grid; gap: 14px; padding: 28px; border: 1px solid var(--traco); border-radius: 18px; background: var(--grafite); }
 .painel label, .nome-ficha { display: grid; gap: 6px; font-size: 14px; color: var(--mute); }
-.painel input, .nome-ficha input { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 17px Inter, sans-serif; }
+.painel input, .nome-ficha input { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 17px 'Zen Kaku Gothic New', sans-serif; }
 .grande-kj { font-size: 54px; line-height: 1; }
 .erro { color: var(--perigo); min-height: 1.2em; margin: 0; font-size: 14px; }
 .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -55,7 +55,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .passos .barra { height: 4px; background: var(--traco); border-radius: 4px; overflow: hidden; }
 .passos .barra i { display: block; height: 100%; background: var(--acc); transition: width .3s; }
 .passos ol { list-style: none; padding: 0; margin: 12px 0 6px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.passos li button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-height: 56px; border-radius: 10px; border: 1px solid var(--traco); background: var(--grafite); color: var(--mute); font: 500 12px/1.2 Inter, sans-serif; cursor: pointer; }
+.passos li button { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-height: 56px; border-radius: 10px; border: 1px solid var(--traco); background: var(--grafite); color: var(--mute); font: 500 12px/1.2 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .passos li button .kj { font-size: 18px; }
 .passos li button.feito { color: var(--fg); border-color: var(--traco-forte); }
 .passos li button.atual { color: var(--sobre-vermelho); background: var(--acc); border-color: var(--acc); }
@@ -63,7 +63,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .passo .tit .kj { color: var(--acc); }
 .campos { display: grid; gap: 16px; max-width: 560px; }
 .campos label, .grupo { display: grid; gap: 6px; font-size: 14px; color: var(--mute); }
-.campos input { min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 17px Inter, sans-serif; }
+.campos input { min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 17px 'Zen Kaku Gothic New', sans-serif; }
 .acoes-fixas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 12px max(16px, calc((100vw - 1000px) / 2)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); background: rgba(14,13,16,.94); border-top: 1px solid var(--traco); backdrop-filter: blur(8px); }
 .acoes-fixas .falta { flex: 1; margin: 0; text-align: right; color: var(--regra); font-size: 14px; }
 .roleta-emb { width: 100%; border: 0; border-radius: 16px; background: var(--tinta); display: block; }
@@ -79,20 +79,20 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .step output { min-width: 34px; text-align: center; font-weight: 700; color: var(--mute); }
 .step output.on { color: var(--acc); }
 .estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin: 14px 0; }
-.estilo { display: grid; justify-items: center; gap: 4px; padding: 14px 8px; border-radius: 14px; border: 1px solid var(--traco); background: var(--grafite); color: var(--fg); font: 600 14px Inter, sans-serif; cursor: pointer; }
+.estilo { display: grid; justify-items: center; gap: 4px; padding: 14px 8px; border-radius: 14px; border: 1px solid var(--traco); background: var(--grafite); color: var(--fg); font: 600 14px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .estilo .kj { font-size: 30px; color: var(--mute); }
 .estilo.on { border-color: var(--acc); background: var(--vermelho-fundo); }
 .estilo.on .kj { color: var(--acc); }
 .sub { font-size: 16px; font-weight: 500; color: var(--mute); margin: 18px 0 10px; }
 .caminhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.caminho { text-align: left; display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--traco); border-top: 4px solid var(--k); background: var(--grafite); color: var(--fg); font: 15px/1.45 Inter, sans-serif; cursor: pointer; }
+.caminho { text-align: left; display: grid; gap: 6px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--traco); border-top: 4px solid var(--k); background: var(--grafite); color: var(--fg); font: 15px/1.45 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .caminho.c0 { --k: #19c9e6; } .caminho.c1 { --k: #ff7a1a; } .caminho.c2 { --k: #d84bff; }
 .caminho .cn { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k); }
 .caminho strong { font-size: 17px; }
 .caminho .fx { color: var(--papel-2); font-size: 14px; }
 .caminho.on { background: var(--grafite-2); box-shadow: 0 0 0 2px var(--k); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--traco-forte); background: var(--grafite-2); color: var(--fg); font: 500 15px Inter, sans-serif; cursor: pointer; }
+.chip { min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--traco-forte); background: var(--grafite-2); color: var(--fg); font: 500 15px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .chip.on { background: var(--acc); border-color: var(--acc); color: var(--sobre-vermelho); }
 .revisao { display: grid; gap: 10px; max-width: 760px; }
 .rv { display: grid; gap: 2px; padding: 12px 16px; border-radius: 12px; background: var(--grafite); border: 1px solid var(--traco); }
@@ -169,7 +169,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .fc-arte { grid-area: arte; position: relative; margin: 0; min-height: 520px; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px 8px 54px; }
 .fc-arte .foto { position: relative; width: min(100%, 440px); background: var(--papel); padding: 10px 10px 0; transform: rotate(2deg); }
 .fc-arte .miolo { position: relative; aspect-ratio: 3 / 4; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; background: #19181c radial-gradient(rgba(236,230,218,.1) 1.2px, transparent 1.6px) 0 0 / 7px 7px; }
-.fc-arte .legenda { margin: 0; padding: 10px 4px 12px; color: var(--tinta); font: 700 12px/1 'Zen Kaku Gothic New', Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.fc-arte .legenda { margin: 0; padding: 10px 4px 12px; color: var(--tinta); font: 700 12px/1 'Zen Kaku Gothic New', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .fc-arte .fita { position: absolute; top: -12px; width: 86px; height: 26px; }
 .fc-arte .f1 { left: 16%; background: rgba(236,230,218,.55); transform: rotate(-8deg); }
 .fc-arte .f2 { right: 10%; background: rgba(229,38,47,.6); transform: rotate(9deg); }
@@ -182,7 +182,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .fc-atr li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px 6px 4px; border-bottom: 1px solid var(--linha); }
 .fc-atr .kj { font-size: 24px; color: var(--acc); text-align: center; }
 .fc-atr .nm { font-weight: 600; }
-.selo { min-width: 46px; text-align: center; padding: 4px 8px; border-radius: 8px; background: var(--acc); color: var(--sobre-vermelho); font: 700 15px/1.2 Inter, sans-serif; }
+.selo { min-width: 46px; text-align: center; padding: 4px 8px; border-radius: 8px; background: var(--acc); color: var(--sobre-vermelho); font: 700 15px/1.2 'Zen Kaku Gothic New', sans-serif; }
 
 .fc-vida { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--linha); border-radius: 18px; background: var(--cartao); }
 .medidor { display: grid; gap: 8px; }
@@ -204,7 +204,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .caido .s button.on { background: var(--zona); border-color: var(--zona); }
 .caido .f button.on { background: var(--cond); border-color: var(--cond); }
 .conds { display: flex; flex-wrap: wrap; gap: 6px; }
-.cond { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--traco-forte); background: transparent; color: var(--mute); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.cond { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--traco-forte); background: transparent; color: var(--mute); font: 600 13px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .cond.on { background: var(--cond); border-color: var(--cond); color: var(--sobre-cond); }
 
 .fc-hab { display: grid; gap: 12px; }
@@ -212,7 +212,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .bloco { --cor: var(--acc); border: 1px solid var(--linha); border-radius: 0; background: var(--cartao); overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
 .bloco h3 { margin: 0; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--cor) 20%, transparent) 0 2px, transparent 2px 7px); border-left: 4px solid var(--cor); font: 400 16px/1.2 'Dela Gothic One', sans-serif; }
 .bloco h3 .kj { color: var(--cor); font-size: 20px; }
-.bloco h3 small { margin-left: auto; font: 600 11px/1.2 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); text-align: right; }
+.bloco h3 small { margin-left: auto; font: 600 11px/1.2 'Zen Kaku Gothic New', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); text-align: right; }
 .bloco.tecnica h3 small { color: var(--cor); }
 .bloco p { margin: 0; padding: 10px 14px 14px; font-size: 14.5px; line-height: 1.5; color: var(--papel-2); }
 .treino { margin: 0; font-size: 14px; }
@@ -234,7 +234,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .fc-inv .x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--mute); font-size: 20px; cursor: pointer; }
 .fc-inv .x:hover { color: var(--perigo); }
 .fc-inv .add { display: flex; gap: 8px; }
-.fc-inv input, .fc-inv textarea { flex: 1; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 15px Inter, sans-serif; }
+.fc-inv input, .fc-inv textarea { flex: 1; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--fg); font: 500 15px 'Zen Kaku Gothic New', sans-serif; }
 .fc-inv textarea { width: 100%; resize: vertical; }
 .notas { display: grid; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--mute); }
 
@@ -288,7 +288,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .capa h1 { font-size: clamp(72px, 14vw, 150px); line-height: .95; }
 .capa h1 .jp { font-family: 'Shippori Mincho B1', serif; }
 .recorte { display: flex; flex-wrap: wrap; gap: 6px; margin: 22px 0 30px; max-width: 520px; }
-.recorte span { background: #f3eee4; color: var(--tinta); padding: 3px 8px; font: 700 15px/1.3 'Zen Kaku Gothic New', Inter, sans-serif; }
+.recorte span { background: #f3eee4; color: var(--tinta); padding: 3px 8px; font: 700 15px/1.3 'Zen Kaku Gothic New', sans-serif; }
 .recorte span:nth-child(2) { background: var(--tinta); color: var(--papel); border: 1px solid var(--traco-forte); transform: rotate(1.5deg); }
 .recorte span:nth-child(3) { background: var(--vermelho); color: var(--sobre-vermelho); transform: rotate(-1.5deg); }
 .recorte span:nth-child(4) { transform: rotate(1deg); font-family: 'Shippori Mincho B1', serif; }
@@ -314,7 +314,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .polaroid .fita { position: absolute; top: -12px; left: 50%; width: 80px; height: 24px; margin-left: -40px; background: rgba(229,38,47,.6); transform: rotate(-4deg); z-index: 2; }
 .polaroid:nth-child(even) .fita { background: rgba(236,230,218,.5); transform: rotate(5deg); }
 .polaroid .cobre { position: absolute; inset: 0; z-index: 1; }
-.polaroid .apagar { position: relative; z-index: 2; align-self: flex-end; margin-top: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid #c9c1b3; background: transparent; color: #7a3036; font: 600 12px Inter, sans-serif; cursor: pointer; }
+.polaroid .apagar { position: relative; z-index: 2; align-self: flex-end; margin-top: 6px; min-height: 32px; padding: 4px 10px; border: 1px solid #c9c1b3; background: transparent; color: #7a3036; font: 600 12px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
 .polaroid .apagar:hover { background: var(--vermelho); color: var(--sobre-vermelho); border-color: var(--vermelho); }
 .polaroid.nova { cursor: pointer; background: transparent; color: var(--papel); outline: 2px dashed var(--traco-forte); outline-offset: -2px; }
 .polaroid.nova .miolo { background: transparent; align-items: center; }
@@ -366,7 +366,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .guia-arvore .carimbo { font-size: 34px; flex: none; }
 .guia-arvore h2 { margin-top: 0; }
 .guia-busca { display: grid; gap: 6px; margin: 26px 0 0; max-width: 460px; font-size: 14px; color: var(--cinza); }
-.guia-busca input { min-height: 48px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--papel); font: 500 16px Inter, sans-serif; }
+.guia-busca input { min-height: 48px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--papel); font: 500 16px 'Zen Kaku Gothic New', sans-serif; }
 .guia-grupo dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
 .termo-guia { padding: 12px 14px; background: var(--grafite); border-left: 3px solid var(--c); }
 .guia-grupo.condicao { --c: var(--cond); } .guia-grupo.zona { --c: var(--zona); } .guia-grupo.regra { --c: var(--regra); }
