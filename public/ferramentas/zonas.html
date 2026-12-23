@@ -157,8 +157,11 @@ body.show .jj-voltar{display:none}
 .tok .cap.q{background:#111;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff3}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
 .voando{z-index:9001;pointer-events:none;will-change:transform}
-/* aura Na Zona: silhueta de energia em volta do token (SVG; a forma ondula sozinha) */
-.tok .aura{position:absolute;left:-42%;top:-92%;width:184%;height:196%;z-index:-1;pointer-events:none;overflow:visible}
+/* aura Na Zona: chama em sprite atrás do token (136×159 por quadro, 25 quadros a 40 ms) */
+.tok .aura{position:absolute;left:50%;bottom:-38%;width:270%;aspect-ratio:136/159;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
+.tok .aura img{display:block;height:100%;width:2500%;max-width:none;animation:aura-tira 1s steps(25) infinite;will-change:transform}
+@keyframes aura-tira{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.tok .aura img{animation:none}}
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
 /* ---------- ficha do token: perfil (lado claro com texto, painel escuro com cena e personagem saindo do quadro) ---------- */
@@ -545,26 +548,11 @@ const campo=(t,r)=>t.campos.find(c=>c.r.toLowerCase()===r.toLowerCase());
 const nomeVisivel=t=>{const c=campo(t,'Nome');return c&&c.ok&&c.v?c.v:null};
 const corTok=t=>(LADOS[t.lado]||LADOS.neutro)[1];
 const enq=t=>ROSTO[t.id]?'':`style="object-position:${t.fx??50}% ${t.fy??20}%;transform:scale(${t.zm||1});transform-origin:${t.fx??50}% ${t.fy??20}%"`;
-// aura de energia amaldiçoada Na Zona (como no anime): silhueta ondulada com contorno de tinta preta,
-// miolo translúcido colorido e brilho na borda. A forma muda entre 4 desenhos (SMIL), sem filtro.
-const AURAS={azul:'70,215,235',roxo:'176,92,255',verde:'79,214,160'};
-function formaAura(seed,k){const r=rng(seed*977+k*131),N=30,pts=[];
-  for(let i=0;i<N;i++){const a=-Math.PI/2+i/N*Math.PI*2,cima=Math.max(0,-Math.sin(a)); // labaredas mais altas em cima
-    const lingua=i%3===0?cima*(12+r()*20):(i%3===1?-cima*6:0);           // pontas de chama alternando com reentrâncias
-    const R=42+cima*24+lingua+(r()-.5)*(8+cima*16);pts.push([Math.cos(a)*R*(.9+r()*.12),Math.sin(a)*R])}
-  // curva suave passando pelos pontos (Catmull-Rom → Bézier)
-  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
-    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
-  return d+'Z'}
-const auraCache={};
-function auraSVG(t){const cor=AURAS[t.aura]||AURAS.azul,k=t.seed+'';
-  const F=auraCache[k]||(auraCache[k]=[0,1,2,3,0].map(i=>formaAura(t.seed,i)));const vals=F.join(';'),g='ag'+t.id;
-  const anim=matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="${vals}" calcMode="spline" keySplines="${'.45 0 .55 1;'.repeat(3)}.45 0 .55 1"/>`;
-  return `<svg class="aura" viewBox="-80 -110 160 170" aria-hidden="true"><defs><radialGradient id="${g}" cx="50%" cy="58%" r="55%"><stop offset="40%" stop-color="rgb(${cor})" stop-opacity=".05"/><stop offset="80%" stop-color="rgb(${cor})" stop-opacity=".32"/><stop offset="100%" stop-color="rgb(${cor})" stop-opacity=".75"/></radialGradient></defs>
-    <path d="${F[0]}" fill="url(#${g})">${anim}</path>
-    <path d="${F[0]}" fill="none" stroke="rgb(${cor})" stroke-opacity=".55" stroke-width="11" stroke-linejoin="round">${anim}</path>
-    <path d="${F[0]}" fill="none" stroke="#0e0d10" stroke-width="3.2" stroke-linejoin="round">${anim}</path></svg>`}
+// aura Na Zona: chama de energia em sprite (25 quadros numa tira; /public/auras/aura-<cor>.webp).
+// Anima só com transform (a tira anda de quadro em quadro), sem filtro.
+const AURAS={azul:1,roxo:1,verde:1};
+function auraSVG(t){const cor=AURAS[t.aura]?t.aura:'azul';
+  return `<span class="aura" aria-hidden="true"><img src="/auras/aura-${cor}.webp" alt="" draggable="false"></span>`}
 function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=ROSTO[t.id]||IMGS[t.id];
   const naZona=t.cond&&t.cond['Na Zona'];
   return `<button class="tok ${t.lado==='maldicao'?'mal':''} ${naZona?'na-zona':''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n||'Desconhecido')}${naZona?', na Zona':''}">
