@@ -1,6 +1,7 @@
 // Ficha principal do feiticeiro (depois da criação).
 // Web: 3 colunas (perícias | arte | vida e habilidades). Celular: uma coluna, com PV/EA fixos no topo.
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
 
 const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
@@ -41,10 +42,10 @@ export default function FichaCompleta({ p, salvar, estado }) {
   const st = estilos?.find((s) => s.name === d.estilo?.nome)
   const habs = []
   if (st && d.estilo?.caminho != null) {
-    const lista = [{ caminho: d.estilo.caminho, lv: 1 }, ...(d.habilidades || [])]
+    const lista = [{ estilo: d.estilo.nome, caminho: d.estilo.caminho, lv: 1 }, ...(d.habilidades || [])]
     lista.forEach((h) => {
-      const c = st.paths[h.caminho], n = c?.nodes.find((x) => x.lv === h.lv)
-      if (n) habs.push({ ...n, caminho: c.name })
+      const e = estilos.find((s) => s.name === (h.estilo || d.estilo.nome)), c = e?.paths[h.caminho], n = c?.nodes.find((x) => x.lv === h.lv)
+      if (n) habs.push({ ...n, caminho: (e.name !== d.estilo.nome ? e.name + ' · ' : '') + c.name.replace(/\s*\(.*\)/, '') })
     })
   }
 
@@ -103,7 +104,9 @@ export default function FichaCompleta({ p, salvar, estado }) {
           </article>
         ))}
         {!estilos && <p className="mute">Carregando habilidades…</p>}
-        <p className="treino mute">Pontos de Treino: <b>{d.pontosTreino ?? 0}</b></p>
+        <Link className="btn arvore-bt" to={`/ficha/${p.id}/arvore`}>
+          <b className="kj">拳</b> Minha árvore <span>Pontos de Treino <b>{d.pontosTreino ?? 0}</b></span>
+        </Link>
       </section>
 
       </div>

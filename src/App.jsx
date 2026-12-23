@@ -6,6 +6,7 @@ import Feiticeiros from './pages/Feiticeiros'
 import Ficha from './pages/Ficha'
 import Guia from './pages/Guia'
 import Mesa from './pages/Mesa'
+import MinhaArvore from './pages/ficha/MinhaArvore'
 
 function Protegida({ children, mestre }) {
   const { sessao, perfil } = useSessao()
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/feiticeiros" element={<Protegida><Feiticeiros /></Protegida>} />
       <Route path="/guia" element={<Guia />} />
       <Route path="/mesa" element={<Protegida mestre><Mesa /></Protegida>} />
+      <Route path="/ficha/:id/arvore" element={<Protegida><MinhaArvore /></Protegida>} />
       <Route path="/ficha/:id" element={<Protegida><Ficha /></Protegida>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

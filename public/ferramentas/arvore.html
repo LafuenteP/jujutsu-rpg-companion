@@ -128,6 +128,9 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
   .zoom #inicio{display:none}
   .nd .lb{font-size:19px}.nd text.n{font-size:24px}.pl{font-size:22px}
 }
+/* modo ficha: o app cuida do voltar e dos pontos */
+body.ficha #inicio,body.ficha #menos,body.ficha #mais{display:none}
+#hab .novo{display:block;margin-top:6px;color:#f0b44c;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){#mundo.anda,#painel{transition:none}#aneisA,#aneisB{animation:none}}
 </style>
 </head>
@@ -145,7 +148,7 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 <div class="ui pts" aria-label="Pontos de Treino">
   <button id="menos" aria-label="Tirar um ponto">−</button><b id="pn">3</b><button id="mais" aria-label="Dar um ponto">+</button><span>Pontos de<br>Treino</span>
 </div>
-<div class="ui dica">Clique num estilo pra dar zoom</div>
+<div class="ui dica" id="dica">Clique num estilo pra dar zoom</div>
 
 <aside class="ui" id="painel" aria-live="polite">
   <div class="cx cab"><div class="kj" id="pkj"></div><div><h1 id="pnome"></h1><p id="pconc"></p></div><button id="gaveta" aria-expanded="false" aria-controls="hab" aria-label="Mostrar detalhes">▴</button></div>
@@ -162,9 +165,13 @@ const PC=['var(--c0)','var(--c1)','var(--c2)'];
 const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NS='http://www.w3.org/2000/svg';
 
-let D=[],gifs={},S={zoom:null,sel:null,pts:3,learn:{}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('jj-arvore-teste')||'{}'),{zoom:null,sel:null})}catch(e){}
-const salvar=()=>{try{localStorage.setItem('jj-arvore-teste',JSON.stringify({pts:S.pts,learn:S.learn}))}catch(e){}};
+// ?ficha = árvore de um personagem, aberta dentro do app: pontos e habilidades vêm da ficha
+const FICHA=new URLSearchParams(location.search).has('ficha');
+let D=[],gifs={},S={zoom:null,sel:null,pts:3,learn:{},fixos:{},mestre:false};
+if(!FICHA)try{Object.assign(S,JSON.parse(localStorage.getItem('jj-arvore-teste')||'{}'),{zoom:null,sel:null})}catch(e){}
+const salvar=()=>{
+  if(FICHA){parent.postMessage({tipo:'jj-arvore',learn:S.learn,pts:S.pts},location.origin);return}
+  try{localStorage.setItem('jj-arvore-teste',JSON.stringify({pts:S.pts,learn:S.learn}))}catch(e){}};
 
 /* ---------- geometria do mundo (centro em 0,0) ---------- */
 const R_HUB=340,R0=330,PASSO=106,ABRE=40;           // 9 estilos × 40°
@@ -176,7 +183,11 @@ const quebra=(t,x)=>{t=esc(t);if(t.length<=13)return t;const m=t.length/2;let c=
   return c<0?t:`<tspan x="${x}">${t.slice(0,c)}</tspan><tspan x="${x}" dy="1.15em">${t.slice(c+1)}</tspan>`};
 const node=(i,p,l)=>D[i].paths[p]?.nodes.find(n=>n.lv===l);
 const has=(i,p,l)=>!!S.learn[`${i}|${p}|${l}`];
-const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=l&&(l===1||has(i,p,l-1));
+// custo = nível do nó; o nível 1 de um estilo que o personagem ainda não tem custa 3 (segundo estilo)
+const temEstilo=i=>Object.keys(S.learn).some(k=>k.startsWith(i+'|'));
+const custo=(i,p,l)=>l===1&&!temEstilo(i)&&Object.keys(S.learn).length?3:l;
+const pts=n=>`${n} ${n>1?'pontos':'ponto'}`;
+const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=custo(i,p,l)&&(l===1||has(i,p,l-1));
 
 /* ---------- desenho ---------- */
 function desenhar(){
@@ -268,11 +279,12 @@ function painel(){
   else{const [,p,l]=sel,n=node(i,p,l),pt=st.paths[p];$('hab').style.setProperty('--k',PC[p]);
     if(!n)$('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>Nível ${l}</h2><p class="vazio">Ainda não escrito.</p>`;
     else{let bt;
-      if(has(i,p,l))bt=`<button disabled>Aprendido ✓</button><button data-a="esq">Esquecer</button>`;
+      const podeEsq=(!FICHA||S.mestre)&&!S.fixos[`${i}|${p}|${l}`];
+      if(has(i,p,l))bt=`<button disabled>Aprendido ✓</button>${podeEsq?'<button data-a="esq">Esquecer</button>':''}`;
       else if(l>1&&!has(i,p,l-1))bt=`<button disabled>Exige o nível ${l-1}</button>`;
-      else bt=`<button class="go" data-a="apr" ${pode(i,p,l)?'':'disabled'}>Aprender (${l} ${l>1?'pontos':'ponto'})</button>`;
+      else bt=`<button class="go" data-a="apr" ${pode(i,p,l)?'':'disabled'}>Aprender (${pts(custo(i,p,l))})</button>${custo(i,p,l)>l?'<small class="novo">Estilo novo: o nível 1 custa 3 pontos.</small>':''}`;
       $('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>${esc(n.name)}</h2>
-        <div class="meta"><span>Nível</span><b>${l}</b><span>Custo</span><b>${l} ${l>1?'pontos':'ponto'}</b><span>Exige</span><b>${l>1?'Nível '+(l-1):'—'}</b></div>
+        <div class="meta"><span>Nível</span><b>${l}</b><span>Custo</span><b>${has(i,p,l)?'—':pts(custo(i,p,l))}</b><span>Exige</span><b>${l>1?'Nível '+(l-1):'—'}</b></div>
         <p>${md(n.fx)}</p><div class="act">${bt}</div>`;}
   }
   // vídeo do quadradinho: versão colorida e pequena
@@ -347,9 +359,9 @@ $('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.prev
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('voltar').addEventListener('click',sair);
 $('hab').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
-  if(b.dataset.a==='apr'&&pode(i,p,l)){S.learn[k]=1;S.pts-=l}
+  if(b.dataset.a==='apr'&&pode(i,p,l)){const c=custo(i,p,l);S.learn[k]=c;S.pts-=c}
   if(b.dataset.a==='esq'&&has(i,p,l)){ // esquece este e os de cima do mesmo caminho, devolvendo os pontos
-    for(let m=l;m<=5;m++){const kk=`${i}|${p}|${m}`;if(S.learn[kk]){delete S.learn[kk];S.pts+=m}}}
+    for(let m=l;m<=5;m++){const kk=`${i}|${p}|${m}`;if(S.learn[kk]&&!S.fixos[kk]){S.pts+=+S.learn[kk]||m;delete S.learn[kk]}}}
   salvar();tudo()});
 $('menos').addEventListener('click',()=>{if(S.pts>0){S.pts--;salvar();tudo()}});
 $('mais').addEventListener('click',()=>{S.pts++;salvar();tudo()});
@@ -360,7 +372,13 @@ Promise.all([
   fetch('/data/styles.json').then(r=>r.json()),
   fetch('/gifs/gifs.json').then(r=>r.ok?r.json():{}).catch(()=>({}))
 ]).then(([d,g])=>{D=d;gifs=g||{};
-  tudo(false);
+  if(!FICHA){tudo(false);return}
+  document.body.classList.add('ficha');
+  addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.tipo!=='jj-arvore-iniciar')return;
+    const m=e.data;S.pts=m.pts|0;S.learn=m.learn||{};S.fixos=m.fixos||{};S.mestre=!!m.mestre;
+    $('dica').textContent=m.mestre?'Árvore do personagem (você pode desfazer compras)':'Toque num nó aceso pra comprar';
+    const pr=S.zoom===null;tudo(false);if(pr&&m.zoom!=null)zoomEm(m.zoom)});
+  parent.postMessage({tipo:'jj-arvore-pronta'},location.origin);
 });
 })();
 </script>
