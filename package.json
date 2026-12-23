@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "gifs": "node scripts/gifs-para-video.mjs",
-    "predev": "npm run gifs",
+    "predev": "npm run gifs && npm run cinematicas",
     "dev": "vite",
-    "prebuild": "npm run gifs",
+    "prebuild": "npm run gifs && npm run cinematicas",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "cinematicas": "node scripts/cinematicas.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

@@ -11,7 +11,7 @@ const ORIGEM = 'public/gifs'
 const DESTINO = join(ORIGEM, '_video')
 const LARGURA = 960 // fundo apagado não precisa de mais que isso
 const OPACIDADE = 0.2
-const FUNDO = [11, 10, 16] // cor de fundo da página (#0b0a10)
+const FUNDO = [14, 13, 16] // cor de fundo da página (tinta, #0e0d10)
 
 // mistura cada pixel com a cor de fundo: fundo*(1-a) + pixel*a
 const lut = (c) => `${(c * (1 - OPACIDADE)).toFixed(1)}+val*${OPACIDADE}`

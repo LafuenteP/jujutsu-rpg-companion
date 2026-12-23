@@ -28,7 +28,7 @@ export default defineConfig({
         // páginas, scripts e dados ficam salvos pra funcionar sem internet
         globPatterns: ['**/*.{js,css,html,json,png,svg}'],
         // gifs.json muda sempre: não fica preso no cache
-        globIgnores: ['gifs/**'],
+        globIgnores: ['gifs/**', 'cinematicas/**'],
         navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
         runtimeCaching: [
           { // lista de GIFs: busca a versão nova; sem internet, usa a última

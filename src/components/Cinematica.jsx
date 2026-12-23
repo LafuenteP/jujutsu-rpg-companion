@@ -5,8 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
-export const VIDEO_BLACK_FLASH = '/cinematicas/black-flash.mp4' // o mestre coloca o vídeo aqui (sem ele, raios desenhados)
-const DUR = { flash: 1100, raios: 3200, cutin: 3400 }
+// vídeos do mestre: public/cinematicas/blackflash*.mp4; o build anota quando cada um fica preto (cinematicas.json)
+const DUR = { flash: 1100, raios: 3200, cutin: 4200, sai: 700 }
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Pra prévia do mestre (só na tela dele)
@@ -20,26 +20,32 @@ export default function Cinematica() {
   const [semSom, setSemSom] = useState(false)
   const timers = useRef([])
   const video = useRef(null)
-  const temVideo = useRef(null)
+  const lista = useRef({}) // tipo → [{ src, preto, dur }]
+  const [vid, setVid] = useState(null) // vídeo escolhido pra cena atual
 
-  const parar = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; video.current?.pause(); setEv(null); setFase('') }, [])
+  const parar = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; video.current?.pause(); setEv(null); setFase(''); setVid(null) }, [])
 
   const tocar = useCallback((novo) => {
     timers.current.forEach(clearTimeout); timers.current = []
-    setSemSom(false); setEv(novo)
+    // escolhe um dos vídeos de Black Flash (o mestre pode mandar um específico em novo.video)
+    const opcoes = lista.current.black_flash || []
+    const v = opcoes.find((o) => o.src === novo.video) || opcoes[Math.floor(Math.random() * opcoes.length)] || null
+    setSemSom(false); setEv(novo); setVid(v)
     const depois = (ms, f) => timers.current.push(setTimeout(f, ms))
     if (calmo()) { setFase('cutin'); depois(DUR.cutin + 1200, parar); return }
+    // sem vídeo: raios desenhados por 3,2 s. Com vídeo: a parte com imagem dura até ele ficar preto
+    const raios = v?.preto ? v.preto * 1000 : DUR.raios
     setFase('flash')
     depois(DUR.flash, () => setFase('raios'))
-    depois(DUR.flash + DUR.raios, () => setFase('cutin'))
-    depois(DUR.flash + DUR.raios + DUR.cutin, () => setFase('sai'))
-    depois(DUR.flash + DUR.raios + DUR.cutin + 600, parar)
+    depois(DUR.flash + raios, () => setFase('cutin'))      // o vídeo escurece: a tela volta e o personagem entra (o som continua)
+    depois(DUR.flash + raios + DUR.cutin, () => setFase('sai'))
+    depois(DUR.flash + raios + DUR.cutin + DUR.sai, parar)
   }, [parar])
 
   useEffect(() => { tocarLocal = tocar; return () => { tocarLocal = null } }, [tocar])
 
-  // existe vídeo? (pergunta 1 vez)
-  useEffect(() => { fetch(VIDEO_BLACK_FLASH, { method: 'HEAD' }).then((r) => { temVideo.current = r.ok && (r.headers.get('content-type') || '').includes('video') }).catch(() => { temVideo.current = false }) }, [])
+  // lista de vídeos (gerada no build)
+  useEffect(() => { fetch('/cinematicas/cinematicas.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { lista.current = j || {} }).catch(() => {}) }, [])
 
   // ao vivo: eventos novos da mesa
   useEffect(() => {
@@ -57,9 +63,17 @@ export default function Cinematica() {
   // vídeo com som: o navegador pode bloquear som sem toque; aí toca mudo e mostra o aviso
   useEffect(() => {
     const v = video.current
-    if (fase !== 'raios' || !v) return
-    v.currentTime = 0; v.muted = false
-    v.play().catch(() => { v.muted = true; setSemSom(true); v.play().catch(() => {}) })
+    if (!v) return
+    if (fase === 'raios') {
+      v.currentTime = 0; v.muted = false; v.volume = 1
+      v.play().catch(() => { v.muted = true; setSemSom(true); v.play().catch(() => {}) })
+    }
+    // no fim, a música abaixa devagar em vez de cortar
+    if (fase === 'sai') {
+      const t0 = performance.now()
+      const baixa = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / DUR.sai)); v.volume = 1 - k; if (k < 1 && video.current) requestAnimationFrame(baixa) }
+      requestAnimationFrame(baixa)
+    }
   }, [fase])
 
   if (!ev) return null
@@ -77,8 +91,8 @@ export default function Cinematica() {
       <div className="cine-buraco" aria-hidden="true" />
 
       {/* 2. tela branca: vídeo do mestre (guitarra + raios). Sem vídeo: raios desenhados */}
-      {temVideo.current
-        ? <video ref={video} className="cine-video" src={VIDEO_BLACK_FLASH} playsInline preload="auto" />
+      {vid
+        ? <video ref={video} className="cine-video" src={vid.src} playsInline preload="auto" style={vid.zoom > 1 ? { transform: `scale(${vid.zoom})` } : undefined} />
         : (
           <svg className="cine-raios" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             {[['M200 120 L170 60 L185 70 L150 0', 0], ['M200 120 L260 90 L250 105 L330 60', 1], ['M200 120 L180 170 L195 165 L160 240', 2], ['M200 120 L120 130 L135 120 L40 150', 1], ['M200 120 L250 160 L240 150 L300 230', 0], ['M200 120 L230 40 L220 55 L250 0', 2]].map(([d, g], i) => (
