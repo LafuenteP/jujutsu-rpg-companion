@@ -157,17 +157,8 @@ body.show .jj-voltar{display:none}
 .tok .cap.q{background:#111;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff3}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
 .voando{z-index:9001;pointer-events:none;will-change:transform}
-/* aura Na Zona: vapor colorido subindo do token (bolhas de gradiente, sem blur/filter: só transform e opacity) */
-.tok .aura{position:absolute;left:-22%;right:-22%;top:-70%;bottom:-12%;z-index:-1;pointer-events:none}
-.tok .aura::before{content:'';position:absolute;left:5%;right:5%;bottom:0;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--va),.9),rgba(var(--va),.35) 55%,rgba(var(--va),0));animation:vapor-base 1.8s ease-in-out infinite}
-.tok .aura i{position:absolute;bottom:22%;width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(var(--va),.95) 30%,rgba(var(--va),.4) 62%,rgba(var(--va),0));opacity:0;animation:vapor 2.4s ease-out infinite}
-.tok .aura i:nth-child(1){left:6%;animation-delay:0s}.tok .aura i:nth-child(2){left:30%;animation-delay:.35s;width:44%}
-.tok .aura i:nth-child(3){left:56%;animation-delay:.7s}.tok .aura i:nth-child(4){left:18%;animation-delay:1.05s;width:30%}
-.tok .aura i:nth-child(5){left:44%;animation-delay:1.4s;width:34%}.tok .aura i:nth-child(6){left:64%;animation-delay:1.75s;width:28%}
-.tok .aura i:nth-child(7){left:36%;animation-delay:2.05s;width:40%}
-@keyframes vapor{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:.95}60%{opacity:.6;transform:translate(8%,-120%) scale(1)}100%{opacity:0;transform:translate(-10%,-210%) scale(1.35)}}
-@keyframes vapor-base{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.08);opacity:1}}
-@media (prefers-reduced-motion:reduce){.tok .aura i,.tok .aura::before{animation:none}.tok .aura i{opacity:.5}}
+/* aura Na Zona: silhueta de energia em volta do token (SVG; a forma ondula sozinha) */
+.tok .aura{position:absolute;left:-42%;top:-92%;width:184%;height:196%;z-index:-1;pointer-events:none;overflow:visible}
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
 /* ---------- ficha do token: perfil (lado claro com texto, painel escuro com cena e personagem saindo do quadro) ---------- */
@@ -554,12 +545,30 @@ const campo=(t,r)=>t.campos.find(c=>c.r.toLowerCase()===r.toLowerCase());
 const nomeVisivel=t=>{const c=campo(t,'Nome');return c&&c.ok&&c.v?c.v:null};
 const corTok=t=>(LADOS[t.lado]||LADOS.neutro)[1];
 const enq=t=>ROSTO[t.id]?'':`style="object-position:${t.fx??50}% ${t.fy??20}%;transform:scale(${t.zm||1});transform-origin:${t.fx??50}% ${t.fy??20}%"`;
-// cor do vapor Na Zona (escolhida no cartão do token)
-const AURAS={azul:'63,208,255',roxo:'176,92,255',verde:'79,214,160'};
+// aura de energia amaldiçoada Na Zona (como no anime): silhueta ondulada com contorno de tinta preta,
+// miolo translúcido colorido e brilho na borda. A forma muda entre 4 desenhos (SMIL), sem filtro.
+const AURAS={azul:'70,215,235',roxo:'176,92,255',verde:'79,214,160'};
+function formaAura(seed,k){const r=rng(seed*977+k*131),N=30,pts=[];
+  for(let i=0;i<N;i++){const a=-Math.PI/2+i/N*Math.PI*2,cima=Math.max(0,-Math.sin(a)); // labaredas mais altas em cima
+    const lingua=i%3===0?cima*(12+r()*20):(i%3===1?-cima*6:0);           // pontas de chama alternando com reentrâncias
+    const R=42+cima*24+lingua+(r()-.5)*(8+cima*16);pts.push([Math.cos(a)*R*(.9+r()*.12),Math.sin(a)*R])}
+  // curva suave passando pelos pontos (Catmull-Rom → Bézier)
+  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
+  return d+'Z'}
+const auraCache={};
+function auraSVG(t){const cor=AURAS[t.aura]||AURAS.azul,k=t.seed+'';
+  const F=auraCache[k]||(auraCache[k]=[0,1,2,3,0].map(i=>formaAura(t.seed,i)));const vals=F.join(';'),g='ag'+t.id;
+  const anim=matchMedia('(prefers-reduced-motion: reduce)').matches?'':`<animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="${vals}" calcMode="spline" keySplines="${'.45 0 .55 1;'.repeat(3)}.45 0 .55 1"/>`;
+  return `<svg class="aura" viewBox="-80 -110 160 170" aria-hidden="true"><defs><radialGradient id="${g}" cx="50%" cy="58%" r="55%"><stop offset="40%" stop-color="rgb(${cor})" stop-opacity=".05"/><stop offset="80%" stop-color="rgb(${cor})" stop-opacity=".32"/><stop offset="100%" stop-color="rgb(${cor})" stop-opacity=".75"/></radialGradient></defs>
+    <path d="${F[0]}" fill="url(#${g})">${anim}</path>
+    <path d="${F[0]}" fill="none" stroke="rgb(${cor})" stroke-opacity=".55" stroke-width="11" stroke-linejoin="round">${anim}</path>
+    <path d="${F[0]}" fill="none" stroke="#0e0d10" stroke-width="3.2" stroke-linejoin="round">${anim}</path></svg>`}
 function tokHTML(t,comLegenda=true){const n=nomeVisivel(t),im=ROSTO[t.id]||IMGS[t.id];
   const naZona=t.cond&&t.cond['Na Zona'];
   return `<button class="tok ${t.lado==='maldicao'?'mal':''} ${naZona?'na-zona':''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n||'Desconhecido')}${naZona?', na Zona':''}">
-    ${naZona?`<span class="aura" aria-hidden="true" style="--va:${AURAS[t.aura]||AURAS.azul}">${'<i></i>'.repeat(7)}</span>`:''}<span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
+    ${naZona?auraSVG(t):''}<span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
     <span class="f im">${im?`<img src="${im}" alt="" draggable="false" ${enq(t)}>`:'<b>人</b>'}</span>
     ${comLegenda?`<span class="cap ${n?'':'q'}">${esc(n||'Desconhecido')}</span>`:''}${comLegenda?selos(t):''}</button>`}
 function selos(t){const cs=CONDS.filter(([c])=>t.cond&&t.cond[c]);if(!cs.length)return'';
@@ -841,7 +850,7 @@ function tokEditor(){
     </div>
     <div class="duo"><div><label class="t" for="tl${t.id}">Lado</label><select id="tl${t.id}" data-g="lado">${Object.entries(LADOS).map(([k,v])=>`<option value="${k}" ${t.lado===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
       ${CENA_INFO.papel==='mestre'?`<div style="grid-column:1/-1"><label class="t" for="tf${t.id}">Ficha ligada (pra Black Flash)</label><select id="tf${t.id}" data-g="fichaId"><option value="">Nenhuma</option>${CENA_INFO.lista.map(f=>`<option value="${f.id}" ${t.fichaId===f.id?'selected':''}>${esc(f.nome||'Sem nome')}</option>`).join('')}</select></div>`:''}
-      <div><label class="t" for="ta${t.id}">Vapor Na Zona</label><select id="ta${t.id}" data-g="aura">${Object.keys(AURAS).map(k=>`<option value="${k}" ${(t.aura||'azul')===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
+      <div><label class="t" for="ta${t.id}">Aura Na Zona</label><select id="ta${t.id}" data-g="aura">${Object.keys(AURAS).map(k=>`<option value="${k}" ${(t.aura||'azul')===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></div>
       <div><label class="t" for="tz${t.id}">Zona</label><select id="tz${t.id}" data-g="zona"><option value="">Fora do quadro</option>${S.zones.map(z=>`<option value="${z.id}" ${t.zone===z.id?'selected':''}>${esc(z.name)}</option>`).join('')}</select></div></div>
     <div style="display:grid;gap:6px"><span class="t">Informações (👁 = os jogadores veem)</span>
       ${t.campos.map((c,j)=>`<div class="campo">
