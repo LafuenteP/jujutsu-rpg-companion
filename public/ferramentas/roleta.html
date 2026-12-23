@@ -28,8 +28,8 @@ body.criacao .jj-voltar,body.criacao #reset{display:none!important}
   <nav class="linhas" aria-label="Seções"><a href="/" aria-label="Voltar para o início">←</a><a href="/">Início</a><a href="#origem">Origem</a><a href="#roleta">Roleta</a><a href="#shop">Atributos</a><span></span></nav>
 </div>
 <style>.jj-voltar{position:relative;z-index:1000;margin:14px 0 0 14px;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(19,17,26,.92);border:1px solid #3a3444;color:#ece9f2;font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);transition:border-color .15s,transform .15s}
-.jj-voltar:hover{border-color:#ff6a2b;transform:translateX(-2px)}
-.jj-voltar:focus-visible{outline:3px solid #ff6a2b;outline-offset:3px}</style>
+.jj-voltar:hover{border-color:#e5262f;transform:translateX(-2px)}
+.jj-voltar:focus-visible{outline:3px solid #e5262f;outline-offset:3px}</style>
 
 
 <style>
@@ -526,6 +526,21 @@ body.criacao .hero{padding-top:14px}
 }
 @media (prefers-reduced-motion:reduce){.corre{animation:none}}
 
+</style>
+<style>
+/* identidade visual (mangá/recorte): tinta, papel e vermelho; formas retas e canto cortado */
+:root{--bg:#0e0d10;--panel:rgba(24,23,27,.82);--line:rgba(236,230,218,.13);--ink:#ece6da;--mute:#9a948c;--acc:#e5262f;--red:#e5262f}
+body{background-color:#0e0d10}
+.jj-voltar,.mode,.mode button,.oc,.ghost,.step button,.tag{border-radius:4px}
+.faixa{border-radius:0}
+.oinfo,.res,.hi,.wallet div,.at,details{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.card{border-radius:6px}
+.card .rr{border-radius:0;background:#ece6da;color:#0e0d10;transform:rotate(-3deg)}
+#spin{background:#e5262f;color:#1a0507;border:0;border-radius:4px;box-shadow:4px 4px 0 #ece6da}
+#spin:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #ece6da}
+#spin:disabled{box-shadow:none;opacity:.6}
+.mode button[aria-pressed="true"],.mode button.on{background:#ece6da;color:#0e0d10}
+h1,h2{text-shadow:.05em .04em 0 #e5262f}
 </style>
 </body>
 </html>

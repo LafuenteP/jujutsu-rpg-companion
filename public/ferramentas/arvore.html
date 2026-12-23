@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07060a;--ink:#efeaf5;--mute:#9a93a8;--line:#2b2734;--gold:#e8a33c;--c0:#19c9e6;--c1:#ff7a1a;--c2:#d84bff}
+:root{--bg:#0e0d10;--ink:#ece6da;--mute:#9a948c;--line:#2c2a30;--gold:#e5262f;--papel:#ece6da;--c0:#19c9e6;--c1:#ff7a1a;--c2:#d84bff}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
 .kj{font-family:"Shippori Mincho B1",serif;font-weight:800}
@@ -18,18 +18,20 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outl
 
 /* palco: SVG do tamanho da tela; a câmera é um <g> movido por transform (GPU) */
 /* câmera: uma camada HTML (vai pra GPU). O SVG não é redesenhado durante o zoom. */
-body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg) 75%) fixed}
+body{background:var(--bg)}
+/* textura de mangá (parada): retícula em volta do 呪 */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(rgba(236,230,218,.07) 1.1px,transparent 1.5px) 0 0/8px 8px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 55%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 55%)}
 #mundo{position:fixed;left:0;top:0;width:2000px;height:2000px;transform-origin:0 0}
 #mundo.anda{transition:transform .9s cubic-bezier(.65,0,.25,1);will-change:transform}
 #mundo svg{position:absolute;inset:0;width:2000px;height:2000px;overflow:visible}
 #aneisA,#aneisB{pointer-events:none;will-change:transform}
 #aneisA{animation:gira 120s linear infinite}
 #aneisB{animation:gira 180s linear infinite reverse}
-.anel{fill:none;stroke:rgba(232,163,60,.18);stroke-width:1.5}
-.anel.f{stroke:rgba(232,163,60,.09)}
-.anel.d{stroke-dasharray:3 10;stroke:rgba(232,163,60,.35)}
+.anel{fill:none;stroke:rgba(236,230,218,.18);stroke-width:1.5}
+.anel.f{stroke:rgba(236,230,218,.09)}
+.anel.d{stroke-dasharray:3 10;stroke:rgba(236,230,218,.35)}
 @keyframes gira{to{transform:rotate(360deg)}}
-.raio{stroke:rgba(232,163,60,.16);stroke-width:1.5}
+.raio{stroke:rgba(236,230,218,.16);stroke-width:1.5}
 .ln{stroke:rgba(255,255,255,.1);stroke-width:2;fill:none}
 .zoom .est.ativo .ln{stroke:rgba(255,255,255,.2)}
 .ln.on,.zoom .est.ativo .ln.on{stroke:var(--k);stroke-width:4}
@@ -38,7 +40,7 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 .est{cursor:pointer}
 .zoom .est{opacity:.12}
 .zoom .est.ativo{opacity:1}
-.hub circle.b{fill:#120f17;stroke:rgba(232,163,60,.35);stroke-width:2}
+.hub circle.b{fill:#18171b;stroke:rgba(229,38,47,.45);stroke-width:2}
 .hub circle.g{fill:var(--gold);opacity:0}
 .hub text{fill:rgba(255,255,255,.45);font-size:44px;text-anchor:middle;dominant-baseline:central}
 /* estilo com algo aprendido: aceso */
@@ -46,12 +48,12 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 .est.tem .hub circle.g{opacity:.16}
 .est.tem .hub text,.est.ativo .hub text{fill:#fff}
 .hub .nm{opacity:.55}.est.tem .hub .nm{opacity:1}
-.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;fill:var(--gold);paint-order:stroke;stroke:#0b0910;stroke-width:7px;stroke-linejoin:round}
+.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;fill:var(--ink);paint-order:stroke;stroke:#0e0d10;stroke-width:7px;stroke-linejoin:round}
 .zoom .hub .nm{display:none}
 
 .nd{cursor:pointer}
 /* cor só pro que importa: aprendido (forte) e disponível (discreto, só no zoom) */
-.nd circle.o{fill:#100d14;stroke:rgba(255,255,255,.16);stroke-width:2}
+.nd circle.o{fill:#141316;stroke:rgba(255,255,255,.16);stroke-width:2}
 .nd text.n{opacity:.4}
 .nd.lock circle.o{stroke:rgba(255,255,255,.1)}
 .zoom .est.ativo .nd circle.o{stroke:rgba(255,255,255,.3)}
@@ -62,37 +64,37 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 .nd.on text.n{opacity:1}
 .nd circle.g{fill:var(--k);opacity:.28}
 .nd text.n{fill:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.nd.on text.n{fill:#100d14}
+.nd.on text.n{fill:#141316}
 .nd .sel{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:6 5}
-.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;display:none;pointer-events:none;paint-order:stroke;stroke:#0b0910;stroke-width:4px;stroke-linejoin:round}
+.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;display:none;pointer-events:none;paint-order:stroke;stroke:#0e0d10;stroke-width:4px;stroke-linejoin:round}
 .pronto .est.ativo .nd .lb{display:inline}
 .pl{font-family:"Dela Gothic One",sans-serif;font-size:16px;fill:var(--k);text-anchor:middle;display:none}
 .pronto .est.ativo .pl{display:inline}
 
-.centro circle.b{fill:#140f18;stroke:var(--gold);stroke-width:3}
+.centro circle.b{fill:#141316;stroke:var(--gold);stroke-width:3}
 .centro text{fill:var(--gold);font-size:96px;text-anchor:middle;dominant-baseline:central}
 
 /* interface por cima */
 .ui{position:fixed;z-index:2}
 .topo{top:14px;left:14px;display:flex;gap:8px}
-.bt{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:rgba(16,13,20,.9);border:1px solid #3a3444;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px}
+.bt{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:4px;background:rgba(14,13,16,.92);border:1px solid #3d3a42;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px}
 .bt:hover{border-color:var(--gold)}
 #voltar{display:none}
 .zoom #voltar{display:inline-flex}
-.pts{top:14px;right:14px;background:rgba(16,13,20,.9);border:1px solid #3a3444;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.pts{top:14px;right:14px;background:rgba(14,13,16,.92);border:1px solid #3d3a42;border-radius:4px;padding:8px 12px;display:flex;align-items:center;gap:10px}
 .pts b{font-family:"Shippori Mincho B1",serif;font-size:28px;line-height:1;color:#fff;min-width:22px;text-align:center}
 .pts span{font-size:12px;color:var(--mute);line-height:1.2}
-.pts button{width:32px;height:32px;border-radius:8px;border:1px solid #3a3444;background:#1b1724}
+.pts button{width:32px;height:32px;border-radius:4px;border:1px solid #3d3a42;background:#211f24}
 .dica{bottom:18px;left:50%;transform:translateX(-50%);color:var(--mute);font-size:14px;transition:opacity .4s;pointer-events:none;white-space:nowrap}
 .zoom .dica{opacity:0}
 
 /* painel da esquerda (como no Nioh) */
 #painel{top:70px;left:14px;bottom:14px;width:360px;display:flex;flex-direction:column;gap:10px;transform:translateX(-120%);transition:transform .6s cubic-bezier(.65,0,.25,1) .15s}
 .zoom #painel{transform:none}
-.cx{background:rgba(14,11,18,.92);border:1px solid #3a3444;border-radius:10px;padding:14px 16px}
+.cx{background:rgba(24,23,27,.94);border:1px solid #3d3a42;border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);padding:14px 16px}
 .cab{display:flex;gap:12px;align-items:center}
-.cab .kj{font-size:42px;color:var(--gold);line-height:1;width:54px;height:54px;display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%}
-.cab h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.1}
+.cab .kj{font-size:36px;color:var(--gold);line-height:1;width:54px;height:54px;display:grid;place-items:center;border:3px solid var(--gold);border-radius:0;transform:rotate(-6deg)}
+.cab h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.1;color:var(--ink);text-shadow:.05em .04em 0 var(--gold)}
 .cab p{margin:2px 0 0;color:var(--mute);font-size:13px}
 #hab{flex:1;overflow:auto;min-height:0}
 #hab .pth{font-size:12px;font-weight:700;color:var(--k,var(--mute));text-transform:uppercase;letter-spacing:.06em}
@@ -101,11 +103,11 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
 #hab .meta b{color:var(--ink);text-align:right}
 #hab p{margin:0 0 12px}
 #hab .act{display:flex;gap:8px;flex-wrap:wrap}
-#hab .act button{min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #3a3444;background:#1b1724;font-weight:700}
-#hab .act button.go{background:var(--gold);border-color:var(--gold);color:#140f18}
+#hab .act button{min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid #3d3a42;background:#211f24;font-weight:700}
+#hab .act button.go{background:var(--gold);border-color:var(--gold);color:#1a0507;box-shadow:3px 3px 0 var(--papel)}
 #hab .act button:disabled{opacity:.45;cursor:default}
 #hab .vazio{color:var(--mute)}
-.video{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0d0b11;border:1px solid #3a3444;flex:none}
+.video{position:relative;aspect-ratio:16/10;border-radius:0;overflow:hidden;background:#111013;border:1px solid #3d3a42;flex:none}
 .video video,.video img{width:100%;height:100%;object-fit:cover;display:block}
 .video .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.07);font-size:120px}
 
@@ -117,7 +119,7 @@ body{background:radial-gradient(circle at 50% 50%,#1a1220 0,#0c0a10 45%,var(--bg
   .cab{position:relative;min-height:72px;padding-right:44px}
   .cab .kj{font-size:28px;width:40px;height:40px;flex:none}
   .cab h1{font-size:17px}.cab p{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #gaveta{display:grid;place-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:8px;border:1px solid #3a3444;background:#1b1724;font-size:16px}
+  #gaveta{display:grid;place-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:4px;border:1px solid #3d3a42;background:#211f24;font-size:16px}
   .video{grid-column:2;grid-row:1;aspect-ratio:auto;height:100%;min-height:72px}
   #painel:not(.temvideo) .video{display:none}
   #painel:not(.temvideo) .cab{grid-column:1/-1}
