@@ -1,0 +1,260 @@
+// Ficha principal do feiticeiro (depois da criação).
+// Web: 3 colunas (perícias | arte | vida e habilidades). Celular: uma coluna, com PV/EA fixos no topo.
+import { useEffect, useRef, useState } from 'react'
+import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
+
+const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
+// condições que o jogador marca na mão. Sangrando acumula de 1 a 3 (Garra de Tigre).
+const CONDICOES = ['No chão', 'Atordoado', 'Sangrando', 'Lento', 'Cego', 'Surdo', 'Zonzo', 'Agarrado', 'Afastado', 'Ferida Grave']
+
+let estilosCache = null
+const useEstilos = () => {
+  const [e, setE] = useState(estilosCache)
+  useEffect(() => { if (!estilosCache) fetch('/data/styles.json').then((r) => r.json()).then((j) => { estilosCache = j; setE(j) }).catch(() => setE([])) }, [])
+  return e
+}
+
+// diminui a imagem no celular antes de salvar (vai dentro da ficha, então precisa ser leve)
+const reduzir = (arquivo) => new Promise((ok, erro) => {
+  const img = new Image()
+  img.onload = () => {
+    const k = Math.min(1, 900 / img.height, 700 / img.width)
+    const c = document.createElement('canvas')
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k)
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
+    URL.revokeObjectURL(img.src)
+    ok(c.toDataURL('image/webp', 0.82))
+  }
+  img.onerror = erro
+  img.src = URL.createObjectURL(arquivo)
+})
+
+export default function FichaCompleta({ p, salvar, estado }) {
+  const d = p.dados || {}
+  const r = d.roleta?.resumo || {}
+  const estilos = useEstilos()
+  const pv = d.pvAtual ?? d.pv ?? 0, ea = d.eaAtual ?? d.ea ?? 0
+  const muda = (k, max) => (v) => salvar({ [k]: Math.max(0, Math.min(max, v)) })
+  const mudaPV = muda('pvAtual', d.pv || 0), mudaEA = muda('eaAtual', d.ea || 0)
+
+  // habilidades do estilo: a de nível 1 escolhida na criação + as compradas depois (d.habilidades)
+  const st = estilos?.find((s) => s.name === d.estilo?.nome)
+  const habs = []
+  if (st && d.estilo?.caminho != null) {
+    const lista = [{ caminho: d.estilo.caminho, lv: 1 }, ...(d.habilidades || [])]
+    lista.forEach((h) => {
+      const c = st.paths[h.caminho], n = c?.nodes.find((x) => x.lv === h.lv)
+      if (n) habs.push({ ...n, caminho: c.name })
+    })
+  }
+
+  return (
+    <div className="fc">
+      <BarraFixa nome={p.nome} pv={pv} pvMax={d.pv} ea={ea} eaMax={d.ea} mudaPV={mudaPV} mudaEA={mudaEA} />
+
+      <header className="fc-cab">
+        <h1 className="fc-nome">{p.nome}</h1>
+        <div className="fc-tags">
+          {r.origem && <span className="tag"><i className="kj">{r.origem.kj}</i>{r.origem.nome}</span>}
+          {d.estilo?.nome && <span className="tag"><i className="kj">{d.estilo.kj}</i>{d.estilo.nome}</span>}
+          <span className="fc-estado mute">{estado}</span>
+        </div>
+        {d.conceito && <p className="fc-conceito">{d.conceito}</p>}
+      </header>
+
+      <Retrato d={d} salvar={salvar} />
+
+      <div className="fc-esq">
+      <section className="fc-atr" aria-label="Atributos">
+        <h2 className="fc-sec">Atributos</h2>
+        <ol>
+          {ATRIBUTOS.map((a, i) => (
+            <li key={a.id}>
+              <span className="kj">{a.kj}</span><span className="nm">{a.nome}</span>
+              <b className="selo">{r.rc && i === 5 ? '—' : DADOS[d.atributos?.[i] ?? 0]}</b>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Pericias d={d} r={r} />
+      </div>
+
+      <div className="fc-lado">
+      <section className="fc-vida" aria-label="Vida e energia">
+        <Medidor rot="PV" cor="var(--pv)" atual={pv} max={d.pv || 0} muda={mudaPV} />
+        <Medidor rot="EA" cor="var(--ea)" atual={ea} max={d.ea || 0} muda={mudaEA}
+          extra={r.rc ? 'Restrição Celestial: sem EA' : <>Vazão <b>{d.vazao ?? r.vazao ?? 0}</b> por turno</>} />
+        <Estado d={d} pv={pv} salvar={salvar} />
+      </section>
+
+      <section className="fc-hab" aria-label="Técnica e habilidades">
+        <h2 className="fc-sec">Técnica e habilidades</h2>
+        {d.tecnica && (
+          <article className="bloco tecnica" style={{ '--cor': RARIDADE[d.tecnica.r ?? 0] }}>
+            <h3><i className="kj">{d.tecnica.kj}</i>{d.tecnica.nome}<small>{d.tecnica.raridade}</small></h3>
+            <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.desc) }} />
+          </article>
+        )}
+        {habs.map((h) => (
+          <article className="bloco" key={h.name}>
+            <h3>{h.name}<small>{h.caminho} · Nv {h.lv}</small></h3>
+            <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(h.fx) }} />
+          </article>
+        ))}
+        {!estilos && <p className="mute">Carregando habilidades…</p>}
+        <p className="treino mute">Pontos de Treino: <b>{d.pontosTreino ?? 0}</b></p>
+      </section>
+
+      </div>
+
+      <Inventario d={d} salvar={salvar} />
+    </div>
+  )
+}
+
+// No celular, PV e EA ficam sempre visíveis no topo
+function BarraFixa({ nome, pv, pvMax, ea, eaMax, mudaPV, mudaEA }) {
+  return (
+    <div className="fc-barra" aria-label="PV e EA">
+      <b className="nm">{nome}</b>
+      <span className="mini pv"><button aria-label="Tirar 1 PV" onClick={() => mudaPV(pv - 1)}>−</button><span>PV <b>{pv}</b>/{pvMax}</span><button aria-label="Somar 1 PV" onClick={() => mudaPV(pv + 1)}>+</button></span>
+      <span className="mini ea"><button aria-label="Tirar 1 EA" onClick={() => mudaEA(ea - 1)}>−</button><span>EA <b>{ea}</b>/{eaMax}</span><button aria-label="Somar 1 EA" onClick={() => mudaEA(ea + 1)}>+</button></span>
+    </div>
+  )
+}
+
+// Quadradinhos: tocar num quadrado marca até ali. Botões − e + mudam de 1 em 1.
+function Medidor({ rot, cor, atual, max, muda, extra }) {
+  return (
+    <div className="medidor" style={{ '--cor': cor }}>
+      <div className="lin">
+        <b className="rot">{rot}</b>
+        <span className="num"><b>{atual}</b>/{max}</span>
+        <span className="bts">
+          <button className="btn mini" aria-label={`Tirar 1 ${rot}`} onClick={() => muda(atual - 1)}>−</button>
+          <button className="btn mini" aria-label={`Somar 1 ${rot}`} onClick={() => muda(atual + 1)}>+</button>
+          <button className="btn mini" title="Encher" aria-label={`Encher ${rot}`} onClick={() => muda(max)}>↺</button>
+        </span>
+      </div>
+      {max > 0 && (
+        <div className="caixas" role="group" aria-label={`${rot}: ${atual} de ${max}`}>
+          {Array.from({ length: max }, (_, i) => (
+            <button key={i} className={i < atual ? 'cheia' : ''} aria-label={`${rot} ${i + 1}`}
+              onClick={() => muda(i + 1 === atual ? i : i + 1)} />
+          ))}
+        </div>
+      )}
+      {extra && <small className="mute">{extra}</small>}
+    </div>
+  )
+}
+
+// Ferido e Caído aparecem sozinhos pelos PV; as outras condições o jogador marca
+function Estado({ d, pv, salvar }) {
+  const cond = d.cond || {}
+  const caido = d.caido || { s: 0, f: 0 }
+  const ferido = pv > 0 && pv <= (d.pv || 0) / 2
+  const marcar = (c) => {
+    const n = { ...cond }
+    if (c === 'Sangrando') { const v = (+n[c] || 0) + 1; if (v > 3) delete n[c]; else n[c] = v }
+    else if (n[c]) delete n[c]; else n[c] = true
+    salvar({ cond: n })
+  }
+  const teste = (k, v) => salvar({ caido: { ...caido, [k]: caido[k] === v ? v - 1 : v } })
+  return (
+    <div className="estado">
+      {(ferido || pv === 0) && (
+        <p className="auto" data-glossario="" dangerouslySetInnerHTML={{ __html: pv === 0
+          ? 'Você está <b>Caído</b>. Teste de Garra a cada rodada (Normal 7).'
+          : 'Você está <b>Ferido</b>: entra em Momento de Pressão.' }} />
+      )}
+      {pv === 0 && (
+        <div className="caido">
+          {[['s', 'Sucessos'], ['f', 'Falhas']].map(([k, t]) => (
+            <span key={k} className={k}>{t}
+              {[1, 2, 3].map((v) => <button key={v} className={caido[k] >= v ? 'on' : ''} aria-label={`${t}: ${v}`} onClick={() => teste(k, v)} />)}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="conds" aria-label="Condições">
+        {CONDICOES.map((c) => (
+          <button key={c} data-termo={c} className={'cond' + (cond[c] ? ' on' : '')} aria-pressed={!!cond[c]} onClick={() => marcar(c)}>
+            {c}{c === 'Sangrando' && cond[c] ? ` ${cond[c]}` : ''}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Retrato({ d, salvar }) {
+  const inp = useRef(null)
+  const [erro, setErro] = useState('')
+  const escolher = async (e) => {
+    const f = e.target.files?.[0]; e.target.value = ''
+    if (!f) return
+    try { setErro(''); salvar({ retrato: await reduzir(f) }) } catch { setErro('Não deu pra abrir essa imagem.') }
+  }
+  return (
+    <figure className={'fc-arte' + (d.retrato ? '' : ' vazia')}>
+      {d.retrato
+        ? <img src={d.retrato} alt="" />
+        : <span className="kj fundo" aria-hidden="true">{d.tecnica?.kj || '呪'}</span>}
+      <figcaption>
+        <button className="btn mini" onClick={() => inp.current.click()}>{d.retrato ? 'Trocar imagem' : 'Pôr imagem do personagem'}</button>
+        {d.retrato && <button className="btn mini perigo" onClick={() => salvar({ retrato: null })}>Tirar</button>}
+        {erro && <span className="erro">{erro}</span>}
+        <input ref={inp} type="file" accept="image/*" hidden onChange={escolher} />
+      </figcaption>
+    </figure>
+  )
+}
+
+function Inventario({ d, salvar }) {
+  const [novo, setNovo] = useState('')
+  const inv = d.inventario || []
+  const add = (e) => { e.preventDefault(); const t = novo.trim(); if (!t) return; salvar({ inventario: [...inv, t] }); setNovo('') }
+  return (
+    <section className="fc-inv" aria-label="Inventário">
+      <h2 className="fc-sec">Inventário</h2>
+      <ul>
+        <li><span>Uniforme do Colégio</span></li>
+        {d.equip?.arma && <li><span>{d.equip.arma}</span><small className="mute">arma</small></li>}
+        {d.equip?.item && <li><span>{d.equip.item}</span><small className="mute">item pessoal</small></li>}
+        {inv.map((t, i) => (
+          <li key={i}><span>{t}</span><button className="x" aria-label={`Tirar ${t}`} onClick={() => salvar({ inventario: inv.filter((_, j) => j !== i) })}>×</button></li>
+        ))}
+      </ul>
+      <form className="add" onSubmit={add}>
+        <input value={novo} onChange={(e) => setNovo(e.target.value)} placeholder="Novo item" aria-label="Novo item" />
+        <button className="btn mini" disabled={!novo.trim()}>Pôr</button>
+      </form>
+      <label className="notas">Anotações
+        <textarea value={d.notas || ''} onChange={(e) => salvar({ notas: e.target.value })} rows={4} placeholder="Pistas, nomes, dívidas…" />
+      </label>
+    </section>
+  )
+}
+
+function Pericias({ d, r }) {
+  return (
+    <section className="fc-per" aria-label="Perícias">
+        <h2 className="fc-sec">Perícias</h2>
+        <ul>
+          {[...PERICIAS].sort((a, b) => a.nome.localeCompare(b.nome)).map((pe) => {
+            const nv = d.pericias?.[pe.nome] ?? 0, ai = ATRIBUTOS.findIndex((a) => a.id === pe.at)
+            const semEA = r.rc && pe.at === 'ea'
+            return (
+              <li key={pe.nome} className={nv ? 'treinada' : ''}>
+                <span className="nm">{pe.nome}</span>
+                <b className="dp">{DADOS[nv]}</b><span className="mais">+</span>
+                <span className="da"><i className="kj">{ATRIBUTOS[ai].kj}</i>{semEA ? '—' : DADOS[d.atributos?.[ai] ?? 0]}</span>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
+  )
+}

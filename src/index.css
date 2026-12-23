@@ -141,3 +141,120 @@ header p { color: var(--mute); margin: 10px 0 40px; }
   .estilo2 .nm { font-size: 14px; padding: 0 10px 10px; }
   .estilo2 .marca { font-size: 24px; top: 8px; left: 10px; }
 }
+
+/* ---------- ficha completa ---------- */
+.wrap.larga { max-width: 1280px; }
+.fc { --pv: #ff5d73; --ea: #58b8ff; --linha: #2a2633; --cartao: #13111a;
+  display: grid; gap: 18px 28px; grid-template-columns: 290px minmax(0, 1fr) 390px;
+  grid-template-areas: "cab cab lado" "esq arte lado" "esq inv lado"; align-items: start; }
+.fc-esq, .fc-lado { display: grid; gap: 26px; align-content: start; }
+.fc-esq { grid-area: esq; } .fc-lado { grid-area: lado; }
+.fc-sec { font: 400 13px/1 'Dela Gothic One', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+.fc-sec::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--linha), transparent); }
+.fc-cab { grid-area: cab; }
+.fc-nome { font: 400 clamp(40px, 7vw, 92px)/.95 'Dela Gothic One', sans-serif; margin: 0; overflow-wrap: anywhere; text-transform: uppercase; letter-spacing: -.01em; }
+.fc-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; background: #1b1724; border: 1px solid #3a3444; font-size: 14px; font-weight: 600; }
+.tag .kj { color: var(--acc); font-size: 16px; }
+.fc-estado { font-size: 13px; margin-left: auto; }
+.fc-conceito { color: var(--mute); margin: 10px 0 0; max-width: 60ch; }
+
+.fc-arte { grid-area: arte; position: relative; margin: 0; min-height: 520px; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.fc-arte img { width: 100%; height: 100%; max-height: 760px; object-fit: contain; object-position: bottom; display: block;
+  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.fc-arte .fundo { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(160px, 22vw, 300px); color: #1c1826; user-select: none; }
+.fc-arte figcaption { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.fc-arte:hover figcaption, .fc-arte:focus-within figcaption, .fc-arte.vazia figcaption { opacity: 1; }
+
+.fc-atr ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fc-atr li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px 6px 4px; border-bottom: 1px solid var(--linha); }
+.fc-atr .kj { font-size: 24px; color: var(--acc); text-align: center; }
+.fc-atr .nm { font-weight: 600; }
+.selo { min-width: 46px; text-align: center; padding: 4px 8px; border-radius: 8px; background: var(--acc); color: #160a04; font: 700 15px/1.2 Inter, sans-serif; }
+
+.fc-vida { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--linha); border-radius: 18px; background: var(--cartao); }
+.medidor { display: grid; gap: 8px; }
+.medidor .lin { display: flex; align-items: center; gap: 10px; }
+.medidor .rot { font: 400 18px/1 'Dela Gothic One', sans-serif; padding: 6px 10px; border-radius: 8px; background: var(--cor); color: #120a10; }
+.medidor .num { font-size: 15px; color: var(--mute); }
+.medidor .num b { font-size: 26px; color: var(--fg); }
+.medidor .bts { margin-left: auto; display: flex; gap: 6px; }
+.medidor .bts .btn { min-width: 40px; min-height: 40px; padding: 0; font-size: 18px; }
+.caixas { display: flex; flex-wrap: wrap; gap: 5px; }
+.caixas button { width: 22px; height: 22px; padding: 0; border-radius: 4px; border: 1.5px solid color-mix(in srgb, var(--cor) 55%, #3a3444); background: transparent; cursor: pointer; transition: background .12s; }
+.caixas button.cheia { background: var(--cor); border-color: var(--cor); }
+.caixas button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.estado { display: grid; gap: 10px; padding-top: 6px; border-top: 1px solid var(--linha); }
+.estado .auto { margin: 0; font-size: 14px; }
+.caido { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--mute); }
+.caido span { display: inline-flex; align-items: center; gap: 6px; }
+.caido button { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #4a4356; background: transparent; cursor: pointer; }
+.caido .s button.on { background: #3ddc97; border-color: #3ddc97; }
+.caido .f button.on { background: #ff5d73; border-color: #ff5d73; }
+.conds { display: flex; flex-wrap: wrap; gap: 6px; }
+.cond { min-height: 34px; padding: 4px 12px; border-radius: 999px; border: 1px solid #3a3444; background: transparent; color: var(--mute); font: 600 13px Inter, sans-serif; cursor: pointer; }
+.cond.on { background: #ff5d73; border-color: #ff5d73; color: #1a0609; }
+
+.fc-hab { display: grid; gap: 12px; }
+.fc-hab .fc-sec { margin-bottom: 0; }
+.bloco { --cor: var(--acc); border: 1px solid var(--linha); border-radius: 14px; background: var(--cartao); overflow: hidden; }
+.bloco h3 { margin: 0; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 26%, transparent), transparent 85%); border-left: 3px solid var(--cor); font: 400 16px/1.2 'Dela Gothic One', sans-serif; }
+.bloco h3 .kj { color: var(--cor); font-size: 20px; }
+.bloco h3 small { margin-left: auto; font: 600 11px/1.2 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); text-align: right; }
+.bloco.tecnica h3 small { color: var(--cor); }
+.bloco p { margin: 0; padding: 10px 14px 14px; font-size: 14.5px; line-height: 1.5; color: #d8d3e0; }
+.treino { margin: 0; font-size: 14px; }
+
+.fc-per ul { list-style: none; margin: 0; padding: 0; }
+.fc-per li { display: grid; grid-template-columns: 1fr 38px 12px 62px; align-items: center; gap: 4px; padding: 5px 0; border-bottom: 1px solid #1d1a25; font-size: 14px; color: var(--mute); }
+.fc-per li.treinada { color: var(--fg); }
+.fc-per .nm { font-weight: 600; }
+.fc-per .dp { text-align: center; padding: 2px 0; border-radius: 6px; border: 1px solid #3a3444; font-size: 13px; }
+.fc-per li.treinada .dp { background: var(--acc); border-color: var(--acc); color: #160a04; }
+.fc-per .mais { text-align: center; opacity: .6; }
+.fc-per .da { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; }
+.fc-per .da .kj { color: var(--acc); }
+
+.fc-inv { grid-area: inv; }
+.fc-inv ul { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.fc-inv li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--cartao); border: 1px solid var(--linha); font-size: 14.5px; }
+.fc-inv li small { margin-left: auto; font-size: 12px; }
+.fc-inv .x { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--mute); font-size: 20px; cursor: pointer; }
+.fc-inv .x:hover { color: #ff8a95; }
+.fc-inv .add { display: flex; gap: 8px; }
+.fc-inv input, .fc-inv textarea { flex: 1; min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid #3a3444; background: #0b0a10; color: var(--fg); font: 500 15px Inter, sans-serif; }
+.fc-inv textarea { width: 100%; resize: vertical; }
+.notas { display: grid; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--mute); }
+
+.fc-barra { display: none; }
+
+/* tablet: arte some do meio e vai pro lado do nome */
+@media (max-width: 1100px) {
+  .fc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "cab arte" "atr arte" "vida vida" "hab per" "inv per"; }
+  .fc-esq, .fc-lado { display: contents; }
+  .fc-atr { grid-area: atr; } .fc-per { grid-area: per; } .fc-vida { grid-area: vida; } .fc-hab { grid-area: hab; }
+  .fc-arte { min-height: 380px; }
+}
+/* celular: uma coluna, PV e EA presos no topo */
+@media (max-width: 700px) {
+  .wrap.larga { padding-top: 0; }
+  .fc { grid-template-columns: minmax(0, 1fr); grid-template-areas: "barra" "cab" "arte" "atr" "vida" "hab" "per" "inv"; gap: 22px; }
+  .fc-barra { grid-area: barra; display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 20; margin: 0 -16px; padding: 8px 12px calc(8px); padding-top: max(8px, env(safe-area-inset-top)); background: rgba(11, 10, 16, .94); border-bottom: 1px solid var(--linha); }
+  .fc-barra .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 14px 'Dela Gothic One', sans-serif; }
+  .fc-barra .mini { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--c); font-size: 12px; color: var(--mute); }
+  .fc-barra .mini.pv { --c: #ff5d73; } .fc-barra .mini.ea { --c: #58b8ff; }
+  .fc-barra .mini b { color: var(--fg); font-size: 15px; }
+  .fc-barra .mini button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--c); font-size: 18px; font-weight: 700; cursor: pointer; }
+  .fc-cab { margin-top: 4px; }
+  .fc-nome { font-size: clamp(34px, 11vw, 52px); }
+  .fc-estado { margin-left: 0; width: 100%; }
+  .fc-arte { min-height: 0; height: 300px; margin: -6px 0 0; }
+  .fc-arte .fundo { font-size: 200px; }
+  .fc-arte figcaption { opacity: 1; }
+  .fc-atr ol { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .fc-atr li { margin-left: 0; border: 1px solid var(--linha); border-radius: 12px; background: var(--cartao); padding: 8px; grid-template-columns: 28px 1fr auto; gap: 6px; }
+  .fc-atr .nm { font-size: 13px; }
+  .selo { min-width: 40px; font-size: 14px; }
+  .fc-vida { padding: 14px; }
+  .caixas button { width: 26px; height: 26px; }
+}

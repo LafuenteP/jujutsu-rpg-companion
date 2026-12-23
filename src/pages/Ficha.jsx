@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Criacao from './criacao/Criacao'
-import { ATRIBUTOS, DADOS } from '../data/regras'
+import FichaCompleta from './ficha/FichaCompleta'
 
 export default function Ficha() {
   const { id } = useParams()
@@ -48,27 +48,12 @@ export default function Ficha() {
   }
 
   return (
-    <main className="wrap">
+    <main className={'wrap' + (p?.dados?.status === 'completo' ? ' larga' : '')}>
       <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>
       {erro && <p className="erro">{erro}</p>}
       {p && (p.dados?.status === 'completo'
-        ? <FichaResumo p={p} />
+        ? <FichaCompleta p={p} salvar={salvar} estado={estado} />
         : <Criacao p={p} salvar={salvar} finalizar={finalizar} estado={estado} />)}
     </main>
-  )
-}
-
-// Versão provisória da ficha principal (a completa é o próximo passo)
-function FichaResumo({ p }) {
-  const d = p.dados
-  return (
-    <div className="revisao">
-      <h1 className="tit">{p.nome}</h1>
-      <div className="rv"><span>Técnica inata</span><b>{d.tecnica?.kj} {d.tecnica?.nome}</b><small>{d.tecnica?.desc}</small></div>
-      <div className="rv"><span>Atributos</span><b className="ats">{ATRIBUTOS.map((a, i) => <span key={a.id}><i className="kj">{a.kj}</i>{d.roleta?.resumo?.rc && i === 5 ? '—' : DADOS[d.atributos?.[i] ?? 0]}</span>)}</b></div>
-      <div className="rv"><span>PV · EA</span><b>{d.pvAtual}/{d.pv} · {d.eaAtual}/{d.ea}</b></div>
-      <div className="rv"><span>Estilo</span><b>{d.estilo?.kj} {d.estilo?.nome}</b><small>{d.estilo?.habilidade}</small></div>
-      <p className="mute">Feiticeiro criado! A ficha completa (PV e EA editáveis, perícias, habilidades) é o próximo passo.</p>
-    </div>
   )
 }
