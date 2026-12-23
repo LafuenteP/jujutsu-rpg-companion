@@ -178,6 +178,14 @@
       "txt": "**1 ação:** chega perto de quem te deixou **Afastado**. Depois disso pode atacar corpo a corpo."
     },
     {
+      "nome": "Guarda",
+      "cat": "regra",
+      "formas": [
+        "(em )?guarda(?! (baixa|cruzada))"
+      ],
+      "txt": "**1 ação:** você fica **em Guarda** e ganha **+2 nas suas defesas** até o seu próximo turno."
+    },
+    {
       "nome": "Vantagem",
       "cat": "regra",
       "formas": [
