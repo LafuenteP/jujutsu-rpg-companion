@@ -36,6 +36,7 @@ export default function Feiticeiros() {
       <div className="topo">
         <Link className="voltar" to="/">← Início</Link>
         {perfil && <span className="etiqueta">{perfil.nome} · mesa {perfil.mesas?.codigo}{perfil.papel === 'mestre' ? ' · mestre' : ''}</span>}
+        <a className="btn" href="/ferramentas/zonas.html?ver">域 Tabuleiro</a>
         <button className="btn" onClick={sair}>Sair</button>
       </div>
       <h1 className="tit desalinhado">Meus feiticeiros</h1>

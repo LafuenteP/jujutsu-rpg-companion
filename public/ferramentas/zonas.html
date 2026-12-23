@@ -38,10 +38,11 @@ body.show header,body.show .editor,body.show .note{display:none}
 </style>
 <header>
   <div>
-    <h1>Painéis de Zona</h1>
-    <p>Monte as zonas do combate e mostre pros jogadores.</p>
+    <h1 id="titulo">Painéis de Zona</h1>
+    <p id="subtitulo">Monte as zonas do combate e mostre pros jogadores.</p>
   </div>
   <div class="btns">
+    <button class="b" id="aovivo" aria-pressed="false" hidden title="Ligado: os jogadores veem o tabuleiro (sem segredos) e movem os próprios tokens">● Ao vivo: desligado</button>
     <button class="b" id="rodada" title="Avança a rodada: Zonzo e Afastado contam o tempo">Rodada <b id="rn">1</b> · Próxima ▶</button>
     <button class="b" id="add">+ Zona</button>
     <button class="b main" id="show">Apresentar</button>
@@ -311,6 +312,10 @@ const def=()=>({zones:[
  {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Título',v:'O silencioso',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Frase',v:'Conte os passos. Sempre.',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false},{r:'Sobre',v:'Professor do Colégio Jujutsu de Tóquio. Fala pouco e conta os passos em voz baixa.',ok:false}]}
 ]});
 let S=def(),show=false;
+// ?ver = modo jogador: só olha o tabuleiro do mestre (ao vivo) e move os próprios tokens
+const VER=new URLSearchParams(location.search).has('ver');
+let MEUS=[]; // fichas do jogador (ids)
+if(VER)document.documentElement.classList.add('ver');
 // [nome, kanji, duração em rodadas, 'pilha' = acumula de 1 a 3 (Garra de Tigre)]
 const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血',0,'pilha'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Caído','伏']];
 const $=i=>document.getElementById(i);
@@ -318,6 +323,8 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];
 
 function save(){
+  if(VER)return;
+  publicarDepois();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({zones:S.zones.map(z=>({...z,img:''})),tokens:S.tokens}))}catch(_){}}
 }
 
@@ -615,9 +622,11 @@ $('ficha').addEventListener('input',e=>{if(e.target.dataset.f!=='tam')return;con
 let tg=null;
 $('placa').addEventListener('pointerdown',e=>{const b=e.target.closest('.tok');if(!b||e.target.closest('.pn.ajuste'))return;
   if(e.button===2)return;
-  e.stopPropagation();tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null};b.setPointerCapture(e.pointerId);
-  if(e.pointerType!=='mouse'){const g=tg;g.seg=setTimeout(()=>{if(tg===g&&!g.movendo){const t=S.tokens.find(q=>q.id===g.id);tg=null;if(t)abrirMenu(t,g.x,g.y)}},480)}},true);
-$('placa').addEventListener('pointermove',e=>{if(!tg)return;const dx=e.clientX-tg.x,dy=e.clientY-tg.y;
+  e.stopPropagation();
+  if(VER&&!meu(S.tokens.find(q=>q.id===+b.dataset.tok))){tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null,soVer:true};return}
+  tg={b,id:+b.dataset.tok,x:e.clientX,y:e.clientY,movendo:false,fantasma:null};b.setPointerCapture(e.pointerId);
+  if(e.pointerType!=='mouse'&&!VER){const g=tg;g.seg=setTimeout(()=>{if(tg===g&&!g.movendo){const t=S.tokens.find(q=>q.id===g.id);tg=null;if(t)abrirMenu(t,g.x,g.y)}},480)}},true);
+$('placa').addEventListener('pointermove',e=>{if(!tg||tg.soVer)return;const dx=e.clientX-tg.x,dy=e.clientY-tg.y;
   if(!tg.movendo&&Math.hypot(dx,dy)>6){tg.movendo=true;clearTimeout(tg.seg);const r=tg.b.getBoundingClientRect(),f=tg.b.cloneNode(true);
     f.classList.add('fantasma');f.style.width=r.width+'px';tg.ox=e.clientX-r.left;tg.oy=e.clientY-r.top;document.body.appendChild(f);tg.fantasma=f;tg.b.style.opacity='.25'}
   if(tg.movendo){tg.fantasma.style.transform=`translate(${e.clientX-tg.ox}px,${e.clientY-tg.oy}px) scale(1.1)`;
@@ -627,7 +636,7 @@ $('placa').addEventListener('pointermove',e=>{if(!tg)return;const dx=e.clientX-t
 const soltarTok=e=>{if(!tg)return;clearTimeout(tg.seg);const t=S.tokens.find(q=>q.id===tg.id);
   if(tg.movendo){tg.fantasma.remove();document.querySelectorAll('.pn.alvo').forEach(p=>p.classList.remove('alvo'));
     const p=document.elementFromPoint(e.clientX,e.clientY)?.closest('.pn');
-    tg.b.style.opacity='';tg=null;if(t&&p)mover(t,+p.dataset.id);else{stage();tokEditor()}return}
+    tg.b.style.opacity='';tg=null;if(t&&p)(VER?moverMeu(t,+p.dataset.id):mover(t,+p.dataset.id));else{stage();tokEditor()}return}
   tg=null;if(t)ficha(t.id)};
 $('placa').addEventListener('pointerup',soltarTok);
 $('placa').addEventListener('pointercancel',()=>{if(tg){tg.fantasma?.remove();tg.b.style.opacity='';tg=null}});
@@ -644,13 +653,59 @@ document.body.appendChild(cenaFrame);
 const cena=(tipo,extra={})=>cenaFrame.contentWindow?.postMessage({tipo,...extra},location.origin);
 let desfazDist=null;
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFrame.contentWindow)return;const m=e.data||{};
-  if(m.tipo==='jj-cena-pronta')cena('jj-cena-lista');
-  if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];tokEditor()}
+  if(m.tipo==='jj-cena-pronta'){cena('jj-cena-lista');if(VER)cena('jj-tab-assinar')}
+  if(m.tipo==='jj-tab-estado'&&VER)receberEstado(m);
+  if(m.tipo==='jj-tab-publicado'&&!m.ok)aviso(`Não publicou o tabuleiro: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
+  if(m.tipo==='jj-tab-mover-erro')aviso(`Não deu pra mover: ${esc(m.erro)}`,[],'#ff6b7a');
+  if(m.tipo==='jj-tab-mov'&&!VER){const mv=m.mov,t=S.tokens.find(q=>q.id===mv.token);
+    if(t&&t.fichaId===mv.personagem_id){const dest=zonaDe(mv.zona);mover(t,mv.zona,true);aviso(`<b>${esc(nomeTok(t))}</b> andou pra ${esc(dest?.name||'fora do quadro')} (jogador).`,[],'#4fd6a0')}
+    cena('jj-tab-mov-ok',{id:mv.id})}
+  if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];if(!VER){tokEditor();pintarAoVivo();if(AO_VIVO)publicar()}}
   if(m.tipo==='jj-cena-disparou'&&!m.ok)aviso(`Não tocou: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
   // a cena pede pra distorcer o quadro também (o iframe não alcança esta página)
   if(m.tipo==='jj-cena-fase'){if(m.fase==='flash'&&window.jjDistorcer){desfazDist?.();desfazDist=jjDistorcer($('stage'),m.dur||1100,{real:m.real&&matchMedia('(pointer: fine)').matches})}
     if(m.fase==='fim'){desfazDist?.();desfazDist=null}}
 });
+
+
+/* ---- tabuleiro ao vivo ---- */
+const meu=t=>!!(t&&t.fichaId&&MEUS.includes(t.fichaId));
+// cópia SEM segredos: dos tokens só vão as informações reveladas (👁)
+function copiaPublica(){
+  const tok=S.tokens.map(t=>{const {campos,...resto}=t;return {...resto,campos:(campos||[]).filter(c=>c.ok&&c.v).map(c=>({r:c.r,v:c.v,ok:true}))}});
+  const img={};S.tokens.forEach(t=>{img[t.id]={i:IMGS[t.id]||'',c:CENA[t.id]||'',r:ROSTO[t.id]||''}});
+  return {zones:S.zones,tokens:tok,rel:S.rel,rodada:S.rodada,img};
+}
+let AO_VIVO=false,tPub=null;
+try{AO_VIVO=localStorage.getItem('jj-ao-vivo')==='1'}catch(e){}
+function publicar(){if(VER||CENA_INFO.papel!=='mestre')return;cena('jj-tab-publicar',{ao_vivo:AO_VIVO,estado:AO_VIVO?copiaPublica():{}})}
+function publicarDepois(){if(!AO_VIVO)return;clearTimeout(tPub);tPub=setTimeout(publicar,700)}
+function pintarAoVivo(){const b=$('aovivo');b.hidden=VER||CENA_INFO.papel!=='mestre';b.setAttribute('aria-pressed',AO_VIVO);b.textContent=AO_VIVO?'● Ao vivo: ligado':'● Ao vivo: desligado';b.classList.toggle('vivo',AO_VIVO)}
+$('aovivo').addEventListener('click',()=>{AO_VIVO=!AO_VIVO;try{localStorage.setItem('jj-ao-vivo',AO_VIVO?'1':'0')}catch(e){}pintarAoVivo();publicar();
+  aviso(AO_VIVO?'<b>Ao vivo:</b> os jogadores estão vendo o tabuleiro (só o que você revelou).':'<b>Ao vivo desligado:</b> os jogadores não veem mais o tabuleiro.')});
+// jogador: valida do lado dele e pede pro mestre aplicar
+function moverMeu(t,zid){
+  if(t.zone===zid){stage();return}
+  const orig=zonaDe(t.zone),dest=zonaDe(zid);
+  const nao=txt=>{aviso(txt,[],'#f0b44c');stage()};
+  if(S.rel.some(l=>l.tipo==='agarrado'&&l.b===t.id))return nao('<b>Agarrado:</b> você não pode andar. Peça pro mestre o teste pra se soltar.');
+  if(orig&&dest&&!vizinhas(orig).includes(dest))return nao(`<b>Não é vizinha:</b> ${esc(dest.name)} não encosta em ${esc(orig.name)}.`);
+  if(temTraco(dest,'Estreita')&&S.tokens.filter(q=>q.zone===zid&&q!==t).length>=3)return nao(`<b>Estreita:</b> ${esc(dest.name)} já tem 3 combatentes.`);
+  t.zone=zid;stage(); // já mostra no lugar novo; o mestre confirma
+  if(temTraco(dest,'Difícil acesso'))aviso(`<b>Difícil acesso:</b> entrar custou <b>2 ações</b>.`,[],'#3ddc97');
+  cena('jj-tab-mover',{token:t.id,zona:zid,personagem:t.fichaId});
+}
+function receberEstado(m){
+  if(!m.ao_vivo||!m.estado||!Array.isArray(m.estado.zones)){$('subtitulo').textContent='O mestre ainda não abriu o tabuleiro. Ele aparece aqui sozinho quando abrir.';S={zones:[],tokens:[],rel:[],rodada:1};stage();return}
+  if(tg)return setTimeout(()=>receberEstado(m),400); // não atrapalha quem está arrastando
+  const e=m.estado;MEUS=m.meus||MEUS;
+  S={zones:e.zones,tokens:e.tokens.map(t=>({...t,cond:t.cond||{}})),rel:e.rel||[],rodada:e.rodada||1};
+  for(const k in IMGS)delete IMGS[k];for(const k in CENA)delete CENA[k];for(const k in ROSTO)delete ROSTO[k];
+  Object.entries(e.img||{}).forEach(([id,v])=>{if(v.i)IMGS[id]=v.i;if(v.c)CENA[id]=v.c;if(v.r)ROSTO[id]=v.r});
+  $('rn').textContent=S.rodada;
+  $('subtitulo').textContent=MEUS.length?'Arraste o seu token pra uma zona vizinha. Clique num token pra ver o que já foi revelado.':'Clique num token pra ver o que já foi revelado.';
+  stage();
+}
 
 /* ---- mover token respeitando as zonas ---- */
 const zonaDe=id=>S.zones.find(z=>z.id===id);
@@ -722,7 +777,7 @@ $('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto|
   save();stage();abrirMenu(t,r.left,r.top)});
 document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu'))fecharMenu()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menu').hidden)fecharMenu()});
-$('placa').addEventListener('contextmenu',e=>{const b=e.target.closest('.tok');if(!b)return;e.preventDefault();const t=S.tokens.find(q=>q.id===+b.dataset.tok);if(t)abrirMenu(t,e.clientX,e.clientY)});
+$('placa').addEventListener('contextmenu',e=>{const b=e.target.closest('.tok');if(!b)return;e.preventDefault();if(VER)return;const t=S.tokens.find(q=>q.id===+b.dataset.tok);if(t)abrirMenu(t,e.clientX,e.clientY)});
 // "+N": lista dos tokens que não couberam
 $('placa').addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)return;const ids=m.dataset.lista.split(',').map(Number),r=m.getBoundingClientRect();
   $('menu').innerHTML=`<h3>Mais tokens</h3><div class="gr">${ids.map(id=>{const t=S.tokens.find(q=>q.id===id);return t?`<button data-l="${id}">${esc(nomeVisivel(t)||'Desconhecido')}</button>`:''}).join('')}</div>`;
@@ -808,6 +863,7 @@ async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{
   if(a)IMGS[t.id]=a;if(b)CENA[t.id]=b;if(c)ROSTO[t.id]=c}));stage();tokEditor()}
 
 function start(d){
+  if(VER){S={zones:[],tokens:[],rel:[],rodada:1};$('rn').textContent='1';$('titulo').textContent='Tabuleiro';$('rodada').innerHTML='Rodada <b id="rn">1</b>';$('rodada').tabIndex=-1;$('subtitulo').textContent='Conectando…';document.title='Tabuleiro';stage();return}
   if(d&&Array.isArray(d.zones))S=d;
   else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
   if(!Array.isArray(S.tokens))S.tokens=[];
@@ -826,6 +882,10 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 /* identidade visual (mangá/recorte): tinta, papel e vermelho nas telas do mestre; o quadro em si já é mangá */
 :root{--bg:#0e0d10;--panel:#18171b;--line:#2c2a30;--ink:#ece6da;--mute:#9a948c;--red:#e5262f}
 header h1{text-shadow:.05em .04em 0 #e5262f}
+#aovivo.vivo{border-color:#4fd6a0;color:#4fd6a0}
+html.ver #add,html.ver #ed,html.ver .tkhead,html.ver #tked,html.ver .note{display:none!important}
+html.ver .fc .mini,html.ver .fc .aj{display:none!important}
+html.ver #rodada{pointer-events:none}
 .b,.trs button,.vzs button{border-radius:4px}
 .b.main{color:#1a0507;box-shadow:3px 3px 0 #ece6da}
 .b.main:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #ece6da}

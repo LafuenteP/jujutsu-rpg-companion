@@ -59,6 +59,7 @@ export default function FichaCompleta({ p, salvar, estado }) {
         <div className="fc-tags">
           {r.origem && <span className="tag"><i className="kj">{r.origem.kj}</i>{r.origem.nome}</span>}
           {d.estilo?.nome && <span className="tag"><i className="kj">{d.estilo.kj}</i>{d.estilo.nome}</span>}
+          <a className="btn mini tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>
           <span className="fc-estado mute">{estado}</span>
         </div>
         {d.conceito && <p className="fc-conceito">{d.conceito}</p>}

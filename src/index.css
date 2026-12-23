@@ -506,3 +506,5 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 /* /cena: página transparente dentro do telão, só pra tocar as cinematics */
 body.cena { background: transparent !important; }
 body.cena::before, body.cena::after { display: none; }
+.tab-bt { gap: 6px; text-decoration: none; }
+.tab-bt .kj { color: var(--zona); }
