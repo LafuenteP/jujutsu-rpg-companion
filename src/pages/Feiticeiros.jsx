@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
+import { estiloRetrato } from '../lib/retrato'
 
 export default function Feiticeiros() {
   const { sessao, perfil, sair } = useSessao()
@@ -52,7 +53,7 @@ export default function Feiticeiros() {
             <i className="fita" aria-hidden="true" />
             <Link to={`/ficha/${p.id}`} className="cobre" aria-label={`Abrir ${p.nome}`} />
             <span className="miolo">
-              {p.dados?.retrato ? <img src={p.dados.retrato} alt="" /> : <b className="kj">{p.dados?.tecnica?.kj || '呪'}</b>}
+              {p.dados?.retrato ? <img src={p.dados.retrato} alt="" style={estiloRetrato(p.dados.retratoAjuste)} /> : <b className="kj">{p.dados?.tecnica?.kj || '呪'}</b>}
             </span>
             <span className="legenda">{p.nome}</span>
             <small>{[p.dados?.origem, p.dados?.tecnica?.nome].filter(Boolean).join(' · ') || (p.dados?.status === 'completo' ? '' : 'Em criação')}</small>

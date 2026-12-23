@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
+import { AJUSTE_PADRAO, estiloRetrato } from '../../lib/retrato'
 
 const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
 // condições que o jogador marca na mão. Sangrando acumula de 1 a 3 (Garra de Tigre).
@@ -195,29 +196,56 @@ function Estado({ d, pv, salvar }) {
 function Retrato({ d, salvar, nome }) {
   const inp = useRef(null)
   const [erro, setErro] = useState('')
+  const [ajustando, setAjustando] = useState(false)
+  const [aj, setAj] = useState({ ...AJUSTE_PADRAO, ...(d.retratoAjuste || {}) })
+  const arrasto = useRef(null)
+  useEffect(() => { if (!ajustando) setAj({ ...AJUSTE_PADRAO, ...(d.retratoAjuste || {}) }) }, [d.retratoAjuste, ajustando])
   const escolher = async (e) => {
     const f = e.target.files?.[0]; e.target.value = ''
     if (!f) return
-    try { setErro(''); salvar({ retrato: await reduzir(f) }) } catch { setErro('Não deu pra abrir essa imagem.') }
+    try { setErro(''); salvar({ retrato: await reduzir(f), retratoAjuste: AJUSTE_PADRAO }); setAjustando(true) } catch { setErro('Não deu pra abrir essa imagem.') }
   }
+  const guardar = (n) => { setAj(n); salvar({ retratoAjuste: n }) }
+  // arrastar a imagem dentro da foto (mouse ou dedo)
+  const desce = (e) => { if (!ajustando) return; e.currentTarget.setPointerCapture(e.pointerId); const r = e.currentTarget.getBoundingClientRect(); arrasto.current = { x: e.clientX, y: e.clientY, a: aj, w: r.width, h: r.height } }
+  const move = (e) => {
+    const g = arrasto.current; if (!g) return
+    const lim = (v) => Math.max(-80, Math.min(80, Math.round(v * 10) / 10))
+    setAj({ ...g.a, x: lim(g.a.x + ((e.clientX - g.x) / g.w) * 100 / g.a.z), y: lim(g.a.y + ((e.clientY - g.y) / g.h) * 100 / g.a.z) })
+  }
+  const sobe = () => { if (arrasto.current) { arrasto.current = null; salvar({ retratoAjuste: aj }) } }
   return (
-    <figure className={'fc-arte' + (d.retrato ? '' : ' vazia')}>
+    <figure className={'fc-arte' + (d.retrato ? '' : ' vazia') + (ajustando ? ' ajustando' : '')}>
       {/* foto colada com fita: moldura de papel, fundo em retícula e legenda */}
       <div className="foto">
-        <div className="miolo">
+        <div className="miolo" onPointerDown={desce} onPointerMove={move} onPointerUp={sobe} onPointerCancel={sobe}>
           {d.retrato
-            ? <img src={d.retrato} alt="" />
+            ? <img src={d.retrato} alt="" draggable="false" style={estiloRetrato(aj)} />
             : <span className="kj fundo" aria-hidden="true">{d.tecnica?.kj || '呪'}</span>}
         </div>
         <p className="legenda">{nome} · 1989</p>
         <i className="fita f1" aria-hidden="true" /><i className="fita f2" aria-hidden="true" />
       </div>
-      <figcaption>
-        <button className="btn mini" onClick={() => inp.current.click()}>{d.retrato ? 'Trocar imagem' : 'Pôr imagem do personagem'}</button>
-        {d.retrato && <button className="btn mini perigo" onClick={() => salvar({ retrato: null })}>Tirar</button>}
-        {erro && <span className="erro">{erro}</span>}
-        <input ref={inp} type="file" accept="image/*" hidden onChange={escolher} />
-      </figcaption>
+      {ajustando ? (
+        <figcaption className="ajuste">
+          <span className="mute pequeno">Arraste a imagem pra posicionar</span>
+          <label className="zoom">Zoom
+            <input type="range" min="0.6" max="2.5" step="0.05" value={aj.z} onChange={(e) => guardar({ ...aj, z: +e.target.value })} />
+          </label>
+          <span className="bts">
+            <button className="btn mini" onClick={() => guardar(AJUSTE_PADRAO)}>Centralizar</button>
+            <button className="btn mini pri" onClick={() => { salvar({ retratoAjuste: aj }); setAjustando(false) }}>Pronto</button>
+          </span>
+        </figcaption>
+      ) : (
+        <figcaption>
+          <button className="btn mini" onClick={() => inp.current.click()}>{d.retrato ? 'Trocar' : 'Pôr imagem do personagem'}</button>
+          {d.retrato && <button className="btn mini" onClick={() => setAjustando(true)}>Ajustar</button>}
+          {d.retrato && <button className="btn mini perigo" onClick={() => salvar({ retrato: null, retratoAjuste: null })}>Tirar</button>}
+          {erro && <span className="erro">{erro}</span>}
+        </figcaption>
+      )}
+      <input ref={inp} type="file" accept="image/*" hidden onChange={escolher} />
     </figure>
   )
 }
