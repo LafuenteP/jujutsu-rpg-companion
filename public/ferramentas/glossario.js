@@ -5,7 +5,7 @@
    elementos com o atributo data-glossario. Mouse em cima, foco ou toque mostram a explicação.
    Os termos vêm de /data/glossario.json. Conteúdo que muda (painéis) é marcado de novo sozinho. */
 (() => {
-  const COR = { condicao: '#ff5d73', zona: '#3ddc97', regra: '#f2b24a' }
+  const COR = { condicao: '#ff6b7a', zona: '#4fd6a0', regra: '#f0b44c' }
   const ROTULO = { condicao: 'Condição', zona: 'Zona', regra: 'Regra' }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
   const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')

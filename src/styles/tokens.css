@@ -1,0 +1,29 @@
+/* Identidade visual: fonte única das cores, espaços e formas do app.
+   Regra 60/30/10: tinta escura 60%, papel e cinzas 30%, vermelho 10%.
+   Guia completo no vault: Identidade visual/🎨 Guia de Identidade Visual.md */
+:root {
+  /* 60%: tinta de mangá */
+  --tinta: #0e0d10;        /* fundo da página */
+  --grafite: #18171b;      /* painéis, blocos */
+  --grafite-2: #211f24;    /* botão comum, tag */
+  --traco: #2c2a30;        /* linhas, bordas */
+  --traco-forte: #3d3a42;  /* bordas de campo e botão */
+  /* 30%: papel */
+  --papel: #ece6da;        /* texto principal */
+  --papel-2: #d4cdc0;      /* texto de bloco */
+  --cinza: #9a948c;        /* texto secundário */
+  /* 10%: destaque */
+  --vermelho: #e5262f;     /* uma cor de destaque por tela */
+  --sobre-vermelho: #1a0507;
+  --vermelho-fundo: #2a1012; /* fundo de item escolhido */
+  /* raro */
+  --energia: #3fd0ff;      /* EA, técnica ativa, Black Flash */
+  /* cores de regra (glossário e estados) */
+  --cond: #ff6b7a; --sobre-cond: #1f070a;
+  --zona: #4fd6a0;
+  --regra: #f0b44c;
+  --perigo: #ff8a8f;
+
+  /* nomes antigos, apontando pros novos (até trocar tudo) */
+  --bg: var(--tinta); --fg: var(--papel); --mute: var(--cinza); --acc: var(--vermelho);
+}
