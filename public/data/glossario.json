@@ -186,6 +186,22 @@
       "txt": "**1 ação:** você fica **em Guarda** e ganha **+2 nas suas defesas** até o seu próximo turno."
     },
     {
+      "nome": "Esquivar",
+      "cat": "regra",
+      "formas": [
+        "esquiv(ar|a|ou|ando|as|e)(?! afiada)"
+      ],
+      "txt": "**Defesa de graça** (não gasta ação): **速 Agilidade + Reflexos**. Serve contra **qualquer ataque**."
+    },
+    {
+      "nome": "Aparar",
+      "cat": "regra",
+      "formas": [
+        "apar(ar|a|ou|ando|e)"
+      ],
+      "txt": "**Defesa de graça** (não gasta ação): **力 Força + Luta** (ou **Armas**, com arma). Só contra ataque **corpo a corpo**."
+    },
+    {
       "nome": "Vantagem",
       "cat": "regra",
       "formas": [
