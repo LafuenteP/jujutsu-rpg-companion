@@ -342,7 +342,7 @@
      {
       "lv": 1,
       "name": "Pernas Longas",
-      "fx": "seus chutes **ignoram o Afastado**, igual às hastes: você chuta quem está Afastado de você sem precisar Encurtar."
+      "fx": "seus chutes **ignoram o Afastado**: você chuta quem está Afastado de você sem precisar se aproximar."
      },
      {
       "lv": 2,
