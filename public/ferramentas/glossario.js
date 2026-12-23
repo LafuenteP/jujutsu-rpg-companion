@@ -107,14 +107,16 @@
   // mouse e teclado
   document.addEventListener('pointerover', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse') mostrar(b) })
   document.addEventListener('pointerout', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) esconder() })
-  document.addEventListener('focusin', (e) => { const b = e.target.closest?.(ALVO); if (b) mostrar(b) })
+  // no toque o foco chega antes do clique: guarda a hora pra o clique não fechar o balão que acabou de abrir
+  let focoEm = 0
+  document.addEventListener('focusin', (e) => { const b = e.target.closest?.(ALVO); if (b) { focoEm = performance.now(); mostrar(b) } })
   document.addEventListener('focusout', (e) => { if (e.target.closest?.(ALVO)) esconder() })
   // toque: abre/fecha; tocar fora fecha
   document.addEventListener('click', (e) => {
     const b = e.target.closest?.(ALVO)
     // rótulo que já é um botão (ex.: ligar/desligar característica) continua funcionando normal
     if (b && !b.classList.contains('termo') && b.matches('button,a,input,[data-a]')) { esconder(); return }
-    if (b) { e.preventDefault(); e.stopPropagation(); aberto === b ? esconder() : mostrar(b); return }
+    if (b) { e.preventDefault(); e.stopPropagation(); if (aberto === b && performance.now() - focoEm > 400) esconder(); else mostrar(b); return }
     if (aberto) esconder()
   }, true)
   addEventListener('keydown', (e) => { if (e.key === 'Escape') esconder() })
