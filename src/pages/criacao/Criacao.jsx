@@ -152,36 +152,83 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
   )
 }
 
+// vídeos das habilidades (o build converte os GIFs de public/gifs em MP4 leves)
+let gifsCache = null
+const useGifs = () => {
+  const [g, setG] = useState(gifsCache)
+  useEffect(() => { if (!gifsCache) fetch('/gifs/gifs.json').then((r) => r.ok ? r.json() : {}).then((j) => { gifsCache = j || {}; setG(gifsCache) }).catch(() => setG({})) }, [])
+  return g || {}
+}
+const previa = (gifs, estilo, hab) => {
+  const g = gifs[estilo] || {}, f = (hab && g[hab]) || (!hab && g.estilo)
+  return f ? '/gifs/_video/' + encodeURI(f.replace(/\.gif$/i, '')) + '.previa.mp4' : null
+}
+const movimento = typeof matchMedia !== 'undefined' && !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function Video({ src, tocar = true, kj }) {
+  const ref = useRef(null)
+  const [erro, setErro] = useState(false)
+  useEffect(() => { const v = ref.current; if (!v) return; if (tocar && movimento) v.play().catch(() => {}); else v.pause() }, [tocar, src])
+  if (!src || erro) return <div className="sem-video kj" aria-hidden="true">{kj}</div>
+  return <video ref={ref} src={src} muted loop playsInline preload="metadata" disablePictureInPicture aria-hidden="true" onError={() => setErro(true)} />
+}
+
 function PassoEstilo({ d, salvar, estilos }) {
+  const gifs = useGifs()
+  const [sobre, setSobre] = useState(null)
+  const detalhe = useRef(null)
   if (!estilos) return <p className="mute">Carregando estilos…</p>
   const st = estilos.find((s) => s.name === d.estilo?.nome)
+  const escolherEstilo = (s) => {
+    salvar({ estilo: { nome: s.name, kj: s.kj, caminho: null } })
+    setTimeout(() => detalhe.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+  }
+  const escolherCaminho = (c, i) => { const n = c.nodes.find((x) => x.lv === 1); salvar({ estilo: { ...d.estilo, caminho: i, habilidade: n?.name, caminhoNome: c.name } }) }
   return (
     <>
-      <p className="mute">Escolha 1 estilo e a habilidade de <b>nível 1</b> de um dos três caminhos. Os outros caminhos podem ser aprendidos depois com Pontos de Treino.</p>
-      <div className="estilos" role="radiogroup" aria-label="Estilo de luta">
-        {estilos.map((s) => (
-          <button key={s.name} type="button" role="radio" aria-checked={s.name === d.estilo?.nome} className={'estilo' + (s.name === d.estilo?.nome ? ' on' : '')}
-            onClick={() => salvar({ estilo: { nome: s.name, kj: s.kj, caminho: null } })}>
-            <b className="kj">{s.kj}</b><span>{s.name}</span>
-          </button>
-        ))}
+      <p className="mute">Escolha 1 estilo e a habilidade de <b>nível 1</b> de um dos três caminhos. Os outros caminhos dá pra aprender depois, com Pontos de Treino.</p>
+      <div className="estilos2" role="radiogroup" aria-label="Estilo de luta">
+        {estilos.map((s) => {
+          const on = s.name === d.estilo?.nome
+          return (
+            <button key={s.name} type="button" role="radio" aria-checked={on} className={'estilo2' + (on ? ' on' : '')}
+              onClick={() => escolherEstilo(s)} onMouseEnter={() => setSobre(s.name)} onMouseLeave={() => setSobre(null)} onFocus={() => setSobre(s.name)} onBlur={() => setSobre(null)}>
+              <span className="midia"><Video src={previa(gifs, s.name)} tocar={on || sobre === s.name} kj={s.kj} /></span>
+              <b className="kj marca">{s.kj}</b>
+              <span className="nm">{s.name}</span>
+              <span className="cc">{s.concept}</span>
+            </button>
+          )
+        })}
       </div>
-      {st && <>
-        <h2 className="sub">{st.concept}</h2>
-        <div className="caminhos" role="radiogroup" aria-label="Habilidade de nível 1">
-          {st.paths.map((c, i) => {
-            const n = c.nodes.find((x) => x.lv === 1)
-            return (
-              <button key={c.name} type="button" role="radio" aria-checked={d.estilo.caminho === i} className={'caminho c' + i + (d.estilo.caminho === i ? ' on' : '')}
-                onClick={() => salvar({ estilo: { ...d.estilo, caminho: i, habilidade: n?.name, caminhoNome: c.name } })}>
-                <span className="cn">{c.name}</span>
-                <strong>{n?.name}</strong>
-                <span className="fx" data-glossario dangerouslySetInnerHTML={{ __html: md(n?.fx) }} />
-              </button>
-            )
-          })}
+
+      {st && (
+        <div className="detalhe" ref={detalhe}>
+          <div className="faixa-estilo">
+            <b className="kj">{st.kj}</b>
+            <div><h2>{st.name}</h2><p className="mute">{st.concept}{st.per ? ` · Perícia: ${st.per}` : ''}</p></div>
+          </div>
+          <p className="sub">Escolha o caminho e a sua primeira habilidade:</p>
+          <div className="caminhos2" role="radiogroup" aria-label="Habilidade de nível 1">
+            {st.paths.map((c, i) => {
+              const n = c.nodes.find((x) => x.lv === 1), on = d.estilo.caminho === i
+              return (
+                <div key={c.name} className={'caminho2 c' + i + (on ? ' on' : '')} onClick={() => escolherCaminho(c, i)}>
+                  <div className="midia"><Video src={previa(gifs, st.name, n?.name)} kj={st.kj} /></div>
+                  <div className="corpo">
+                    <span className="cn">{c.name}</span>
+                    <strong>{n?.name}</strong>
+                    <p className="fx" data-glossario dangerouslySetInnerHTML={{ __html: md(n?.fx) }} />
+                    <button type="button" role="radio" aria-checked={on} className={'btn ' + (on ? 'pri' : '')} onClick={(e) => { e.stopPropagation(); escolherCaminho(c, i) }}>
+                      {on ? '✓ Escolhida' : 'Escolher esta'}
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
-      </>}
+      )}
     </>
   )
 }
