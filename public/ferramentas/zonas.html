@@ -299,7 +299,8 @@ const def=()=>({zones:[
  {id:1,zone:1,lado:'inimigo',seed:7,campos:[{r:'Nome',v:'Professor (exemplo)',ok:false},{r:'Título',v:'O silencioso',ok:false},{r:'Grau',v:'1º Grau',ok:false},{r:'Frase',v:'Conte os passos. Sempre.',ok:false},{r:'Técnica inata',v:'Escreva aqui a técnica',ok:false},{r:'Sobre',v:'Professor do Colégio Jujutsu de Tóquio. Fala pouco e conta os passos em voz baixa.',ok:false}]}
 ]});
 let S=def(),show=false;
-const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Caído','伏']];
+// [nome, kanji, duração em rodadas, 'pilha' = acumula de 1 a 3 (Garra de Tigre)]
+const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血',0,'pilha'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Caído','伏']];
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];
@@ -644,7 +645,7 @@ function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.
   const idx=S.zones.findIndex(q=>q.id===t.zone),lados=[S.zones[idx-1],S.zones[idx+1]].filter(Boolean);
   const rel=(tipo,o)=>S.rel.some(l=>l.tipo===tipo&&((l.a===t.id&&l.b===o.id)||(tipo==='afastado'&&l.a===o.id&&l.b===t.id)));
   $('menu').innerHTML=`<h3>${esc(nomeTok(t))}</h3>
-    <div class="sec">Condições</div><div class="gr">${CONDS.map(([c,k,d])=>`<button data-m="cond" data-c="${c}" aria-pressed="${!!t.cond[c]}" data-termo="${c}"><b>${k}</b>${c}${d?` (${d})`:''}</button>`).join('')}</div>
+    <div class="sec">Condições</div><div class="gr">${CONDS.map(([c,k,d])=>`<button data-m="cond" data-c="${c}" aria-pressed="${!!t.cond[c]}" data-termo="${c}"><b>${k}</b>${c}${d?` (${d})`:''}${CONDS.find(x=>x[0]===c)[3]&&t.cond[c]?` ${t.cond[c]}`:''}</button>`).join('')}</div>
     <div class="sec">Afastar de</div><div class="gr">${vizinhos.length?vizinhos.map(o=>`<button data-m="afs" data-o="${o.id}" aria-pressed="${rel('afastado',o)}"><b>離</b>${esc(nomeTok(o))}</button>`).join(''):'<span class="nada">Ninguém na mesma zona.</span>'}</div>
     <div class="sec">Agarrar</div><div class="gr">${vizinhos.length?vizinhos.map(o=>`<button data-m="agr" data-o="${o.id}" aria-pressed="${rel('agarrado',o)}"><b>掴</b>${esc(nomeTok(o))}</button>`).join(''):'<span class="nada">Ninguém na mesma zona.</span>'}</div>
     ${z?`<div class="sec">Empurrão (empurrado)</div><div class="gr">${lados.map(q=>`<button data-m="emp" data-z="${q.id}">→ Mover pra ${esc(q.name)}</button>`).join('')}
@@ -659,7 +660,9 @@ const fecharMenu=()=>{$('menu').hidden=true;menuTok=null};
 $('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto||0)<450)return; // o dedo que abriu o menu não aperta nada
   const b=e.target.closest('button[data-m]');if(!b)return;const t=S.tokens.find(q=>q.id===menuTok);if(!t)return fecharMenu();
   const m=b.dataset.m,o=+b.dataset.o,r=$('menu').getBoundingClientRect();
-  if(m==='cond'){const c=b.dataset.c,d=(CONDS.find(x=>x[0]===c)||[])[2];if(t.cond[c])delete t.cond[c];else t.cond[c]=d||true}
+  if(m==='cond'){const c=b.dataset.c,cd=CONDS.find(x=>x[0]===c)||[],d=cd[2];
+    if(cd[3]==='pilha'){const v=(+t.cond[c]||0)+1;if(v>3)delete t.cond[c];else t.cond[c]=v} // Sangrando: 1 → 2 → 3 → sai
+    else if(t.cond[c])delete t.cond[c];else t.cond[c]=d||true}
   if(m==='afs'){const i=S.rel.findIndex(l=>l.tipo==='afastado'&&((l.a===t.id&&l.b===o)||(l.a===o&&l.b===t.id)));if(i>=0)S.rel.splice(i,1);else S.rel.push({tipo:'afastado',a:t.id,b:o,r:1})}
   if(m==='agr'){const i=S.rel.findIndex(l=>l.tipo==='agarrado'&&l.a===t.id&&l.b===o);if(i>=0)S.rel.splice(i,1);else S.rel.push({tipo:'agarrado',a:t.id,b:o})}
   if(m==='emp'){fecharMenu();mover(t,+b.dataset.z,true);aviso(`<b>Empurrão:</b> ${esc(nomeTok(t))} foi jogado pra ${esc(zonaDe(+b.dataset.z).name)}.`);return}
@@ -678,7 +681,7 @@ $('placa').addEventListener('click',e=>{const m=e.target.closest('.mais');if(!m)
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b)return;fecharMenu();ficha(+b.dataset.l)});
 // rodada: Zonzo (e outras com tempo) e Afastado contam
 $('rodada').addEventListener('click',()=>{S.rodada=(S.rodada||1)+1;
-  S.tokens.forEach(t=>Object.keys(t.cond||{}).forEach(c=>{if(typeof t.cond[c]==='number'){t.cond[c]--;if(t.cond[c]<=0)delete t.cond[c]}}));
+  S.tokens.forEach(t=>Object.keys(t.cond||{}).forEach(c=>{if(typeof t.cond[c]==='number'&&(CONDS.find(x=>x[0]===c)||[])[3]!=='pilha'){t.cond[c]--;if(t.cond[c]<=0)delete t.cond[c]}}));
   S.rel=S.rel.filter(l=>l.tipo!=='afastado'||(--l.r)>0);
   $('rn').textContent=S.rodada;save();stage();aviso(`Rodada <b>${S.rodada}</b>. Zonzo e Afastado foram atualizados.`)});
 

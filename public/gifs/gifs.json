@@ -2,7 +2,7 @@
   "_como_usar": "Coloque os GIFs nesta pasta (public/gifs) e escreva o nome do arquivo aqui. 'estilo' = fundo do estilo. Nome de habilidade = fundo quando ela é selecionada. Vazio = sem GIF (aparecem os raios).",
   "Boxe": {
     "estilo": "",
-    "Afundar a Mão": "SocoPesado.gif",
+    "Afundar a Mão": "gifSocoPesado.gif",
     "Faro de Sangue": "FaroDeSangue.gif",
     "Esquiva Afiada": "Esquivo.gif",
     "Isca": "isca.gif",
@@ -11,74 +11,74 @@
   },
   "Karatê": {
     "estilo": "",
-    "Ikken Hissatsu": "",
+    "Ikken Hissatsu": "karate1.gif",
     "Zanshin": "",
-    "Corpo Condicionado": "",
+    "Corpo Condicionado": "karate2.gif",
     "Osu!": "",
-    "Respiração Sanchin": "",
+    "Respiração Sanchin": "karate3.gif",
     "Tensho": ""
   },
   "Judô": {
     "estilo": "",
-    "Tomoe Nage": "",
+    "Tomoe Nage": "judo1.gif",
     "Uchi Mata": "",
-    "Osaekomi": "",
+    "Osaekomi": "judo2.gif",
     "Shime-waza (estrangulamento)": "",
-    "Kuzushi": "",
+    "Kuzushi": "judo3.gif",
     "Kaeshi": ""
   },
   "Sumô": {
     "estilo": "",
-    "Tsuppari": "",
+    "Tsuppari": "sumo1.gif",
     "Oshidashi": "",
-    "Mawashi": "",
+    "Mawashi": "sumo2.gif",
     "Dois Braços": "",
-    "Corpo de Rikishi": "",
+    "Corpo de Rikishi": "sumo3.gif",
     "Montanha": ""
   },
   "Kung Fu": {
     "estilo": "",
-    "Garra de Tigre": "",
+    "Garra de Tigre": "kungfu1.gif",
     "Salto do Tigre": "",
-    "Gancho do Louva-a-deus": "",
+    "Gancho do Louva-a-deus": "kungfu2.gif",
     "Pontos Fracos": "",
-    "Passos Cambaleantes": "",
+    "Passos Cambaleantes": "kungfu3.gif",
     "Imprevisível": ""
   },
   "Taekwondo": {
     "estilo": "",
-    "Bate e Sai": "",
+    "Bate e Sai": "taekwondo1.gif",
     "Giro de 360": "",
-    "Tempo de Reação": "",
+    "Tempo de Reação": "taekwondo2.gif",
     "Chute Duplo": "",
-    "Pernas Longas": "",
+    "Pernas Longas": "taekwondo3.gif",
     "Muralha de Chutes": ""
   },
   "Lâminas": {
     "estilo": "",
-    "Saque Relâmpago": "",
+    "Saque Relâmpago": "iaijutsu1.gif",
     "Nōtō (embainhar)": "",
-    "Kamae (postura)": "",
+    "Kamae (postura)": "laminas2.gif",
     "Desarmar": "",
-    "Duas Lâminas": "",
+    "Duas Lâminas": "laminas3.gif",
     "Guarda Cruzada": ""
   },
   "Hastes": {
     "estilo": "",
-    "Ponta da Lança": "",
+    "Ponta da Lança": "hastes1.gif",
     "Empalar": "",
-    "Alavanca": "",
+    "Alavanca": "hastes2.gif",
     "Golpe nas Juntas": "",
-    "Arco da Naginata": "",
+    "Arco da Naginata": "hastes3.gif",
     "Corte Baixo": ""
   },
   "Arremesso": {
     "estilo": "",
-    "Ponto Cego": "",
+    "Ponto Cego": "arremessavel1.gif",
     "Kunai no Olho": "",
-    "Abrir a Blitz": "",
+    "Abrir a Blitz": "arremessavel2.gif",
     "Fogo de Supressão": "",
-    "Retorno": "",
+    "Retorno": "arremessavel3.gif",
     "Detonar": ""
   }
 }

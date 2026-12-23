@@ -1,1 +1,533 @@
-[{"name": "Boxe", "kj": "拳", "concept": "Pés leves, guarda alta, combinações rápidas.", "per": "Luta", "paths": [{"icon": "🥊", "name": "Pugilista", "desc": "Força, pressão e nocaute.", "nodes": [{"lv": 1, "name": "Afundar a Mão", "fx": "uma vez por turno, quando um soco seu acertar, o dano usa o **dado maior** (no lugar do menor), e o alvo **não pode usar Revestir** contra esse golpe."}, {"lv": 2, "name": "Faro de Sangue", "fx": "seus socos ganham **+1 pra acertar alvos Feridos**. Quando um soco seu deixa um alvo **Ferido**, ele fica **Zonzo** por 2 rodadas."}]}, {"icon": "🛡️", "name": "Guarda Baixa", "desc": "Contra-ataque e provocação.", "nodes": [{"lv": 1, "name": "Esquiva Afiada", "fx": "você **Esquiva** (速 Agilidade + Reflexos) com **vantagem**."}, {"lv": 2, "name": "Isca", "fx": "quando for atacado corpo a corpo, você pode **não defender**. Se o ataque **não passar do seu Valor de Isca**, ele erra e você dá um **soco de graça** com o **dado maior** no dano. Se passar, você leva o golpe sem defesa. **Valor de Isca = metade da soma das faces de Agilidade e Reflexos** (d6 + d6 = 6; d8 + d6 = 7; d8 + d8 = 8). Anote na ficha."}]}, {"icon": "🌀", "name": "Peek-a-boo", "desc": "Esquiva rítmica e agressão por dentro.", "nodes": [{"lv": 1, "name": "Pêndulo", "fx": "cada esquiva bem-sucedida te dá **+1 no próximo ataque**, acumulando até +2, até o fim do seu próximo turno."}, {"lv": 2, "name": "Dempsey Roll", "fx": "Passiva. cada soco **seguido** que acerta o mesmo alvo soma **+1 de dano acumulativo** (2º soco +1, 3º +2, 4º +3...), **sem limite**. A sequência continua entre turnos e **zera** se você errar, trocar de alvo ou a cena acabar."}]}]}, {"name": "Karatê", "kj": "空", "concept": "A mão vazia. Disciplina, precisão e um golpe que decide a luta.", "per": "Luta", "paths": [{"icon": "🎯", "name": "Shotokan", "desc": "Distância, golpes lineares e o golpe único que decide tudo.", "nodes": [{"lv": 1, "name": "Ikken Hissatsu", "fx": "\"um golpe, uma vitória\". se for o **único ataque do seu turno**, o ataque tem **vantagem**, e o dano usa o **dado maior** (no lugar do menor). É precisão, não força bruta."}, {"lv": 2, "name": "Zanshin", "fx": "quando o Ikken Hissatsu **acerta**, você escolhe: o alvo fica **No chão** ou é **empurrado pra uma zona vizinha**. Quando **erra**, você ganha **+2 na próxima defesa** (você nunca baixa a guarda)."}]}, {"icon": "🪨", "name": "Kyokushin", "desc": "Contato pleno. Apanhar, aguentar e devolver.", "nodes": [{"lv": 1, "name": "Corpo Condicionado", "fx": "Passiva. todo golpe corpo a corpo que você recebe causa **−1 de dano**, sem gastar EA."}, {"lv": 2, "name": "Osu!", "fx": "Passiva. enquanto estiver **Ferido**, a redução do Corpo Condicionado sobe pra **−2**, e seus socos e chutes ganham **+1 de dano**."}]}, {"icon": "☯️", "name": "Goju-ryu", "desc": "Duro e suave. Respiração, defesa curta e energia no contra-ataque.", "nodes": [{"lv": 1, "name": "Respiração Sanchin", "fx": "enquanto estiver em **Guarda**, você **não pode ser derrubado nem empurrado** e ganha **+1 a mais pra Aparar** (+3 no total)."}, {"lv": 2, "name": "Tensho", "fx": "quando você **Apara com sucesso**, seu próximo ataque contra esse inimigo (até o fim do seu próximo turno) é um **golpe reforçado de graça**: +1d4 de dano e Dado Negro, **sem gastar EA**."}]}]}, {"name": "Judô", "kj": "柔", "concept": "O caminho suave. Usar a força do outro contra ele.", "per": "Luta", "paths": [{"icon": "🌪️", "name": "Nage-waza (projeção)", "desc": "Usar o impulso do inimigo e transformar uma queda em duas.", "nodes": [{"lv": 1, "name": "Tomoe Nage", "fx": "uma vez por rodada, quando um inimigo **entra na sua zona**, você pode tentar **Derrubar** esse inimigo **sem gastar ação**, usando o impulso dele. Você **rola normalmente** contra a defesa dele."}, {"lv": 2, "name": "Uchi Mata", "fx": "quando você derruba um alvo, pode **jogá-lo contra outro inimigo** na mesma zona: **os dois ficam No chão** e os dois sofrem o **dado menor** da sua rolagem como dano."}]}, {"icon": "🔒", "name": "Katame-waza (imobilização)", "desc": "Agarrar, prender e apertar até acabar.", "nodes": [{"lv": 1, "name": "Osaekomi", "fx": "quem tenta se soltar do seu agarrão rola com **−2**, e você pode **Andar arrastando** o alvo Agarrado."}, {"lv": 2, "name": "Shime-waza (estrangulamento)", "fx": "no começo do seu turno, um alvo **Agarrado** por você perde **1d4 PV**. Se ele estiver **Ferido**, também fica **Atordoado**."}]}, {"icon": "🔄", "name": "Kaeshi-waza (contra-ataque)", "desc": "Esperar o golpe e devolvê-lo.", "nodes": [{"lv": 1, "name": "Kuzushi", "fx": "quando você **Apara com sucesso** um ataque corpo a corpo, o atacante fica **No chão**."}, {"lv": 2, "name": "Kaeshi", "fx": "quando você **Apara com sucesso**, o atacante também **sofre o dano do próprio golpe**: o **dado menor** do ataque dele (sem somar nada)."}]}]}, {"name": "Sumô", "kj": "相", "concept": "Peso, base e impacto. Ninguém tira um rikishi do lugar.", "per": "Luta", "paths": [{"icon": "👐", "name": "Oshi-zumō (empurrar)", "desc": "Mãos abertas, pressão pra frente, ninguém fica parado na sua frente.", "nodes": [{"lv": 1, "name": "Tsuppari", "fx": "quando um golpe desarmado seu acerta, você pode **empurrar o alvo pra uma zona vizinha**, além do dano."}, {"lv": 2, "name": "Oshidashi", "fx": "quando você empurra um alvo, pode **ir junto** (Andar sem gastar ação). Vale a regra de **Empurrão** (mover, prensar na parede ou jogar pela borda)"}]}, {"icon": "🎗️", "name": "Yotsu-zumō (o cinto)", "desc": "Agarrar pelo cinto e não soltar mais.", "nodes": [{"lv": 1, "name": "Mawashi", "fx": "seus agarrões **causam dano** como um soco (**dado menor + metade da Força**), além de deixar o alvo Agarrado. Dá pra **reforçar** (+1d4 e Dado Negro)."}, {"lv": 2, "name": "Dois Braços", "fx": "você pode manter **dois inimigos Agarrados ao mesmo tempo**, um em cada braço."}]}, {"icon": "🏔️", "name": "Rikishi (o corpo)", "desc": "O tanque. Um corpo que é muralha pros aliados.", "nodes": [{"lv": 1, "name": "Corpo de Rikishi", "fx": "+4 PV máximos**."}, {"lv": 2, "name": "Montanha", "fx": "se você **não andou** no seu turno, até o seu próximo turno ninguém te **derruba, empurra nem agarra**, e os aliados na sua zona ganham **+1 nas defesas contra ataques à distância**."}]}]}, {"name": "Kung Fu", "kj": "武", "concept": "Estilos inspirados em animais e em mestres excêntricos. Fluidez e imprevisibilidade.", "per": "Luta", "paths": [{"icon": "🐯", "name": "Tigre", "desc": "Força bruta e garras que rasgam.", "nodes": [{"lv": 1, "name": "Garra de Tigre", "fx": "quando seu golpe desarmado acerta um alvo **Ferido**, ele também fica **Sangrando**."}, {"lv": 2, "name": "Salto do Tigre", "fx": "se você estiver numa zona com **Borda alta** ou **Paredes**, pode usar o impulso pra **saltar na zona vizinha e atacar desarmado** com **1 ação só**. Esse ataque tem **vantagem**. Uma vez por turno"}]}, {"icon": "🦗", "name": "Louva-a-deus", "desc": "Prender os braços do inimigo e bater onde ele não pode se defender.", "nodes": [{"lv": 1, "name": "Gancho do Louva-a-deus", "fx": "você pode **Aparar com 速 Agilidade + Luta**. Quando apara com sucesso, o atacante fica **Agarrado** por você."}, {"lv": 2, "name": "Pontos Fracos", "fx": "seus ataques contra um alvo **Agarrado** por você têm **vantagem**."}]}, {"icon": "🍶", "name": "Bêbado (Zui Quan)", "desc": "Cambaleante, imprevisível e impossível de ler.", "nodes": [{"lv": 1, "name": "Passos Cambaleantes", "fx": "a **Blitz** não funciona contra você, e estar **No chão** não te dá −2 nas defesas."}, {"lv": 2, "name": "Imprevisível", "fx": "no começo do seu turno, role **1d4**. Com 1 ou 2, você ganha **+1 nos ataques**. Com 3 ou 4, ganha **+1 nas defesas**. Dura até o seu próximo turno."}]}]}, {"name": "Taekwondo", "kj": "脚", "concept": "O caminho dos pés. Chutes altos, giros e mobilidade.", "per": "Luta", "paths": [{"icon": "🌀", "name": "Dollyo (giros)", "desc": "Bater e sair. Ninguém consegue segurar quem não fica parado.", "nodes": [{"lv": 1, "name": "Bate e Sai", "fx": "quando um chute seu acerta, você pode **Andar pra uma zona vizinha sem gastar ação**."}, {"lv": 2, "name": "Giro de 360", "fx": "ataque de **2 ações** contra **todos os inimigos na sua zona**. Você rola uma vez, e cada um defende. Dano: **dado menor + metade da Agilidade**."}]}, {"icon": "⚡", "name": "Competição", "desc": "Velocidade de quem treinou pra marcar ponto antes do outro piscar.", "nodes": [{"lv": 1, "name": "Tempo de Reação", "fx": "sua iniciativa tem **vantagem**, e no **primeiro turno de cada combate** você tem **4 ações**."}, {"lv": 2, "name": "Chute Duplo", "fx": "uma vez por turno, quando um chute seu acerta, você pode **chutar outro inimigo da mesma zona sem gastar ação**, com **desvantagem**."}]}, {"icon": "🦵", "name": "Distância", "desc": "Os pés alcançam mais longe que os punhos. Quem quer chegar perto paga por isso.", "nodes": [{"lv": 1, "name": "Pernas Longas", "fx": "quando seu chute acerta, o alvo fica **Afastado** de você"}, {"lv": 2, "name": "Muralha de Chutes", "fx": "uma vez por rodada, quando um inimigo **Afastado** de você gasta a ação pra **Encurtar**, você **chuta ele de graça** no caminho."}]}]}, {"name": "Lâminas", "kj": "刀", "concept": "Facas, tantō, katana, nodachi. O fio decide a luta.", "per": "Armas", "paths": [{"icon": "⚡", "name": "Iaijutsu (o saque)", "desc": "A luta acaba no momento em que a lâmina sai da bainha.", "nodes": [{"lv": 1, "name": "Saque Relâmpago", "fx": "sacar e atacar são **uma ação só**. Se a lâmina estava **embainhada** no começo do seu turno, esse ataque tem **vantagem**."}, {"lv": 2, "name": "Nōtō (embainhar)", "fx": "embainhar a lâmina **não gasta ação** (normalmente custa 1 ação, como Interagir), e o ataque do Saque Relâmpago que acerta deixa o alvo **Sangrando**."}]}, {"icon": "🗡️", "name": "Kenjutsu (esgrima)", "desc": "A esgrima clássica das escolas de espada. Postura e técnica.", "nodes": [{"lv": 1, "name": "Kamae (postura)", "fx": "no começo do seu turno, escolha uma postura até o próximo turno: **Jōdan** (+1 de dano com lâmina) ou **Chūdan** (+1 pra Aparar com lâmina)."}, {"lv": 2, "name": "Desarmar", "fx": "quando seu ataque com lâmina acerta, você pode, **no lugar do dano**, fazer a arma do alvo **cair** na zona. Pegar de volta custa 1 ação (Interagir)."}]}, {"icon": "⚔️", "name": "Nitōryū (duas lâminas)", "desc": "Uma lâmina em cada mão. Ataque e defesa ao mesmo tempo.", "nodes": [{"lv": 1, "name": "Duas Lâminas", "fx": "com uma lâmina **Leve** em cada mão, uma vez por turno, depois de atacar com uma, você ataca com a outra **sem gastar ação** (o dano usa o dado menor)."}, {"lv": 2, "name": "Guarda Cruzada", "fx": "com duas lâminas, sua **Guarda** dá **+3** nas defesas (no lugar de +2), e você pode **Aparar ataques à distância**."}]}]}, {"name": "Hastes", "kj": "棒", "concept": "Bō, yari, naginata. Quem controla a distância controla a luta.", "per": "Armas", "paths": [{"icon": "🔱", "name": "Yari (lança)", "desc": "A ponta chega antes de tudo. Ninguém se aproxima sem permissão.", "nodes": [{"lv": 1, "name": "Ponta da Lança", "fx": "quando seu ataque com a haste acerta, o alvo fica **Afastado** de você."}, {"lv": 2, "name": "Empalar", "fx": "quando seu ataque com a haste acerta um alvo que está **Afastado** de você, ele também fica **Sangrando**."}]}, {"icon": "🪵", "name": "Bō (bastão)", "desc": "Sem fio, só controle. Alavanca e equilíbrio.", "nodes": [{"lv": 1, "name": "Alavanca", "fx": "quando seu ataque com o bō acerta, além do dano, o alvo faz o **teste de zona Instável** (速 Agilidade + Acrobacia, Normal 7), **mesmo que a zona não seja Instável**. Se falhar, fica **No chão**. Se a zona **for** Instável, o teste tem desvantagem"}, {"lv": 2, "name": "Golpe nas Juntas", "fx": "quando você acerta um alvo **No chão**, ele também fica **Lento**."}]}, {"icon": "🌙", "name": "Naginata (lâmina longa)", "desc": "Cortes em arco que pegam mais de um inimigo.", "nodes": [{"lv": 1, "name": "Arco da Naginata", "fx": "uma vez por turno, quando seu ataque acerta, **um segundo inimigo da mesma zona** também precisa se defender do **mesmo resultado** da sua rolagem. Se falhar, sofre só o **dado menor** (sem somar nada)."}, {"lv": 2, "name": "Corte Baixo", "fx": "quando seu ataque com a naginata acerta, você pode cortar as pernas: o alvo fica **Lento**."}]}]}, {"name": "Arremesso", "kj": "投", "concept": "Kunai, shuriken, facas, pregos. Acertar antes de ser alcançado.", "per": "Pontaria", "paths": [{"icon": "🌑", "name": "Sombra (o ponto cego)", "desc": "Atacar de onde ninguém vê.", "nodes": [{"lv": 1, "name": "Ponto Cego", "fx": "seus arremessos feitos de uma zona **Escura** ou com **Cobertura** têm **vantagem**"}, {"lv": 2, "name": "Kunai no Olho", "fx": "quando seu arremesso acerta um alvo **Ferido**, ele fica **Cego** até o fim do seu próximo turno."}]}, {"icon": "🎯", "name": "Apoio (abrir caminho pro grupo)", "desc": "O arremessador não precisa derrubar ninguém: ele prepara a luta pros outros.", "nodes": [{"lv": 1, "name": "Abrir a Blitz", "fx": "seus arremessos **contam pra Blitz mesmo quando erram**. Um arremesso seu já deixa o alvo com −2 pros próximos atacantes"}, {"lv": 2, "name": "Fogo de Supressão", "fx": "1 ação. Escolha um inimigo que você consegue ver. Até o seu próximo turno, se ele **Andar** ou **Encurtar**, você faz um **arremesso de graça** contra ele."}]}, {"icon": "呪", "name": "Lâmina Viva (energia no projétil)", "desc": "Arremessos carregados de energia amaldiçoada.", "nodes": [{"lv": 1, "name": "Retorno", "fx": "seus arremessos **reforçados voltam pra sua mão**. Você nunca fica sem a arma e não precisa sacar de novo."}, {"lv": 2, "name": "Detonar", "fx": "uma vez por turno, quando um arremesso reforçado acerta, gaste **+1 EA** pra ele explodir: o alvo fica **Surdo** até o fim do seu próximo turno e é **empurrado** (regra de Empurrão: mover, prensar ou jogar pela borda)"}]}]}]
+[
+ {
+  "name": "Boxe",
+  "kj": "拳",
+  "concept": "Pés leves, guarda alta, combinações rápidas.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "🥊",
+    "name": "Pugilista",
+    "desc": "Força, pressão e nocaute.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Afundar a Mão",
+      "fx": "uma vez por turno, quando um soco seu acertar, o dano usa o **dado maior** (no lugar do menor), e o alvo **não pode usar Revestir** contra esse golpe."
+     },
+     {
+      "lv": 2,
+      "name": "Faro de Sangue",
+      "fx": "seus socos ganham **+1 pra acertar alvos Feridos**. Quando um soco seu deixa um alvo **Ferido**, ele fica **Zonzo** por 2 rodadas."
+     }
+    ]
+   },
+   {
+    "icon": "🛡️",
+    "name": "Guarda Baixa",
+    "desc": "Contra-ataque e provocação.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Esquiva Afiada",
+      "fx": "você **Esquiva** (速 Agilidade + Reflexos) com **vantagem**."
+     },
+     {
+      "lv": 2,
+      "name": "Isca",
+      "fx": "quando for atacado corpo a corpo, você pode **não defender**. Se o ataque **não passar do seu Valor de Isca**, ele erra e você dá um **soco de graça** com o **dado maior** no dano. Se passar, você leva o golpe sem defesa. **Valor de Isca = metade da soma das faces de Agilidade e Reflexos** (d6 + d6 = 6; d8 + d6 = 7; d8 + d8 = 8). Anote na ficha."
+     }
+    ]
+   },
+   {
+    "icon": "🌀",
+    "name": "Peek-a-boo",
+    "desc": "Esquiva rítmica e agressão por dentro.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Pêndulo",
+      "fx": "cada esquiva bem-sucedida te dá **+1 no próximo ataque**, acumulando até +2, até o fim do seu próximo turno."
+     },
+     {
+      "lv": 2,
+      "name": "Dempsey Roll",
+      "fx": "Passiva. cada soco **seguido** que acerta o mesmo alvo soma **+1 de dano acumulativo** (2º soco +1, 3º +2, 4º +3...), **sem limite**. A sequência continua entre turnos e **zera** se você errar, trocar de alvo ou a cena acabar."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Karatê",
+  "kj": "空",
+  "concept": "A mão vazia. Disciplina, precisão e um golpe que decide a luta.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "🎯",
+    "name": "Shotokan",
+    "desc": "Distância, golpes lineares e o golpe único que decide tudo.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Ikken Hissatsu",
+      "fx": "\"um golpe, uma vitória\". se for o **único ataque do seu turno**, o ataque tem **vantagem**, e o dano usa o **dado maior** (no lugar do menor). É precisão, não força bruta."
+     },
+     {
+      "lv": 2,
+      "name": "Zanshin",
+      "fx": "quando o Ikken Hissatsu **acerta**, você escolhe: o alvo fica **No chão** ou é **empurrado pra uma zona vizinha**. Quando **erra**, você ganha **+2 na próxima defesa** (você nunca baixa a guarda)."
+     }
+    ]
+   },
+   {
+    "icon": "🪨",
+    "name": "Kyokushin",
+    "desc": "Contato pleno. Apanhar, aguentar e devolver.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Corpo Condicionado",
+      "fx": "Passiva. todo golpe corpo a corpo que você recebe causa **−1 de dano**, sem gastar EA."
+     },
+     {
+      "lv": 2,
+      "name": "Osu!",
+      "fx": "Passiva. enquanto estiver **Ferido**, a redução do Corpo Condicionado sobe pra **−2**, e seus socos e chutes ganham **+1 de dano**."
+     }
+    ]
+   },
+   {
+    "icon": "☯️",
+    "name": "Goju-ryu",
+    "desc": "Duro e suave. Respiração, defesa curta e energia no contra-ataque.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Respiração Sanchin",
+      "fx": "enquanto estiver em **Guarda**, você **não pode ser derrubado nem empurrado** e ganha **+1 a mais pra Aparar** (+3 no total)."
+     },
+     {
+      "lv": 2,
+      "name": "Tensho",
+      "fx": "quando você **Apara com sucesso**, seu próximo ataque contra esse inimigo (até o fim do seu próximo turno) é um **golpe reforçado de graça**: +1d4 de dano e Dado Negro, **sem gastar EA**."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Judô",
+  "kj": "柔",
+  "concept": "O caminho suave. Usar a força do outro contra ele.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "🌪️",
+    "name": "Nage-waza (projeção)",
+    "desc": "Usar o impulso do inimigo e transformar uma queda em duas.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Tomoe Nage",
+      "fx": "uma vez por rodada, quando um inimigo **entra na sua zona**, você pode tentar **Derrubar** esse inimigo **sem gastar ação**, usando o impulso dele. Você **rola normalmente** contra a defesa dele."
+     },
+     {
+      "lv": 2,
+      "name": "Uchi Mata",
+      "fx": "quando você derruba um alvo, pode **jogá-lo contra outro inimigo** na mesma zona: **os dois ficam No chão** e os dois sofrem o **dado menor** da sua rolagem como dano."
+     }
+    ]
+   },
+   {
+    "icon": "🔒",
+    "name": "Katame-waza (imobilização)",
+    "desc": "Agarrar, prender e apertar até acabar.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Osaekomi",
+      "fx": "quem tenta se soltar do seu agarrão rola com **−2**, e você pode **Andar arrastando** o alvo Agarrado."
+     },
+     {
+      "lv": 2,
+      "name": "Shime-waza (estrangulamento)",
+      "fx": "no começo do seu turno, um alvo **Agarrado** por você perde **1d4 PV**. Se ele estiver **Ferido**, também fica **Atordoado**."
+     }
+    ]
+   },
+   {
+    "icon": "🔄",
+    "name": "Kaeshi-waza (contra-ataque)",
+    "desc": "Esperar o golpe e devolvê-lo.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Kuzushi",
+      "fx": "quando você **Apara com sucesso** um ataque corpo a corpo, o atacante fica **No chão**."
+     },
+     {
+      "lv": 2,
+      "name": "Kaeshi",
+      "fx": "quando você **Apara com sucesso**, o atacante também **sofre o dano do próprio golpe**: o **dado menor** do ataque dele (sem somar nada)."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Sumô",
+  "kj": "相",
+  "concept": "Peso, base e impacto. Ninguém tira um rikishi do lugar.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "👐",
+    "name": "Oshi-zumō (empurrar)",
+    "desc": "Mãos abertas, pressão pra frente, ninguém fica parado na sua frente.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Tsuppari",
+      "fx": "quando um golpe desarmado seu acerta, você pode **empurrar o alvo pra uma zona vizinha**, além do dano."
+     },
+     {
+      "lv": 2,
+      "name": "Oshidashi",
+      "fx": "quando você empurra um alvo, pode **ir junto** (Andar sem gastar ação). Vale a regra de **Empurrão** (mover, prensar na parede ou jogar pela borda)"
+     }
+    ]
+   },
+   {
+    "icon": "🎗️",
+    "name": "Yotsu-zumō (o cinto)",
+    "desc": "Agarrar pelo cinto e não soltar mais.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Mawashi",
+      "fx": "seus agarrões **causam dano** como um soco (**dado menor + metade da Força**), além de deixar o alvo Agarrado. Dá pra **reforçar** (+1d4 e Dado Negro)."
+     },
+     {
+      "lv": 2,
+      "name": "Dois Braços",
+      "fx": "você pode manter **dois inimigos Agarrados ao mesmo tempo**, um em cada braço."
+     }
+    ]
+   },
+   {
+    "icon": "🏔️",
+    "name": "Rikishi (o corpo)",
+    "desc": "O tanque. Um corpo que é muralha pros aliados.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Corpo de Rikishi",
+      "fx": "+4 PV máximos**."
+     },
+     {
+      "lv": 2,
+      "name": "Montanha",
+      "fx": "se você **não andou** no seu turno, até o seu próximo turno ninguém te **derruba, empurra nem agarra**, e os aliados na sua zona ganham **+1 nas defesas contra ataques à distância**."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Kung Fu",
+  "kj": "武",
+  "concept": "Estilos inspirados em animais e em mestres excêntricos. Fluidez e imprevisibilidade.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "🐯",
+    "name": "Tigre",
+    "desc": "Força bruta e garras que rasgam.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Garra de Tigre",
+      "fx": "quando seu golpe desarmado acerta um alvo **Ferido**, ele fica **Sangrando 1** (perde 1 PV por turno). Se ele **já estiver Sangrando**, cada acerto soma **+1** (Sangrando 2, depois 3), **até 3**. Medicina ou o fim da cena tiram tudo."
+     },
+     {
+      "lv": 2,
+      "name": "Salto do Tigre",
+      "fx": "se você estiver numa zona com **Borda alta** ou **Paredes**, pode usar o impulso pra **saltar na zona vizinha e atacar desarmado** com **1 ação só**. Esse ataque tem **vantagem**. Uma vez por turno"
+     }
+    ]
+   },
+   {
+    "icon": "🦗",
+    "name": "Louva-a-deus",
+    "desc": "Prender os braços do inimigo e bater onde ele não pode se defender.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Gancho do Louva-a-deus",
+      "fx": "você pode **Aparar com 速 Agilidade + Luta**. Quando apara com sucesso, o atacante fica **Agarrado** por você."
+     },
+     {
+      "lv": 2,
+      "name": "Pontos Fracos",
+      "fx": "seus ataques contra um alvo **Agarrado** por você têm **vantagem**."
+     }
+    ]
+   },
+   {
+    "icon": "🍶",
+    "name": "Bêbado (Zui Quan)",
+    "desc": "Cambaleante, imprevisível e impossível de ler.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Passos Cambaleantes",
+      "fx": "a **Blitz** não funciona contra você, e estar **No chão** não te dá −2 nas defesas."
+     },
+     {
+      "lv": 2,
+      "name": "Imprevisível",
+      "fx": "no começo do seu turno, role **1d4**. Com 1 ou 2, você ganha **+1 nos ataques**. Com 3 ou 4, ganha **+1 nas defesas**. Dura até o seu próximo turno."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Taekwondo",
+  "kj": "脚",
+  "concept": "O caminho dos pés. Chutes altos, giros e mobilidade.",
+  "per": "Luta",
+  "paths": [
+   {
+    "icon": "🌀",
+    "name": "Dollyo (giros)",
+    "desc": "Bater e sair. Ninguém consegue segurar quem não fica parado.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Bate e Sai",
+      "fx": "quando um chute seu acerta, você pode **Andar pra uma zona vizinha sem gastar ação**."
+     },
+     {
+      "lv": 2,
+      "name": "Giro de 360",
+      "fx": "ataque de **2 ações** contra **todos os inimigos na sua zona**. Você rola uma vez, e cada um defende. Dano: **dado menor + metade da Agilidade**."
+     }
+    ]
+   },
+   {
+    "icon": "⚡",
+    "name": "Competição",
+    "desc": "Velocidade de quem treinou pra marcar ponto antes do outro piscar.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Tempo de Reação",
+      "fx": "sua iniciativa tem **vantagem**, e no **primeiro turno de cada combate** você tem **4 ações**."
+     },
+     {
+      "lv": 2,
+      "name": "Chute Duplo",
+      "fx": "uma vez por turno, quando um chute seu acerta, você pode **chutar outro inimigo da mesma zona sem gastar ação**, com **desvantagem**."
+     }
+    ]
+   },
+   {
+    "icon": "🦵",
+    "name": "Distância",
+    "desc": "Os pés alcançam mais longe que os punhos. Quem quer chegar perto paga por isso.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Pernas Longas",
+      "fx": "quando seu chute acerta, o alvo fica **Afastado** de você"
+     },
+     {
+      "lv": 2,
+      "name": "Muralha de Chutes",
+      "fx": "uma vez por rodada, quando um inimigo **Afastado** de você gasta a ação pra **Encurtar**, você **chuta ele de graça** no caminho."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Lâminas",
+  "kj": "刀",
+  "concept": "Facas, tantō, katana, nodachi. O fio decide a luta.",
+  "per": "Armas",
+  "paths": [
+   {
+    "icon": "⚡",
+    "name": "Iaijutsu (o saque)",
+    "desc": "A luta acaba no momento em que a lâmina sai da bainha.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Saque Relâmpago",
+      "fx": "sacar e atacar são **uma ação só**. Se a lâmina estava **embainhada** no começo do seu turno, esse ataque tem **vantagem**."
+     },
+     {
+      "lv": 2,
+      "name": "Nōtō (embainhar)",
+      "fx": "embainhar a lâmina **não gasta ação** (normalmente custa 1 ação, como Interagir), e o ataque do Saque Relâmpago que acerta deixa o alvo **Sangrando**."
+     }
+    ]
+   },
+   {
+    "icon": "🗡️",
+    "name": "Kenjutsu (esgrima)",
+    "desc": "A esgrima clássica das escolas de espada. Postura e técnica.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Kamae (postura)",
+      "fx": "no começo do seu turno, escolha uma postura até o próximo turno: **Jōdan** (+1 de dano com lâmina) ou **Chūdan** (+1 pra Aparar com lâmina)."
+     },
+     {
+      "lv": 2,
+      "name": "Desarmar",
+      "fx": "quando seu ataque com lâmina acerta, você pode, **no lugar do dano**, fazer a arma do alvo **cair** na zona. Pegar de volta custa 1 ação (Interagir)."
+     }
+    ]
+   },
+   {
+    "icon": "⚔️",
+    "name": "Nitōryū (duas lâminas)",
+    "desc": "Uma lâmina em cada mão. Ataque e defesa ao mesmo tempo.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Duas Lâminas",
+      "fx": "com uma lâmina **Leve** em cada mão, uma vez por turno, depois de atacar com uma, você ataca com a outra **sem gastar ação** (o dano usa o dado menor)."
+     },
+     {
+      "lv": 2,
+      "name": "Guarda Cruzada",
+      "fx": "com duas lâminas, sua **Guarda** dá **+3** nas defesas (no lugar de +2), e você pode **Aparar ataques à distância**."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Hastes",
+  "kj": "棒",
+  "concept": "Bō, yari, naginata. Quem controla a distância controla a luta.",
+  "per": "Armas",
+  "paths": [
+   {
+    "icon": "🔱",
+    "name": "Yari (lança)",
+    "desc": "A ponta chega antes de tudo. Ninguém se aproxima sem permissão.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Ponta da Lança",
+      "fx": "quando seu ataque com a haste acerta, o alvo fica **Afastado** de você."
+     },
+     {
+      "lv": 2,
+      "name": "Empalar",
+      "fx": "quando seu ataque com a haste acerta um alvo que está **Afastado** de você, ele também fica **Sangrando**."
+     }
+    ]
+   },
+   {
+    "icon": "🪵",
+    "name": "Bō (bastão)",
+    "desc": "Sem fio, só controle. Alavanca e equilíbrio.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Alavanca",
+      "fx": "quando seu ataque com o bō acerta, além do dano, o alvo faz o **teste de zona Instável** (速 Agilidade + Acrobacia, Normal 7), **mesmo que a zona não seja Instável**. Se falhar, fica **No chão**. Se a zona **for** Instável, o teste tem desvantagem"
+     },
+     {
+      "lv": 2,
+      "name": "Golpe nas Juntas",
+      "fx": "quando você acerta um alvo **No chão**, ele também fica **Lento**."
+     }
+    ]
+   },
+   {
+    "icon": "🌙",
+    "name": "Naginata (lâmina longa)",
+    "desc": "Cortes em arco que pegam mais de um inimigo.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Arco da Naginata",
+      "fx": "uma vez por turno, quando seu ataque acerta, **um segundo inimigo da mesma zona** também precisa se defender do **mesmo resultado** da sua rolagem. Se falhar, sofre só o **dado menor** (sem somar nada)."
+     },
+     {
+      "lv": 2,
+      "name": "Corte Baixo",
+      "fx": "quando seu ataque com a naginata acerta, você pode cortar as pernas: o alvo fica **Lento**."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Arremesso",
+  "kj": "投",
+  "concept": "Kunai, shuriken, facas, pregos. Acertar antes de ser alcançado.",
+  "per": "Pontaria",
+  "paths": [
+   {
+    "icon": "🌑",
+    "name": "Sombra (o ponto cego)",
+    "desc": "Atacar de onde ninguém vê.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Ponto Cego",
+      "fx": "seus arremessos feitos de uma zona **Escura** ou com **Cobertura** têm **vantagem**"
+     },
+     {
+      "lv": 2,
+      "name": "Kunai no Olho",
+      "fx": "quando seu arremesso acerta um alvo **Ferido**, ele fica **Cego** até o fim do seu próximo turno."
+     }
+    ]
+   },
+   {
+    "icon": "🎯",
+    "name": "Apoio (abrir caminho pro grupo)",
+    "desc": "O arremessador não precisa derrubar ninguém: ele prepara a luta pros outros.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Abrir a Blitz",
+      "fx": "seus arremessos **contam pra Blitz mesmo quando erram**. Um arremesso seu já deixa o alvo com −2 pros próximos atacantes"
+     },
+     {
+      "lv": 2,
+      "name": "Fogo de Supressão",
+      "fx": "1 ação. Escolha um inimigo que você consegue ver. Até o seu próximo turno, se ele **Andar** ou **Encurtar**, você faz um **arremesso de graça** contra ele."
+     }
+    ]
+   },
+   {
+    "icon": "呪",
+    "name": "Lâmina Viva (energia no projétil)",
+    "desc": "Arremessos carregados de energia amaldiçoada.",
+    "nodes": [
+     {
+      "lv": 1,
+      "name": "Retorno",
+      "fx": "seus arremessos **reforçados voltam pra sua mão**. Você nunca fica sem a arma e não precisa sacar de novo."
+     },
+     {
+      "lv": 2,
+      "name": "Detonar",
+      "fx": "uma vez por turno, quando um arremesso reforçado acerta, gaste **+1 EA** pra ele explodir: o alvo fica **Surdo** até o fim do seu próximo turno e é **empurrado** (regra de Empurrão: mover, prensar ou jogar pela borda)"
+     }
+    ]
+   }
+  ]
+ }
+]

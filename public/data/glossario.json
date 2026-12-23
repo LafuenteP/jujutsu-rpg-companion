@@ -21,10 +21,10 @@
       "nome": "Sangrando",
       "cat": "condicao",
       "formas": [
-        "sangrando",
+        "sangrando( [123])?",
         "sangramento"
       ],
-      "txt": "Perde **1 PV** no começo de cada turno. **Sai:** um aliado usa Medicina (1 ação, Normal 7), ou fim da cena."
+      "txt": "Perde **1 PV** no começo de cada turno. **Sangrando 2** perde 2, **Sangrando 3** perde 3 (só a Garra de Tigre acumula). **Sai:** um aliado usa Medicina (1 ação, Normal 7), ou fim da cena."
     },
     {
       "nome": "Lento",
