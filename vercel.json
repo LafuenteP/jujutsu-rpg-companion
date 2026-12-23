@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/((?!ferramentas/|gifs/|data/|assets/).*)", "destination": "/index.html" }]
+}

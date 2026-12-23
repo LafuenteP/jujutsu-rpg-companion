@@ -12,3 +12,31 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .kanji { font-family: 'Shippori Mincho B1', serif; font-weight: 800; font-size: 44px; line-height: 1; color: var(--acc); }
 .card h2 { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 20px; margin: 10px 0 6px; }
 .card p { color: var(--mute); margin: 0; font-size: 14px; }
+
+/* ---------- app: botões, formulários, telas ---------- */
+.sec { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: 18px; color: var(--mute); margin: 40px 0 14px; }
+.tit { font-family: 'Dela Gothic One', sans-serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 10px 0 18px; }
+.mute { color: var(--mute); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid #3a3444; background: #1b1724; color: var(--fg); font: 600 15px/1 Inter, sans-serif; text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--acc); }
+.btn:focus-visible, .card:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: #160a04; }
+.btn.grande { min-height: 52px; padding: 14px 28px; font-size: 16px; }
+.btn.mini { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+.btn.perigo:hover { border-color: #ff4d5e; color: #ff8a95; }
+.btn:disabled { opacity: .5; cursor: default; }
+.voltar { display: inline-block; color: var(--mute); text-decoration: none; margin-bottom: 8px; min-height: 44px; line-height: 44px; }
+.voltar:hover { color: var(--fg); }
+.estreito { max-width: 460px; }
+.painel { display: grid; gap: 14px; padding: 28px; border: 1px solid #2a2633; border-radius: 18px; background: #13111a; }
+.painel label, .nome-ficha { display: grid; gap: 6px; font-size: 14px; color: var(--mute); }
+.painel input, .nome-ficha input { min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1px solid #3a3444; background: #0b0a10; color: var(--fg); font: 500 17px Inter, sans-serif; }
+.grande-kj { font-size: 54px; line-height: 1; }
+.erro { color: #ff8a95; min-height: 1.2em; margin: 0; font-size: 14px; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card.novo { text-align: left; font: inherit; color: inherit; cursor: pointer; border-style: dashed; }
+.ficha-card { position: relative; }
+.ficha-card .cobre { position: absolute; inset: 0; border-radius: 16px; }
+.ficha-card .btn { position: relative; margin-top: 14px; }
+.nome-ficha { max-width: 420px; margin: 16px 0; }
+@media (max-width: 600px) { .wrap { padding: 28px 16px; } .painel { padding: 20px; } }
