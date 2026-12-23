@@ -156,6 +156,7 @@ body.show .jj-voltar{display:none}
 .tok .cap{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%) rotate(-2deg);background:#fff;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #000;font:700 clamp(10px,2.6cqmin,13px)/1.2 "Zen Kaku Gothic New",sans-serif;padding:1px 6px;white-space:nowrap;pointer-events:none;max-width:calc(var(--ts) + 22px);overflow:hidden;text-overflow:ellipsis}
 .tok .cap.q{background:#111;color:#fff;border-color:#fff;box-shadow:3px 3px 0 #fff3}
 .fantasma{position:fixed;left:0;top:0;z-index:9000;pointer-events:none;opacity:.9}
+.voando{z-index:9001;pointer-events:none;will-change:transform}
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
 /* ---------- ficha do token: perfil (lado claro com texto, painel escuro com cena e personagem saindo do quadro) ---------- */
@@ -417,7 +418,26 @@ $('stage').addEventListener('pointermove',e=>{
   alvo={x:((e.clientX-r.left)/r.width-.5)*2,y:((e.clientY-r.top)/r.height-.5)*2};ligarTilt()});
 $('stage').addEventListener('pointerleave',()=>{alvo={x:0,y:0};ligarTilt()});
 addEventListener('resize',()=>frame());
+// trajetória: quando um token muda de zona, uma cópia voa do lugar antigo pro novo (arco + leve aumento)
+let zonasAntes={},rectsAntes={};
+function lembrarPosicoes(){zonasAntes={};rectsAntes={};document.querySelectorAll('#placa .tok[data-tok]').forEach(el=>{const id=el.dataset.tok;rectsAntes[id]=el.getBoundingClientRect();const pn=el.closest('.pn');zonasAntes[id]=pn?+pn.dataset.id:null})}
+function voar(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelectorAll('#placa .tok[data-tok]').forEach(el=>{const id=el.dataset.tok,a=rectsAntes[id];if(!a)return;
+    const t=S.tokens.find(q=>String(q.id)===id);if(!t||zonasAntes[id]===undefined||zonasAntes[id]===t.zone)return;
+    const b=el.getBoundingClientRect();if(!b.width)return;
+    const dx=a.left-b.left,dy=a.top-b.top,alto=-Math.min(140,40+Math.hypot(dx,dy)*.18);
+    const f=el.cloneNode(true);f.classList.add('voando');f.style.cssText+=`;position:fixed;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;margin:0`;
+    const cs=getComputedStyle(el);['--k','--c'].forEach(v=>{const x=cs.getPropertyValue(v);if(x)f.style.setProperty(v,x)});f.style.setProperty('--ts',b.width+'px'); // fora do painel o tamanho precisa ir em px
+    document.body.appendChild(f);el.style.visibility='hidden';
+    const anim=f.animate([
+      {transform:`translate(${dx}px,${dy}px) scale(1)`},
+      {transform:`translate(${dx*.5}px,${dy*.5+alto}px) scale(1.18) rotate(${dx>0?6:-6}deg)`,offset:.5},
+      {transform:'translate(0,0) scale(1)'}],{duration:650,easing:'cubic-bezier(.45,0,.25,1)'});
+    anim.onfinish=anim.oncancel=()=>{f.remove();el.style.visibility=''}});
+}
 function stage(){
+  lembrarPosicoes();
   $('placa').innerHTML=S.zones.map(z=>`<div class="pn ${ajuste===z.id?'ajuste':''}" data-id="${z.id}" style="--c:${z.color}">
     <div class="in"><div class="ph">${z.img?`<img src="${z.img}" alt="" draggable="false">`:`<div class="wm">域</div>`}</div>
       <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
@@ -430,6 +450,7 @@ function stage(){
   let mm=$('stage').querySelector('.mm');if(!mm){mm=document.createElement('div');mm.className='mm';$('stage').appendChild(mm)}
   mm.innerHTML=miniMapa();
   frame();
+  voar(); // mede já (o layout sai na hora), antes de outro desenho apagar o 'antes'
 }
 // mini-mapa: bolinhas das zonas em círculo, linhas entre vizinhas
 function miniMapa(){const n=S.zones.length;if(n<3)return'';const R=34,c=46,P=S.zones.map((z,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[c+Math.cos(a)*R,c+Math.sin(a)*R]});
@@ -863,7 +884,7 @@ async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{
   if(a)IMGS[t.id]=a;if(b)CENA[t.id]=b;if(c)ROSTO[t.id]=c}));stage();tokEditor()}
 
 function start(d){
-  if(VER){S={zones:[],tokens:[],rel:[],rodada:1};$('rn').textContent='1';$('titulo').textContent='Tabuleiro';$('rodada').innerHTML='Rodada <b id="rn">1</b>';$('rodada').tabIndex=-1;$('subtitulo').textContent='Conectando…';document.title='Tabuleiro';stage();return}
+  if(VER){S={zones:[],tokens:[],rel:[],rodada:1};$('rn').textContent='1';$('titulo').textContent='Tabuleiro';$('rodada').innerHTML='Rodada <b id="rn">1</b>';$('rodada').tabIndex=-1;$('show').textContent='Tela cheia';$('subtitulo').textContent='Conectando…';document.title='Tabuleiro';stage();return}
   if(d&&Array.isArray(d.zones))S=d;
   else{try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&Array.isArray(x.zones))S=x}catch(e){}}
   if(!Array.isArray(S.tokens))S.tokens=[];

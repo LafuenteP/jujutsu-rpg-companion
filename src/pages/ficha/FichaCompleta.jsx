@@ -59,7 +59,6 @@ export default function FichaCompleta({ p, salvar, estado }) {
         <div className="fc-tags">
           {r.origem && <span className="tag"><i className="kj">{r.origem.kj}</i>{r.origem.nome}</span>}
           {d.estilo?.nome && <span className="tag"><i className="kj">{d.estilo.kj}</i>{d.estilo.nome}</span>}
-          <a className="btn mini tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>
           <span className="fc-estado mute">{estado}</span>
         </div>
         {d.conceito && <p className="fc-conceito">{d.conceito}</p>}
@@ -123,6 +122,7 @@ function BarraFixa({ nome, pv, pvMax, ea, eaMax, mudaPV, mudaEA }) {
   return (
     <div className="fc-barra" aria-label="PV e EA">
       <b className="nm">{nome}</b>
+      <a className="mini tab" href="/ferramentas/zonas.html?ver" aria-label="Abrir o tabuleiro"><b className="kj">域</b></a>
       <span className="mini pv"><button aria-label="Tirar 1 PV" onClick={() => mudaPV(pv - 1)}>−</button><span>PV <b>{pv}</b>/{pvMax}</span><button aria-label="Somar 1 PV" onClick={() => mudaPV(pv + 1)}>+</button></span>
       <span className="mini ea"><button aria-label="Tirar 1 EA" onClick={() => mudaEA(ea - 1)}>−</button><span>EA <b>{ea}</b>/{eaMax}</span><button aria-label="Somar 1 EA" onClick={() => mudaEA(ea + 1)}>+</button></span>
     </div>

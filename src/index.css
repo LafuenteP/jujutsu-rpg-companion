@@ -506,5 +506,10 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 /* /cena: página transparente dentro do telão, só pra tocar as cinematics */
 body.cena { background: transparent !important; }
 body.cena::before, body.cena::after { display: none; }
-.tab-bt { gap: 6px; text-decoration: none; }
-.tab-bt .kj { color: var(--zona); }
+.tab-bt { gap: 8px; text-decoration: none; min-height: 48px; padding: 8px 18px; border-color: var(--zona); }
+.tab-bt .kj { color: var(--zona); font-size: 20px; }
+.tab-bt:hover { background: color-mix(in srgb, var(--zona) 14%, transparent); }
+.ficha-topo, .mural-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mural-topo .tit { margin-bottom: 10px; }
+.fc-barra .tab { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--zona); color: var(--zona); text-decoration: none; border-radius: 4px; font-size: 18px; }
+@media (max-width: 700px) { .ficha-topo .tab-bt { display: none; } }

@@ -65,9 +65,12 @@ export default function Ficha() {
 
   return (
     <main className={'wrap' + (p?.dados?.status === 'completo' ? ' larga' : '')}>
-      {perfil?.papel === 'mestre'
-        ? <Link className="voltar" to="/mesa">← Mesa</Link>
-        : <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>}
+      <div className="ficha-topo">
+        {perfil?.papel === 'mestre'
+          ? <Link className="voltar" to="/mesa">← Mesa</Link>
+          : <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>}
+        {p?.dados?.status === 'completo' && <a className="btn tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>}
+      </div>
       {erro && <p className="erro">{erro}</p>}
       {p && (p.dados?.status === 'completo'
         ? <FichaCompleta p={p} salvar={salvar} estado={estado} />

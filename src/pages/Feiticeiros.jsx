@@ -36,10 +36,12 @@ export default function Feiticeiros() {
       <div className="topo">
         <Link className="voltar" to="/">← Início</Link>
         {perfil && <span className="etiqueta">{perfil.nome} · mesa {perfil.mesas?.codigo}{perfil.papel === 'mestre' ? ' · mestre' : ''}</span>}
-        <a className="btn" href="/ferramentas/zonas.html?ver">域 Tabuleiro</a>
         <button className="btn" onClick={sair}>Sair</button>
       </div>
-      <h1 className="tit desalinhado">Meus feiticeiros</h1>
+      <div className="mural-topo">
+        <h1 className="tit desalinhado">Meus feiticeiros</h1>
+        <a className="btn tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>
+      </div>
       {erro && <p className="erro">{erro}</p>}
       {/* mural de fotos coladas */}
       <section className="mural">
