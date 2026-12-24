@@ -73,6 +73,7 @@ export default function TokenFicha({ p, mesa }) {
               </div>
             ))}
           </div>
+          <Enquadrar t={t} retrato={p.dados?.retrato} gravar={gravar} />
           <div className="tok-campos">
             <p className="mute pequeno">Cartão do token. Marque <b>revelado</b> pro que os jogadores já sabem; o resto aparece como ??? até você revelar no tabuleiro.</p>
             {t.campos.map((c, i) => (
@@ -92,5 +93,42 @@ export default function TokenFicha({ p, mesa }) {
         </div>
       )}
     </section>
+  )
+}
+
+// Enquadrar o rosto no token pequeno: arrasta a imagem dentro do token e ajusta o zoom.
+// Mesmos números do tabuleiro (fx, fy em % e zm), então fica igual lá.
+function Enquadrar({ t, retrato, gravar }) {
+  const src = t.rosto || t.img || retrato
+  const arr = useRef(null)
+  const [v, setV] = useState({ fx: t.fx ?? 50, fy: t.fy ?? 20, zm: t.zm || 1 })
+  useEffect(() => { setV({ fx: t.fx ?? 50, fy: t.fy ?? 20, zm: t.zm || 1 }) }, [t.fx, t.fy, t.zm])
+  if (!src) return null
+  const fim = (n) => gravar({ ...t, ...n })
+  const lim = (x) => Math.min(100, Math.max(0, x))
+  const estilo = { objectPosition: `${v.fx}% ${v.fy}%`, transform: `scale(${v.zm})`, transformOrigin: `${v.fx}% ${v.fy}%` }
+  return (
+    <div className="tok-enq">
+      <div className="tok-prev" aria-label="Arraste pra centralizar o rosto no token"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); arr.current = { x: e.clientX, y: e.clientY } }}
+        onPointerMove={(e) => {
+          if (!arr.current) return
+          const k = 1.2 / v.zm, dx = e.clientX - arr.current.x, dy = e.clientY - arr.current.y
+          arr.current = { x: e.clientX, y: e.clientY }
+          setV((o) => ({ ...o, fx: lim(o.fx - dx * k), fy: lim(o.fy - dy * k) }))
+        }}
+        onPointerUp={() => { if (arr.current) { arr.current = null; fim(v) } }}>
+        <span className="borda" /><span className="foto"><img src={src} alt="" draggable="false" style={estilo} /></span>
+      </div>
+      <div className="tok-enq-ctl">
+        <b>Rosto no token</b>
+        <small className="mute">Arraste a imagem dentro do token pra centralizar o rosto.</small>
+        <label>Zoom
+          <input type="range" min="1" max="3" step="0.01" value={v.zm}
+            onChange={(e) => setV({ ...v, zm: +e.target.value })} onPointerUp={() => fim(v)} onKeyUp={() => fim(v)} onBlur={() => fim(v)} />
+        </label>
+        <button className="btn mini" onClick={() => { const n = { fx: 50, fy: 20, zm: 1 }; setV(n); fim(n) }}>Voltar ao padrão</button>
+      </div>
+    </div>
   )
 }
