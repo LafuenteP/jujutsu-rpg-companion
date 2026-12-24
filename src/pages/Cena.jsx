@@ -3,7 +3,8 @@
 // Conversa com a página de fora por postMessage (mesmo site):
 //   pede 'jj-cena-lista'      → responde { papel, lista: [{ id, nome }] }
 //   pede 'jj-cena-ficha' { id } (mestre) → responde { ficha: { id, nome, npc, dados } } pra virar token
-//   pede 'jj-cena-disparar'   → { personagem, distorcao } → busca foto/frase do mestre e toca pra todos
+//   pede 'jj-cena-disparar'   → { personagem, distorcao, cena?, token? } (domínio também responde 'jj-cena-dominio' pro tabuleiro)
+//                                → busca foto/frase do mestre e toca pra todos
 // Tabuleiro ao vivo (a mesma ponte):
 //   mestre:  'jj-tab-publicar' { ao_vivo, estado } → envia as artes (data:) pro Storage e grava a cópia sem segredos
 //            recebe 'jj-tab-mov' quando um jogador move o próprio token; responde 'jj-tab-mov-ok' { id } pra apagar
@@ -45,7 +46,7 @@ export default function Cena() {
       if (m.tipo === 'jj-cena-lista') {
         if (!perfil) return responder({ tipo: 'jj-cena-lista', papel: null, lista: [] })
         const { data } = await supabase.from('personagens').select('id,nome,npc').eq('mesa_id', perfil.mesa_id).order('nome')
-        responder({ tipo: 'jj-cena-lista', papel: perfil.papel, lista: data || [] })
+        responder({ tipo: 'jj-cena-lista', papel: perfil.papel, lista: Array.isArray(data) ? data : [] })
       }
       if (m.tipo === 'jj-cena-ficha' && perfil?.papel === 'mestre') {
         const [{ data }, { data: tk }] = await Promise.all([
@@ -64,6 +65,11 @@ export default function Cena() {
         ])
         const { error } = await supabase.from('eventos').insert({ mesa_id: perfil.mesa_id, tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash', dados: { nome: p?.nome || '', foto: c?.foto || '', frase: c?.frase || '', distorcao: m.distorcao || 'leve', extra: c?.extra || {} } })
         responder({ tipo: 'jj-cena-disparou', ok: !error, erro: error?.message })
+        // domínio: o tabuleiro transforma a zona do token (nome, vídeo de fundo, aberto/fechado)
+        if (m.cena === 'dominio') {
+          const x = c?.extra || {}
+          responder({ tipo: 'jj-cena-dominio', token: m.token, nome: x.nomeDominio || 'Expansão de Domínio', fundo: x.fundo || '', barreira: x.barreira === 'aberta' ? 'aberta' : 'fechada' })
+        }
       }
     }
     // ---- tabuleiro ao vivo ----

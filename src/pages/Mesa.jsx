@@ -184,6 +184,13 @@ function EditorCine({ p, tipo, mesa, fechar }) {
             <label>Frase
               <textarea rows={2} maxLength={90} value={c.frase} onChange={(e) => setC({ ...c, frase: e.target.value })} onBlur={() => guardar(c)} placeholder="Ex.: Agora eu entendi." />
             </label>
+            {dm && (
+              <fieldset className="dist">
+                <legend>Barreira</legend>
+                <label><input type="radio" name="barreira" checked={(c.extra?.barreira || 'fechada') === 'fechada'} onChange={() => guardar({ ...c, extra: { ...c.extra, barreira: 'fechada' } })} /> Fechada <small>(ninguém entra nem sai)</small></label>
+                <label><input type="radio" name="barreira" checked={c.extra?.barreira === 'aberta'} onChange={() => guardar({ ...c, extra: { ...c.extra, barreira: 'aberta' } })} /> Aberta <small>(entrar é normal, sair custa 2 ações)</small></label>
+              </fieldset>
+            )}
             {dm && <>
               <Arq campo="fundo" rot="Vídeo de fundo do domínio" aceita="video/*" dica="MP4 (o mar, o metrô...). Fica em loop atrás." />
               <Arq campo="anim" rot="Animação do selo de mão (opcional)" aceita="video/*" dica="Vídeo do personagem; se não tiver, usa a foto." />

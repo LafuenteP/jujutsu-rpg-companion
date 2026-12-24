@@ -68,6 +68,10 @@ body.show header,body.show .editor,body.show .note{display:none}
 body.show .stage{height:100vh;min-height:0}
 .pn{--c:#19c9e6;position:absolute;overflow:hidden;container-type:size}
 .pn .in{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 70%,var(--c),color-mix(in srgb,var(--c) 35%,#000) 70%,#000)}
+.pn .ph video.dv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pn.dom .tint,.pn.dom .glow,.pn.dom .tone,.pn.dom .spd{display:none}
+.pn .dsomb{display:none}.pn.dom .dsomb{display:block;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),transparent 40%,rgba(0,0,0,.7))}
+.tg.dom{background:#e5262f;color:#fff}
 .pn .ph img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;filter:grayscale(1) contrast(1.35) brightness(1.05);user-select:none;-webkit-user-drag:none}
 .pn .tint{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 85%,transparent),color-mix(in srgb,var(--c) 55%,#000) 75%,#000);mix-blend-mode:color;opacity:.95}
 .pn .glow{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 75%,color-mix(in srgb,var(--c) 70%,transparent),transparent 70%);mix-blend-mode:screen;opacity:.55}
@@ -441,16 +445,27 @@ function voar(){
       {transform:'translate(0,0) scale(1)'}],{duration:650,easing:'cubic-bezier(.45,0,.25,1)'});
     anim.onfinish=anim.oncancel=()=>{f.remove();el.style.visibility=''}});
 }
+// Expansão de Domínio: a zona do dono vira o domínio (nome, vídeo de fundo, traço Domínio aberto/fechado)
+const domFechado=z=>!!(z&&z.dominio&&z.dominio.barreira==='fechada'&&(z.dominio.rach||0)<3);
+const nomeZona=z=>z.dominio?.nome||z.name;
+function tagDominio(z){const d=z.dominio;if(!d)return'';const f=domFechado(z);
+  return `<div class="tg dom" data-termo="Domínio" tabindex="0"><span class="kj">域</span><span>Domínio ${f?'fechado':'aberto'}${d.barreira==='fechada'?` · 裂 ${Math.min(3,d.rach||0)}/3`:''}</span></div>`}
 function stage(){
   lembrarPosicoes();
-  $('placa').innerHTML=S.zones.map(z=>`<div class="pn ${ajuste===z.id?'ajuste':''}" data-id="${z.id}" style="--c:${z.color}">
-    <div class="in"><div class="ph">${z.img?`<img src="${z.img}" alt="" draggable="false">`:`<div class="wm">域</div>`}</div>
-      <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="ink"></div>
-      <div class="tr">${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
+  // o vídeo do domínio não recomeça a cada redesenho: guarda o elemento e põe de volta
+  const vids={};document.querySelectorAll('#placa .pn[data-id] video.dv').forEach(v=>{vids[v.closest('.pn').dataset.id]=v});
+  $('placa').innerHTML=S.zones.map(z=>`<div class="pn ${ajuste===z.id?'ajuste':''} ${z.dominio?'dom':''}" data-id="${z.id}" style="--c:${z.color}">
+    <div class="in"><div class="ph">${z.dominio?.video?'<i class="dv-slot"></i>':z.img?`<img src="${z.img}" alt="" draggable="false">`:`<div class="wm">域</div>`}</div>
+      <div class="tint"></div><div class="glow"></div><div class="tone"></div><div class="spd"></div><div class="dsomb"></div><div class="ink"></div>
+      <div class="tr">${tagDominio(z)}${z.traits.map(t=>`<div class="tg" data-termo="${esc(t)}" tabindex="0"><span class="kj">${kj(t)}</span><span>${esc(t)}</span></div>`).join('')}</div>
       ${toksDe(z.id)}
-      <div class="nm">${esc(z.name)}</div>
+      <div class="nm">${esc(nomeZona(z))}</div>
       ${S.zones.length>2?`<div class="vz" aria-label="Zonas vizinhas"><i style="background:${z.color}">${S.zones.indexOf(z)+1}</i>↔ ${vizinhas(z).map(q=>esc(q.name)).join(' · ')||'nenhuma'}</div>`:''}
     </div></div>`).join('');
+  document.querySelectorAll('#placa .dv-slot').forEach(sl=>{const pn=sl.closest('.pn'),z=zonaDe(+pn.dataset.id),old=vids[pn.dataset.id];
+    let v=old&&old.dataset.src===z.dominio.video?old:null;
+    if(!v){v=document.createElement('video');v.className='dv';v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.dataset.src=z.dominio.video;v.src=z.dominio.video}
+    sl.replaceWith(v);v.play?.().catch(()=>{})});
   // mini-mapa fica fora da placa (a placa só tem painéis)
   let mm=$('stage').querySelector('.mm');if(!mm){mm=document.createElement('div');mm.className='mm';$('stage').appendChild(mm)}
   mm.innerHTML=miniMapa();
@@ -694,6 +709,10 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFra
     cena('jj-tab-mov-ok',{id:mv.id})}
   if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];if(!VER){tokEditor();listaFichas();pintarAoVivo();if(AO_VIVO)publicar()}}
   if(m.tipo==='jj-cena-ficha'&&!VER&&m.ficha)tokenDaFicha(m.ficha);
+  if(m.tipo==='jj-cena-dominio'&&!VER){const t=S.tokens.find(q=>q.id===m.token),z=t&&zonaDe(t.zone);
+    if(!z){aviso('<b>Domínio:</b> o token precisa estar numa zona pra ela virar o domínio.');return}
+    z.dominio={dono:t.id,nome:m.nome||'Expansão de Domínio',video:m.fundo||'',barreira:m.barreira==='aberta'?'aberta':'fechada',rach:0};save();stage();
+    aviso(`<b>${esc(z.dominio.nome)}</b>: ${esc(z.name)} virou o domínio (${z.dominio.barreira==='aberta'?'aberto: entrar é normal, sair custa 2 ações':'fechado: ninguém entra nem sai'}).`,[],'#e5262f')}
   if(m.tipo==='jj-cena-disparou'&&!m.ok)aviso(`Não tocou: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
   // a cena pede pra distorcer o quadro também (o iframe não alcança esta página)
   if(m.tipo==='jj-cena-fase'){if(m.fase==='flash'&&window.jjDistorcer){desfazDist?.();desfazDist=jjDistorcer($('stage'),m.dur||1100,{real:m.real&&matchMedia('(pointer: fine)').matches})}
@@ -724,7 +743,10 @@ function moverMeu(t,zid){
   if(S.rel.some(l=>l.tipo==='agarrado'&&l.b===t.id))return nao('<b>Agarrado:</b> você não pode andar. Peça pro mestre o teste pra se soltar.');
   if(orig&&dest&&!vizinhas(orig).includes(dest))return nao(`<b>Não é vizinha:</b> ${esc(dest.name)} não encosta em ${esc(orig.name)}.`);
   if(temTraco(dest,'Estreita')&&S.tokens.filter(q=>q.zone===zid&&q!==t).length>=3)return nao(`<b>Estreita:</b> ${esc(dest.name)} já tem 3 combatentes.`);
+  if(domFechado(orig))return nao(`<b>Domínio fechado:</b> ninguém sai de ${esc(nomeZona(orig))} até a barreira quebrar (3 rachaduras) ou o domínio acabar.`);
+  if(domFechado(dest))return nao(`<b>Domínio fechado:</b> ninguém entra em ${esc(nomeZona(dest))}. Dá pra rachar a barreira por fora.`);
   t.zone=zid;stage(); // já mostra no lugar novo; o mestre confirma
+  if(orig?.dominio)aviso(`<b>Domínio:</b> sair de ${esc(nomeZona(orig))} custou <b>2 ações</b>.`,[],'#e5262f');
   if(temTraco(dest,'Difícil acesso'))aviso(`<b>Difícil acesso:</b> entrar custou <b>2 ações</b>.`,[],'#3ddc97');
   cena('jj-tab-mover',{token:t.id,zona:zid,personagem:t.fichaId});
 }
@@ -760,10 +782,13 @@ function mover(t,zid,forcar=false){
     aviso(`<b>Não é vizinha:</b> ${esc(dest.name)} não encosta em ${esc(orig.name)}. Andar só vai pra zona vizinha (a não ser com uma habilidade).`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#f0b44c');stage();tokEditor();return}
   if(!forcar&&temTraco(dest,'Estreita')&&S.tokens.filter(q=>q.zone===zid&&q!==t).length>=3){
     aviso(`<b>Estreita:</b> ${esc(dest.name)} já tem 3 combatentes (o máximo).`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#3ddc97');stage();tokEditor();return}
+  if(!forcar&&orig!==dest&&(domFechado(orig)||domFechado(dest))){const zd=domFechado(orig)?orig:dest;
+    aviso(`<b>Domínio fechado:</b> ninguém ${zd===orig?'sai de':'entra em'} ${esc(nomeZona(zd))} até a barreira quebrar (3 rachaduras) ou o domínio acabar.`,[{t:'Cancelar'},{t:'Mover mesmo assim',pri:true,f:()=>mover(t,zid,true)}],'#e5262f');stage();tokEditor();return}
   // sair da zona: Afastado acaba; quem agarrava solta
   const antes=S.rel.length,soltou=S.rel.filter(l=>l.tipo==='agarrado'&&l.a===t.id);
   S.rel=S.rel.filter(l=>!((l.tipo==='afastado'&&(l.a===t.id||l.b===t.id))||(l.tipo==='agarrado'&&l.a===t.id)));
   t.zone=zid;save();stage();tokEditor();
+  if(orig?.dominio&&orig!==dest)aviso(`<b>Domínio:</b> sair de ${esc(nomeZona(orig))} custa <b>2 ações</b>.`,[],'#e5262f');
   if(soltou.length)aviso(`${esc(nomeTok(t))} saiu da zona e <b>soltou</b> o agarrão.`);
   if(temTraco(dest,'Instável'))aviso(`<b>Instável:</b> ${esc(nomeTok(t))} entrou em ${esc(dest.name)}. Teste de <b>Agilidade + Acrobacia (7)</b>.`,
     [{t:'Passou'},{t:'Falhou: No chão',pri:true,f:()=>{t.cond['No chão']=true;save();stage()}}],'#3ddc97');
@@ -777,7 +802,7 @@ function mover(t,zid,forcar=false){
 /* ---- menu do mestre: botão direito (ou segurar no celular) ---- */
 let menuTok=null;
 function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.filter(q=>q.zone===t.zone&&q!==t&&t.zone!==null);
-  const lados=vizinhas(z).filter(q=>!temTraco(q,'Difícil acesso')&&!(temTraco(q,'Estreita')&&S.tokens.filter(o=>o.zone===q.id).length>=3));
+  const lados=z?.dominio?[]:vizinhas(z).filter(q=>!domFechado(q)&&!temTraco(q,'Difícil acesso')&&!(temTraco(q,'Estreita')&&S.tokens.filter(o=>o.zone===q.id).length>=3));
   const rel=(tipo,o)=>S.rel.some(l=>l.tipo===tipo&&((l.a===t.id&&l.b===o.id)||(tipo==='afastado'&&l.a===o.id&&l.b===t.id)));
   $('menu').innerHTML=`<h3>${esc(nomeTok(t))}</h3>
     <div class="sec">Condições</div><div class="gr">${CONDS.map(([c,k,d])=>`<button data-m="cond" data-c="${c}" aria-pressed="${!!t.cond[c]}" data-termo="${c}"><b>${k}</b>${c}${d?` (${d})`:''}${CONDS.find(x=>x[0]===c)[3]&&t.cond[c]?` ${t.cond[c]}`:''}</button>`).join('')}</div>
@@ -788,6 +813,7 @@ function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.
       ${temTraco(z,'Borda alta')?'<button data-m="borda" class="dest"><b>崖</b>Pela borda (No chão, 1d6)</button>':''}
       ${!lados.length&&!temTraco(z,'Paredes')&&!temTraco(z,'Borda alta')?'<span class="nada">Sem opções aqui.</span>':''}</div>`:''}
     ${CENA_INFO.papel==='mestre'?`<div class="sec">Cinematic</div><div class="gr">${t.fichaId?`<button data-m="bf" class="dest"><b>黒閃</b>Black Flash</button><button data-m="dm" class="dest"><b>領域</b>Expansão de Domínio</button>`:'<span class="nada">Ligue o token a uma ficha (lá embaixo, no cartão do token) pra usar o Black Flash.</span>'}</div>`:''}
+    ${CENA_INFO.papel==='mestre'&&z?.dominio?`<div class="sec">Domínio: ${esc(z.dominio.nome)}</div><div class="gr">${domFechado(z)?'<button data-m="rachar"><b>裂</b>Rachar a barreira (+1)</button>':''}<button data-m="fimdom" class="dest"><b>域</b>Encerrar domínio</button></div>`:''}
     <div class="sec">Ficha</div><div class="gr"><button data-m="ficha">Abrir ficha</button><button data-m="fechar">Fechar menu</button></div>`;
   $('menu').hidden=false;const W=$('menu').offsetWidth,H=$('menu').offsetHeight;
   $('menu').style.left=Math.max(8,Math.min(x,innerWidth-W-8))+'px';$('menu').style.top=Math.max(8,Math.min(y,innerHeight-H-8))+'px';
@@ -805,7 +831,10 @@ $('menu').addEventListener('click',e=>{if(Date.now()-(+$('menu').dataset.aberto|
   if(m==='prensar'){fecharMenu();aviso(`<b>Prensar:</b> ${esc(nomeTok(t))} foi prensado contra a parede. <b>+1d4</b> de dano.`,[],'#3ddc97');return}
   if(m==='borda'){fecharMenu();t.cond['No chão']=true;save();stage();aviso(`<b>Pela borda:</b> ${esc(nomeTok(t))} caiu. Fica <b>No chão</b> e sofre <b>1d6</b>. Mova pra zona de baixo se houver.`,[],'#3ddc97');return}
   if(m==='ficha'){fecharMenu();ficha(t.id);return}
-  if(m==='dm'){fecharMenu();cena('jj-cena-disparar',{personagem:t.fichaId,cena:'dominio'});aviso(`<b>領域展開</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
+  if(m==='rachar'){const z=zonaDe(t.zone);if(z?.dominio){z.dominio.rach=(z.dominio.rach||0)+1;save();stage();
+    aviso(z.dominio.rach>=3?`<b>A barreira quebrou!</b> ${esc(z.dominio.nome)} agora é um domínio <b>aberto</b>: entrar é normal, sair custa 2 ações.`:`<b>Rachadura ${z.dominio.rach}/3</b> na barreira de ${esc(z.dominio.nome)}.`,[],'#e5262f')}fecharMenu();return}
+  if(m==='fimdom'){const z=zonaDe(t.zone);if(z?.dominio){const n=z.dominio.nome;delete z.dominio;save();stage();aviso(`<b>${esc(n)}</b> acabou. ${esc(z.name)} voltou ao normal.`,[],'#e5262f')}fecharMenu();return}
+  if(m==='dm'){fecharMenu();cena('jj-cena-disparar',{personagem:t.fichaId,cena:'dominio',token:t.id});aviso(`<b>領域展開</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
   if(m==='bf'){fecharMenu();t.cond=t.cond||{};t.cond['Na Zona']=2;save();stage();cena('jj-cena-disparar',{personagem:t.fichaId,distorcao:(()=>{try{return localStorage.getItem('jj-distorcao')||'leve'}catch(e){return 'leve'}})()});aviso(`<b>黒閃 Black Flash</b> de ${esc(nomeTok(t))}: tocando pra todos.`,[],'#e5262f');return}
   if(m==='fechar'){fecharMenu();return}
   save();stage();abrirMenu(t,r.left,r.top)});
