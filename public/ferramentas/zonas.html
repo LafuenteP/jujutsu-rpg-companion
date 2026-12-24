@@ -15,10 +15,11 @@ h1,.nm,.kj{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
 button,input{font:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #3f7bff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html.calmo *, html.calmo *::before, html.calmo *::after { animation:none!important;transition:none!important }
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b0a10"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="/registerSW.js"></script>
+<script src="/ferramentas/movimento.js"></script>
 </head>
 <body>
 <a href="/" class="jj-voltar" aria-label="Voltar para o início">← Início</a>
@@ -165,7 +166,7 @@ body.show .jj-voltar{display:none}
 .tok .aura{position:absolute;left:50%;bottom:-26%;width:136%;aspect-ratio:1/2;transform:translateX(-50%);z-index:-1;pointer-events:none;overflow:hidden}
 .tok .aura img{display:block;height:100%;width:3600%;max-width:none;animation:aura-tira 3s steps(36) infinite;will-change:transform}
 @keyframes aura-tira{to{transform:translateX(-100%)}}
-@media (prefers-reduced-motion:reduce){.tok .aura img{animation:none}}
+html.calmo .tok .aura img { animation:none }
 .pn.alvo .ink{box-shadow:inset 0 0 0 5px #fff,inset 0 0 0 8px #000}
 
 /* ---------- ficha do token: perfil (lado claro com texto, painel escuro com cena e personagem saindo do quadro) ---------- */
@@ -403,7 +404,7 @@ $('placa').addEventListener('wheel',e=>{const el=e.target.closest('.pn.ajuste');
   clearTimeout(el._t);el._t=setTimeout(save,300)},{passive:false});
 
 /* ---------- efeito 3D: inclina a placa e separa as camadas (só roda enquanto o mouse mexe) ---------- */
-const mov=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mov=!(window.jjCalmo?window.jjCalmo():false);
 let alvo={x:0,y:0},atual={x:0,y:0},rodando=false,tPrev=0;
 function tilt(ts){
   const dt=Math.min(3,(ts-(tPrev||ts))/16.67)||1;tPrev=ts;
@@ -431,7 +432,7 @@ addEventListener('resize',()=>frame());
 let zonasAntes={},rectsAntes={};
 function lembrarPosicoes(){zonasAntes={};rectsAntes={};document.querySelectorAll('#placa .tok[data-tok]').forEach(el=>{const id=el.dataset.tok;rectsAntes[id]=el.getBoundingClientRect();const pn=el.closest('.pn');zonasAntes[id]=pn?+pn.dataset.id:null})}
 function voar(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if((window.jjCalmo?window.jjCalmo():false))return;
   document.querySelectorAll('#placa .tok[data-tok]').forEach(el=>{const id=el.dataset.tok,a=rectsAntes[id];if(!a)return;
     const t=S.tokens.find(q=>String(q.id)===id);if(!t||zonasAntes[id]===undefined||zonasAntes[id]===t.zone)return;
     const b=el.getBoundingClientRect();if(!b.width)return;
@@ -1000,7 +1001,7 @@ html.ver #rodada{pointer-events:none}
 .tok .voce{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;padding:1px 6px;background:#ece6da;color:#0e0d10;border:2px solid #0e0d10;font:800 10px/1.2 "Zen Kaku Gothic New",sans-serif;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
 .tok.meu::after{content:"";position:absolute;inset:-7px;border:3px dashed #ece6da;border-radius:50%;pointer-events:none;animation:meu-gira 8s linear infinite}
 @keyframes meu-gira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.tok.meu::after{animation:none}}
+html.calmo .tok.meu::after { animation:none }
 .legenda-lados{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px;font:600 13px "Zen Kaku Gothic New",sans-serif;color:#cfc8bb}
 .legenda-lados span{display:inline-flex;align-items:center;gap:6px}
 .legenda-lados i{width:12px;height:12px;border:2px solid #000;display:inline-block}

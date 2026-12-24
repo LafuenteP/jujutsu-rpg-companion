@@ -133,7 +133,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 /* modo ficha: o app cuida do voltar e dos pontos */
 body.ficha #inicio,body.ficha #menos,body.ficha #mais{display:none}
 #hab .novo{display:block;margin-top:6px;color:#f0b44c;font-size:12.5px}
-@media (prefers-reduced-motion:reduce){#mundo.anda,#painel{transition:none}#aneisA,#aneisB{animation:none}}
+html.calmo #mundo.anda, html.calmo #painel { transition:none } html.calmo #aneisA, html.calmo #aneisB { animation:none }
 .nd text.q{opacity:.35;font-size:16px}
 .nd text.cs{fill:var(--k);font:700 13px "Zen Kaku Gothic New",sans-serif;text-anchor:middle;pointer-events:none;opacity:0}
 .zoom .est.ativo .nd text.cs{opacity:1}
@@ -143,6 +143,7 @@ body.ficha #inicio,body.ficha #menos,body.ficha #mais{display:none}
 .leg i.d{border:2px dashed #e5262f}.leg i.c{background:#e5262f;border:2px solid #fff}.leg i.a{border:2px solid rgba(255,255,255,.2)}.leg i.q{border:2px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4)}
 body.ficha .pts{display:none}
 </style>
+<script src="/ferramentas/movimento.js"></script>
 </head>
 <body>
 <div id="mundo">
@@ -172,7 +173,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=t=>{t=String(t).replace(/^(\*\*)?([a-zà-ú])/,(m,b,c)=>(b||'')+c.toUpperCase()).replace(/\. ([a-zà-ú])/g,(m,c)=>'. '+c.toUpperCase());return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
 const PC=['var(--c0)','var(--c1)','var(--c2)'];
-const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const motion=!(window.jjCalmo?window.jjCalmo():false);
 const NS='http://www.w3.org/2000/svg';
 
 // ?ficha = árvore de um personagem, aberta dentro do app: pontos e habilidades vêm da ficha

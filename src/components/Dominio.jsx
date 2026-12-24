@@ -1,3 +1,4 @@
+import { calmo } from '../lib/movimento'
 // Expansão de Domínio (cinematic):
 // 1. tela escura, cai uma gota no centro (som de gota)  2. ondas; personagem no centro
 // 3. 領域 Ryōiki à esquerda, depois 展開 Tenkai à direita (no ritmo da voz, se houver)
@@ -11,7 +12,6 @@ const TEMPOS = {
   anim: { gota: 700, ryoiki: 2400, tenkai: 3250, abre: 4450, fundo: 8000, sai: 900 },
 }
 const GOTA_PADRAO = '/cinematicas/dominio-gota.m4a'
-const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // som de gota feito na hora (sem arquivo): "plim" que cai de tom + eco curto
 function somGota() {

@@ -479,9 +479,7 @@ header p { color: var(--mute); margin: 10px 0 40px; }
   .cine-txt { padding-left: 16vw; } .cine-txt .frase { max-width: 62vw; }
   .cine-foto { max-width: 70vw; height: 70vh; right: -6vw; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .cine-faixa { transform: skewY(-7deg); } .cine-foto, .cine-quem { opacity: 1; transform: none; } .cine-branco { opacity: 1; }
-}
+html.calmo .cine-faixa { transform: skewY(-7deg); } html.calmo .cine-foto, html.calmo .cine-quem { opacity: 1; transform: none; } html.calmo .cine-branco { opacity: 1; }
 .cine-bt { justify-self: start; gap: 8px; }
 .cine-bt .kj { color: var(--vermelho); }
 .modal-fundo { position: fixed; inset: 0; z-index: 900; background: rgba(14, 13, 16, .8); display: grid; place-items: center; padding: 16px; }
@@ -558,7 +556,7 @@ body.cena::before, body.cena::after { display: none; }
 .dm-foto.video { aspect-ratio: 25 / 18; height: auto; width: min(46vw, 70vh * 25 / 18, 860px); }
 
 @media (max-width: 700px) { .dm-foto { height: 46vh; } .dm-kj { font-size: 48px; } .dm-centro { gap: 6px; padding: 0 6px; } .dm-foto.video { width: calc(100vw - 120px); } .dm:has(.dm-foto.video) .dm-kj { font-size: 38px; } .dm:has(.dm-foto.video) .dm-kj small { display: none; } }
-@media (prefers-reduced-motion: reduce) { .fase-fundo .dm-fundo, .fase-fundo .dm-nome { opacity: 1; transform: none } .fase-fundo .dm-escuro { opacity: .25 } }
+html.calmo .fase-fundo .dm-fundo, html.calmo .fase-fundo .dm-nome { opacity: 1; transform: none } html.calmo .fase-fundo .dm-escuro { opacity: .25 }
 .cine-bts { display: flex; flex-wrap: wrap; gap: 6px; }
 .cine-ed-campos input:not([type=file]):not([type=radio]) { min-height: 42px; padding: 8px 12px; border-radius: 4px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--papel); font: 500 16px 'Zen Kaku Gothic New', sans-serif; }
 .arq { display: grid; gap: 4px; font-size: 13px; color: var(--cinza); }
@@ -604,7 +602,7 @@ body.cena::before, body.cena::after { display: none; }
 .fase-cutin .cine-raiosv { animation: cine-pisca 1.4s steps(1) infinite; }
 .fase-sai .cine-raiosv { opacity: .5; }
 @keyframes cine-pisca { 0% { opacity: 1 } 9% { opacity: .15 } 14% { opacity: 1 } 40% { opacity: .55 } 46% { opacity: 1 } 70% { opacity: .2 } 76% { opacity: .9 } 100% { opacity: .9 } }
-@media (prefers-reduced-motion: reduce) { .fase-cutin .cine-raiosv { animation: none; opacity: .7; } }
+html.calmo .fase-cutin .cine-raiosv { animation: none; opacity: .7; }
 /* guia: como jogar */
 .zb.b { border-left-color: var(--vermelho); }
 .zb.b h3 i { color: var(--vermelho); }
@@ -764,3 +762,4 @@ body.cena::before, body.cena::after { display: none; }
   .ae2-ceu { overflow-y: hidden; }
 }
 .so-cel { display: none; } @media (max-width: 760px) { .so-cel { display: inline; } }
+.anim-chave { display: flex; align-items: center; gap: 10px; margin: 28px 0 8px; color: var(--cinza); font-size: 14px; cursor: pointer; width: fit-content; } .anim-chave input { width: 18px; height: 18px; accent-color: var(--vermelho); }

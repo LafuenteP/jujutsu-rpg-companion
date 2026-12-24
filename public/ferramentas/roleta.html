@@ -15,12 +15,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 h1,h2,.kj,.big{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*:not(.track),*::before,*::after{animation:none!important;transition:none!important}}
+html.calmo *:not(.track), html.calmo *::before, html.calmo *::after { animation:none!important;transition:none!important }
 body.criacao .jj-voltar,body.criacao #reset{display:none!important}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b0a10"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="/registerSW.js"></script>
 <script src="/ferramentas/glossario.js" defer></script>
+<script src="/ferramentas/movimento.js"></script>
 </head>
 <body>
 <a href="/" class="jj-voltar" aria-label="Voltar para o início">← Início</a>
@@ -356,7 +357,7 @@ function spin(){
   if(Math.random()<.45&&win_[0]<4){const r=Math.min(4,win_[0]+1+(Math.random()<.3));ITENS[K+(Math.random()<.5?1:-1)]=[r,pickT(r)]}
   track.innerHTML=ITENS.map(card).join('');
   const ini=2,fim=K+(Math.random()-.5)*.6;POS=ini;desenhar();
-  const fast=matchMedia('(prefers-reduced-motion:reduce)').matches,dur=(fast?.4:6.5)*1000,t0=performance.now();
+  const fast=(window.jjCalmo?window.jjCalmo():false),dur=(fast?.4:6.5)*1000,t0=performance.now();
   let last=Math.round(POS),raf,acabou=false;
   const ease=t=>1-Math.pow(1-t,4.2);
   const done=()=>{if(acabou)return;acabou=true;cancelAnimationFrame(raf);clearTimeout(rel);
@@ -535,7 +536,7 @@ body.criacao .hero{padding-top:14px}
   .card{left:-63px;top:-86px;width:127px;height:173px;border-radius:16px}
   .card .kj{font-size:64px;top:40px}
 }
-@media (prefers-reduced-motion:reduce){.corre{animation:none}}
+html.calmo .corre { animation:none }
 
 </style>
 <style>

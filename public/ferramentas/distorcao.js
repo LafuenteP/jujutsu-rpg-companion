@@ -92,7 +92,7 @@
     return s
   }
   window.jjOndular = (el, dur, op = {}) => {
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {}
+    if (!el || (window.jjCalmo?window.jjCalmo():false)) return () => {}
     const antes = { f: el.style.filter, o: el.style.transformOrigin }
     let id = 0, anim = null
     if (op.real) {

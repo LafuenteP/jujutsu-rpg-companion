@@ -1,3 +1,4 @@
+import { calmo } from '../lib/movimento'
 // Cinematics da mesa (Black Flash, Expansão de Domínio...).
 // O mestre insere um "evento" e todo mundo logado na mesa recebe ao vivo e vê a cena.
 // Sequência do Black Flash: flashbang com buraco negro → tela branca com o vídeo (guitarra + raios) → cut-in "黒閃 Kokusen!".
@@ -10,7 +11,6 @@ import { useSessao } from '../lib/sessao'
 // vídeos do mestre: public/cinematicas/blackflash*.mp4; o build anota quando cada um fica preto (cinematicas.json)
 // cutin: tempo do personagem na tela; sai: a cena some rápido, mas a música vai abaixando devagar nesse tempo
 const DUR = { flash: 1100, raios: 3200, cutin: 5500, sai: 2600 }
-const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Pra prévia do mestre (só na tela dele)
 let tocarLocal = null

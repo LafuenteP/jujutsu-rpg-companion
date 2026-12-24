@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { useSessao } from '../lib/sessao'
+import { calmo, setCalmo } from '../lib/movimento'
 
 export default function Home() {
   const { sessao } = useSessao()
+  const [reduz, setReduz] = useState(calmo())
   return (
     <main className="wrap home">
       <header className="capa">
@@ -23,6 +26,11 @@ export default function Home() {
           <p>Comece por aqui: como jogar em 2 minutos, depois as regras, condições, zonas e os 9 estilos de luta.</p>
         </Link>
       </section>
+      {/* animações ficam ligadas mesmo se o Windows estiver com "Efeitos de animação" desligado; aqui a pessoa pode reduzir */}
+      <label className="anim-chave">
+        <input type="checkbox" checked={!reduz} onChange={(e) => { setCalmo(!e.target.checked); setReduz(!e.target.checked) }} />
+        <span>Animações e vídeos {reduz ? 'reduzidos' : 'ligados'}</span>
+      </label>
     </main>
   )
 }
