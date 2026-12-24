@@ -27,12 +27,13 @@ export default function Entrar() {
       <form className="painel" onSubmit={enviar} noValidate>
         <b className="kanji grande-kj" aria-hidden="true">入</b>
         <h1 className="tit">Entrar</h1>
-        <p className="mute">Primeira vez? É só escolher um PIN. Ele vira a sua senha nesta mesa.</p>
-        <label>Código da mesa<input value={f.codigo} onChange={muda('codigo')} autoCapitalize="characters" autoComplete="off" placeholder="TOKYO89" /></label>
+        <p className="mute">Primeira vez? É só escolher um PIN de 6 números: ele vira a sua senha nesta mesa.</p>
+        <label>Código da mesa <small className="mute">(peça ao mestre)</small><input value={f.codigo} onChange={muda('codigo')} autoCapitalize="characters" autoComplete="off" placeholder="TOKYO89" /></label>
         <label>Seu nome<input value={f.nome} onChange={muda('nome')} autoComplete="nickname" placeholder="Como o mestre te chama" /></label>
         <label>PIN (6 números)<input value={f.pin} onChange={muda('pin')} inputMode="numeric" type="password" autoComplete="current-password" placeholder="••••••" aria-describedby="erro" /></label>
         <p id="erro" className="erro" aria-live="polite">{erro}</p>
         <button className="btn pri grande" disabled={carregando}>{carregando ? 'Entrando…' : 'Entrar'}</button>
+        <p className="mute pequeno">Esqueceu o PIN? Fale com o mestre.</p>
       </form>
     </main>
   )
