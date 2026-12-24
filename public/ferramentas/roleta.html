@@ -43,7 +43,7 @@ header p{margin:6px 0 0;color:var(--mute)}
 <header class="hero">
   <div class="logo" aria-hidden="true">術</div>
   <h1>Técnica Inata</h1>
-  <p>Escolha a origem e gire. Você tem 1 giro e 3 re-rolls, e fica com o último resultado.</p>
+  <p>Escolha a origem e gire. Você tem até <b>4 giros</b>: gostou de uma técnica, fique com ela. Se usar os 4, fica com a última.</p>
 </header>
 
 <style>
@@ -378,7 +378,7 @@ function show(e,anim){
   res.innerHTML=`<div class="big">${d[1]}</div><div>
    <span class="tag">${R[r].n}</span>
    <h2>${d[0]}</h2>
-   <p class="who">${d[2]?'Na obra: '+d[2]:'Técnica original da campanha'}</p>
+   <p class="who">${d[2]?'No anime/mangá: '+d[2]:'Técnica original da campanha'}</p>
    <p>${d[3]}</p>
    <p class="cond"><b>Preço:</b> ${d[4]}</p>
    ${NOTE[d[0]]?`<p class="note">${NOTE[d[0]]}</p>`:''}
@@ -415,13 +415,13 @@ $('keep').addEventListener('click',()=>{if(spinning||!S.hist.length||S.locked)re
 
 function render(anim){
   const n=S.hist.length,left=TOTAL-n;
-  $('left').innerHTML=S.locked?'Técnica escolhida':`<b>${left}</b> ${left===1?'giro restante':'giros restantes'}`;
+  $('left').innerHTML=S.locked?'✓ Essa é a sua':`<b>${left}</b> ${left===1?'giro restante':'giros restantes'}`;
   spinB.disabled=spinning||left===0||S.locked;
-  spinB.textContent=S.locked?'Técnica definida':n===0?'Girar':left?'Re-roll':'Sem giros';
+  spinB.textContent=S.locked?'Técnica escolhida':n===0?'Girar':left?'Girar de novo':'Sem giros';
   $('keep').hidden=!n||S.locked||spinning;
   shop();
   origins();
-  const lab=['Giro','Re-roll 1','Re-roll 2','Re-roll 3'];
+  const lab=['1º giro','2º giro','3º giro','4º giro'];
   hist.innerHTML=lab.map((l,i)=>{const e=S.hist[i];
     if(!e)return`<div class="hi slot"><span class="kj">·</span><span>${l}</span></div>`;
     const d=T[e[0]][e[1]];

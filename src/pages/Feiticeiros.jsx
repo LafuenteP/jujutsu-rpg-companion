@@ -48,7 +48,7 @@ export default function Feiticeiros() {
         <button className="polaroid nova" onClick={novo} disabled={!perfil}>
           <span className="miolo"><b className="kj">＋</b></span>
           <span className="legenda">Novo feiticeiro</span>
-          <small>Origem, roleta, atributos e estilo</small>
+          <small>Nome, técnica, perícias e estilo de luta</small>
         </button>
         {lista === null && <p className="mute">Carregando…</p>}
         {lista?.map((p) => (

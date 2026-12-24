@@ -758,7 +758,7 @@ function receberEstado(m){
   for(const k in IMGS)delete IMGS[k];for(const k in CENA)delete CENA[k];for(const k in ROSTO)delete ROSTO[k];
   Object.entries(e.img||{}).forEach(([id,v])=>{if(v.i)IMGS[id]=v.i;if(v.c)CENA[id]=v.c;if(v.r)ROSTO[id]=v.r});
   $('rn').textContent=S.rodada;
-  $('subtitulo').textContent=MEUS.length?'Arraste o seu token pra uma zona vizinha. Clique num token pra ver o que já foi revelado.':'Clique num token pra ver o que já foi revelado.';
+  $('subtitulo').textContent=MEUS.length?'Arraste o seu personagem pra uma zona vizinha. Toque num personagem pra ver o que já foi revelado.':'Toque num personagem pra ver o que já foi revelado.';
   stage();
 }
 

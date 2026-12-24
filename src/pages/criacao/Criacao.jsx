@@ -28,8 +28,8 @@ export default function Criacao({ p, salvar, finalizar, estado }) {
     const r = d.roleta?.resumo
     return [
       !p.nome?.trim() || p.nome.trim() === 'Novo feiticeiro' ? 'Escolha um nome pro seu feiticeiro.' : '',
-      !r?.tecnica ? 'Gire a roleta pra descobrir sua técnica.' : !r.travada ? 'Clique em "Ficar com esta" pra fixar a técnica.' : r.restantes > 0 ? `Faltam ${r.restantes} ${r.restantes > 1 ? 'pontos' : 'ponto'} de atributo pra gastar.` : '',
-      totalPassos - gastos > 0 ? `Faltam ${totalPassos - gastos} ${totalPassos - gastos > 1 ? 'passos' : 'passo'} de perícia.` : '',
+      !r?.tecnica ? 'Gire a roleta pra descobrir sua técnica.' : !r.travada ? 'Toque em "Ficar com esta" pra escolher a técnica.' : r.restantes > 0 ? `Faltam ${r.restantes} ${r.restantes > 1 ? 'pontos' : 'ponto'} de atributo pra gastar.` : '',
+      totalPassos - gastos > 0 ? `Gaste ${totalPassos - gastos > 1 ? 'os' : 'o'} ${totalPassos - gastos} ${totalPassos - gastos > 1 ? 'passos que restam' : 'passo que resta'}.` : '',
       !d.estilo?.nome ? 'Escolha um estilo de luta.' : d.estilo.caminho == null ? 'Escolha a habilidade de nível 1.' : '',
       !d.equip?.arma ? 'Escolha a sua arma.' : '',
       '',
@@ -110,7 +110,7 @@ function PassoTecnica({ d, salvar }) {
   }, [])
   return (
     <>
-      <p className="mute">Escolha a origem, gire a roleta (1 giro + 3 re-rolls, fica a última) e gaste todos os pontos de atributo. Os giros ficam salvos na ficha.</p>
+      <p className="mute">Escolha a origem, gire a roleta (até 4 giros; fique com a técnica que quiser) e gaste todos os pontos de atributo. Tudo fica salvo na ficha.</p>
       <iframe ref={ref} className="roleta-emb" title="Roleta de técnica" src="/ferramentas/roleta.html?criacao" style={{ height: h }} />
     </>
   )
@@ -126,8 +126,8 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
   }
   return (
     <>
-      <div className="contador" aria-live="polite"><b>{restam}</b> de {total} passos{semLinhagem ? ' (Sem linhagem: +2)' : ''}</div>
-      <p className="mute">Sem treino, toda perícia é <b>d4</b>. Cada passo sobe um dado: d6 custa 1, d8 custa 2 no total. Máximo d8 agora.</p>
+      <div className="contador" aria-live="polite">Restam <b>{restam}</b> de {total} passos{semLinhagem ? ' (Sem linhagem: +2)' : ''}</div>
+      <p className="mute">Sem treino, toda perícia é <b>d4</b>. Cada <b>passo</b> sobe o dado um nível: d6 custa 1 passo, d8 custa 2. Na criação, o máximo é d8.</p>
       <div className="grupos">
         {ATRIBUTOS.map((a) => (
           <fieldset key={a.id} className="grupo">
@@ -237,11 +237,13 @@ function PassoEquip({ d, salvar }) {
   const op = ARMAS_POR_ESTILO[d.estilo?.nome] || ['Desarmado']
   const e = d.equip || {}
   const muda = (k, v) => salvar({ equip: { ...e, [k]: v } })
+  // só uma arma possível: já vem marcada
+  useEffect(() => { if (op.length === 1 && e.arma !== op[0]) muda('arma', op[0]) }, [op.length, e.arma])
   return (
     <div className="campos">
       <p className="mute">Todo mundo começa com o <b>uniforme do Colégio</b>, uma <b>arma</b> ligada ao estilo e um <b>item pessoal</b>.</p>
       <fieldset className="grupo">
-        <legend>Arma ({d.estilo?.nome})</legend>
+        <legend>{op.length > 1 ? `Arma (${d.estilo?.nome}): escolha uma` : `Arma (${d.estilo?.nome})`}</legend>
         <div className="chips" role="radiogroup">
           {op.map((a) => <button key={a} type="button" role="radio" aria-checked={e.arma === a} className={'chip' + (e.arma === a ? ' on' : '')} onClick={() => muda('arma', a)}>{a}</button>)}
         </div>
