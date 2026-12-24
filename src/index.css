@@ -618,3 +618,4 @@ body.cena::before, body.cena::after { display: none; }
 .linha.do-estilo > span:first-child { color: var(--papel); font-weight: 700; }
 .tag-estilo { margin-left: 8px; padding: 1px 6px; background: var(--vermelho); color: var(--sobre-vermelho); font: 700 11px/1.4 'Zen Kaku Gothic New', sans-serif; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; }
 .estilo2 .per-estilo { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--vermelho); text-transform: uppercase; letter-spacing: .04em; }
+.tecnica .tec-uso { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--regra); background: rgba(240, 180, 76, .06); font-size: 14px; color: var(--papel-2); }

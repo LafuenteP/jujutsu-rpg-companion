@@ -382,11 +382,12 @@ function show(e,anim){
    <h2>${d[0]}</h2>
    <p class="who">${d[2]?'No anime/mangá: '+d[2]:'Técnica original da campanha'}</p>
    <p>${d[3]}</p>
-   <p class="cond"><b>Preço:</b> ${d[4]}</p>
+   <p class="cond"><b>Preço</b> (o que a técnica cobra ou limita): ${d[4]}</p>
+   ${d[0]==='Restrição Celestial'?'':`<p class="uso"><b>Exemplo de uso:</b> usar ${d[0]} de forma simples gasta <b>1 ação e 1 EA</b>. Você rola o <b>atributo da técnica + d6</b> contra a defesa do alvo. A forma forte gasta 2 ações e 2 EA. <i>Os detalhes da sua técnica vêm depois, com o mestre.</i></p>`}
    ${NOTE[d[0]]?`<p class="note">${NOTE[d[0]]}</p>`:''}
    ${S.origin==='zenin'&&(r===0||d[0]==='Restrição Celestial')?`<p class="note">Para o Clã Zenin isso é uma vergonha: você começa com 3 marcas, em <b>Desonra</b>.</p>`:''}
    ${org().f.includes(d[0])?`<p class="who">Técnica da sua família.</p>`:''}
-   ${fin?`<p class="final">Técnica definitiva.</p>`:''}
+   ${fin?`<p class="final">Essa é a sua técnica.</p>`:''}
   </div>`;
 }
 
@@ -570,6 +571,9 @@ h1,h2{text-shadow:.05em .04em 0 #e5262f}
 .oinfo .on{font-size:15px}
 @media (max-width:760px){.ocards{grid-template-columns:1fr 1fr;gap:8px}.oc2{padding:10px}.oc2 .l{font-size:12px}}
 @media (max-width:420px){.ocards{grid-template-columns:1fr}}
+.res .uso{margin:10px 0 0;padding:8px 12px;border-left:3px solid #f0b44c;background:rgba(240,180,76,.07);font-size:14px;line-height:1.5}
+.res .uso i{color:var(--mute)}
+@media (max-width:560px){.res{grid-template-columns:1fr;gap:6px;padding:18px}.res .big{font-size:64px;text-align:left}}
 </style>
 </body>
 </html>

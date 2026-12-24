@@ -96,6 +96,9 @@ export default function FichaCompleta({ p, salvar, estado }) {
           <article className="bloco tecnica" style={{ '--cor': RARIDADE[d.tecnica.r ?? 0] }}>
             <h3><i className="kj">{d.tecnica.kj}</i>{d.tecnica.nome}<small>{d.tecnica.raridade}</small></h3>
             <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.desc) }} />
+            {d.tecnica.nome !== 'Restrição Celestial' && (d.tecnica.uso
+              ? <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.uso) }} />
+              : <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(`**Exemplo de uso:** forma simples gasta **1 ação e 1 EA**; você rola o atributo da técnica + d6 contra a defesa do alvo. A forma forte gasta 2 ações e 2 EA. Os detalhes vêm depois, com o mestre.`) }} />)}
           </article>
         )}
         {habs.map((h) => (
