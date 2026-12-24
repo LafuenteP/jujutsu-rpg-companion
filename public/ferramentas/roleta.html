@@ -20,6 +20,7 @@ body.criacao .jj-voltar,body.criacao #reset{display:none!important}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0b0a10"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="/registerSW.js"></script>
+<script src="/ferramentas/glossario.js" defer></script>
 </head>
 <body>
 <a href="/" class="jj-voltar" aria-label="Voltar para o início">← Início</a>
@@ -62,8 +63,9 @@ header p{margin:6px 0 0;color:var(--mute)}
 </style>
 <section class="orig" id="origem" aria-label="Origem">
   <h3>1. Escolha sua origem antes de girar</h3>
-  <div class="ochips" id="ochips"></div>
-  <p class="oinfo" id="oinfo"></p>
+  <p class="otrava" id="otrava"></p>
+  <div class="ocards" id="ochips"></div>
+  <p class="oinfo" id="oinfo" data-glossario></p>
 </section>
 
 <style>
@@ -127,7 +129,7 @@ aside h3,.all h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:50
 .od span:last-child{text-align:right;color:var(--mute)}
 </style>
 <main>
-  <div class="res empty" id="res">Gire a roleta pra descobrir sua técnica inata.</div>
+  <div class="res empty" id="res" data-glossario>Gire a roleta pra descobrir sua técnica inata.</div>
   <aside>
     <h3>Seus giros</h3>
     <div class="hist" id="hist"></div>
@@ -161,7 +163,7 @@ aside h3,.all h3{font-size:15px;margin:0 0 10px;color:var(--mute);font-weight:50
 <section class="shop" id="shop" hidden>
   <h2>Lojinha de atributos</h2>
   <p id="shopNote"></p>
-  <div class="wallet">
+  <div class="wallet" data-glossario>
     <div id="wLeft"><small>Pontos restantes</small><b id="pts">0</b></div>
     <div><small>PV</small><b id="pv">12</b></div>
     <div><small>EA máxima</small><b id="ea">8</b></div>
@@ -435,14 +437,22 @@ $('sound').addEventListener('click',e=>{snd=!snd;e.currentTarget.setAttribute('a
 
 function origins(){
   const used=S.hist.length>0||spinning;
-  $('ochips').innerHTML=Object.entries(O).map(([id,o])=>`<button class="oc" data-o="${id}" aria-pressed="${S.origin===id}" ${used?'disabled':''}><span class="kj">${o.k}</span><span>${o.n}</span></button>`).join('');
+  const raras=w=>w[2]+w[3]+w[4];
+  const contra=o=>Array.isArray(o.p)?`<b>Pressões do clã</b> (${o.p.length}): ${o.p.map(x=>x[0]).join(', ')}`:o.p;
+  $('otrava').innerHTML=used?'<b>Origem travada.</b> Ela não muda depois do primeiro giro.':'<b>Atenção:</b> a origem <b>trava no primeiro giro</b>. Compare com calma antes de girar.';
+  $('otrava').classList.toggle('ok',used);
+  $('ochips').innerHTML=Object.entries(O).map(([id,o])=>`<button class="oc2" data-o="${id}" aria-pressed="${S.origin===id}" ${used&&S.origin!==id?'disabled':''} ${used?'aria-disabled="true"':''}>
+    <span class="t"><span class="kj">${o.k}</span><b>${o.n}</b></span>
+    <span class="l v"><i>+</i><span>${o.v}</span></span>
+    <span class="l p"><i>−</i><span>${contra(o)}</span></span>
+    <span class="l r"><span>Rara ou melhor: <b>${raras(o.w)}%</b>${o.f.length?` · ${o.f.length} técnicas da família`:''}</span></span></button>`).join('');
   const o=org();
   const pr=Array.isArray(o.p)?`<b>Pressões do clã</b> (quando acontecer, honre o clã ou ganhe 1 marca de Desonra; 3 marcas = Desonra):<ul class="pl">${o.p.map(([n,q,h])=>`<li><b>${n}.</b> ${q} Honrar: ${h}</li>`).join('')}</ul>`:`<b>Penalidade:</b> ${o.p}<br>`;
-  $('oinfo').innerHTML=`<b>Vantagem:</b> ${o.v}<br>${pr}${o.f.length?`<b>Técnicas favorecidas (×5):</b> ${o.f.join(', ')}`:''}${used?'<br><i>A origem fica travada depois do primeiro giro.</i>':''}`;
+  $('oinfo').innerHTML=`<b class="on">${o.k} ${o.n}</b><br><b>Benefício:</b> ${o.v}<br>${pr}${o.f.length?`<b>Técnicas favorecidas (×5):</b> ${o.f.join(', ')}`:''}`;
   const w=o.w;
   $('odds').innerHTML=R.map((r,i)=>`<div class="od" style="--r:${r.c}"><span>${r.n}</span><i style="width:${Math.max(w[i]*2,2)}%"></i><span>${w[i]}%</span></div>`).join('');
 }
-$('ochips').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||b.disabled)return;S.origin=b.dataset.o;save();origins();idle()});
+$('ochips').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(!b||b.disabled||b.getAttribute('aria-disabled'))return;S.origin=b.dataset.o;save();origins();idle()});
 $('all').innerHTML=R.map((r,i)=>`<div class="tier" style="--r:${r.c}"><h4>${r.n} · ${T[i].length} técnicas · ${r.w}%</h4><div class="grid">${T[i].map(d=>`<div class="mini"><span class="kj">${d[1]}</span>${d[0]}</div>`).join('')}</div></div>`).join('');
 
 /* modo criação: a roleta roda dentro do assistente de criação e manda o estado pra ficha (giros ficam salvos lá) */
@@ -541,6 +551,25 @@ body{background-color:#0e0d10}
 #spin:disabled{box-shadow:none;opacity:.6}
 .mode button[aria-pressed="true"],.mode button.on{background:#ece6da;color:#0e0d10}
 h1,h2{text-shadow:.05em .04em 0 #e5262f}
+
+/* origens lado a lado */
+.otrava{margin:4px 0 12px;padding:10px 14px;border:1px solid #f0b44c;background:rgba(240,180,76,.08);color:#f3d9a8;font-size:14px;border-radius:6px}
+.otrava.ok{border-color:var(--line);background:transparent;color:var(--mute)}
+.ocards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:left}
+.oc2{display:grid;gap:6px;align-content:start;text-align:left;padding:12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.03);color:var(--ink);font:inherit;cursor:pointer}
+.oc2[aria-pressed="true"]{border-color:#e5262f;background:rgba(229,38,47,.08);box-shadow:inset 0 0 0 1px #e5262f}
+.oc2:disabled{opacity:.35;cursor:not-allowed}
+.oc2[aria-disabled="true"]{cursor:default}
+.oc2 .t{display:flex;align-items:center;gap:8px}
+.oc2 .t .kj{font-size:24px;color:#e5262f;width:28px;text-align:center}
+.oc2 .t b{font-size:15px}
+.oc2 .l{font-size:13px;line-height:1.4;color:var(--mute);display:flex;gap:6px}
+.oc2 .l i{font-style:normal;font-weight:700;width:10px;flex:none}
+.oc2 .v i{color:#4fd6a0}.oc2 .p i{color:#ff6b7a}
+.oc2 .r{color:var(--ink);font-size:12px;padding-left:16px}
+.oinfo .on{font-size:15px}
+@media (max-width:760px){.ocards{grid-template-columns:1fr 1fr;gap:8px}.oc2{padding:10px}.oc2 .l{font-size:12px}}
+@media (max-width:420px){.ocards{grid-template-columns:1fr}}
 </style>
 </body>
 </html>

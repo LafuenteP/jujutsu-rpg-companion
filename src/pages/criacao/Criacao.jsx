@@ -110,7 +110,7 @@ function PassoTecnica({ d, salvar }) {
   }, [])
   return (
     <>
-      <p className="mute">Escolha a origem, gire a roleta (até 4 giros; fique com a técnica que quiser) e gaste todos os pontos de atributo. Tudo fica salvo na ficha.</p>
+      <p className="mute" data-glossario="" dangerouslySetInnerHTML={{ __html: 'Escolha a origem, gire a roleta pra sortear a sua técnica inata (até 4 giros; fique com a que quiser) e gaste todos os pontos de atributo. Eles definem seus PV, sua EA e sua Vazão. Tudo fica salvo na ficha.' }} />
       <iframe ref={ref} className="roleta-emb" title="Roleta de técnica" src="/ferramentas/roleta.html?criacao" style={{ height: h }} />
     </>
   )
@@ -127,7 +127,7 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
   return (
     <>
       <div className="contador" aria-live="polite">Restam <b>{restam}</b> de {total} passos{semLinhagem ? ' (Sem linhagem: +2)' : ''}</div>
-      <p className="mute">Sem treino, toda perícia é <b>d4</b>. Cada <b>passo</b> sobe o dado um nível: d6 custa 1 passo, d8 custa 2. Na criação, o máximo é d8.</p>
+      <p className="mute" data-glossario="" dangerouslySetInnerHTML={{ __html: 'Sem treino, toda perícia é <b>d4</b>. Cada passo de perícia sobe o dado um nível: d6 custa 1, d8 custa 2. Na criação, o máximo é d8. O teste soma o dado do atributo com o da perícia.' }} />
       <div className="grupos">
         {ATRIBUTOS.map((a) => (
           <fieldset key={a.id} className="grupo">
