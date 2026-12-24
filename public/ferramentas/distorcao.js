@@ -54,3 +54,69 @@
     }
   }
 })()
+
+// Ondas da gota (Expansão de Domínio): a tela tremula em anéis que saem do centro, como água.
+// - leve: só transform (a página pulsa e balança de leve). Roda em qualquer celular.
+// - de verdade: filtro SVG com um mapa de anéis que cresce do centro (deforma os pixels). Só PC/telão.
+// Uso: const desfaz = jjOndular(elemento, duracaoMs, { real: true })
+;(function () {
+  let mapa = null
+  const fazMapa = () => {
+    if (mapa) return mapa
+    const N = 384, c = document.createElement('canvas'); c.width = c.height = N
+    const x = c.getContext('2d'), im = x.createImageData(N, N)
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const dx = (i - N / 2) / (N / 2), dy = (j - N / 2) / (N / 2), r = Math.hypot(dx, dy), k = (j * N + i) * 4
+      // 3 anéis; mais fortes perto da borda (a frente da onda), somem no centro e fora do círculo
+      const env = r >= 1 ? 0 : Math.pow(r, 1.4) * (1 - r) * 4
+      const a = Math.sin(r * Math.PI * 6) * env
+      const ux = r ? dx / r : 0, uy = r ? dy / r : 0
+      im.data[k] = 128 + 127 * a * ux; im.data[k + 1] = 128 + 127 * a * uy; im.data[k + 2] = 128; im.data[k + 3] = 255
+    }
+    x.putImageData(im, 0, 0)
+    return (mapa = c.toDataURL())
+  }
+  const fazFiltro = () => {
+    let s = document.getElementById('jj-ondas-svg')
+    if (s) return s
+    const ns = 'http://www.w3.org/2000/svg'
+    s = document.createElementNS(ns, 'svg'); s.id = 'jj-ondas-svg'
+    s.setAttribute('width', '0'); s.setAttribute('height', '0'); s.style.position = 'absolute'
+    s.innerHTML = `<filter id="jj-ondas" filterUnits="userSpaceOnUse" x="-50" y="-50" width="5000" height="5000" color-interpolation-filters="sRGB">
+      <feFlood flood-color="rgb(128,128,128)" result="neutro"/>
+      <feImage id="jj-anel" href="${fazMapa()}" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="anel"/>
+      <feComposite in="anel" in2="neutro" operator="over" result="mapa"/>
+      <feDisplacementMap id="jj-ondula" in="SourceGraphic" in2="mapa" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`
+    document.body.appendChild(s)
+    return s
+  }
+  window.jjOndular = (el, dur, op = {}) => {
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {}
+    const antes = { f: el.style.filter, o: el.style.transformOrigin }
+    let id = 0, anim = null
+    if (op.real) {
+      fazFiltro()
+      const anel = document.getElementById('jj-anel'), ond = document.getElementById('jj-ondula')
+      el.style.filter = 'url(#jj-ondas)'
+      const r = el.getBoundingClientRect()
+      const cx = (op.x ?? innerWidth / 2) - r.left, cy = (op.y ?? innerHeight / 2) - r.top
+      const M = Math.hypot(Math.max(cx, r.width - cx), Math.max(cy, r.height - cy)) * 2.3, t0 = performance.now()
+      const quadro = (t) => {
+        const p = Math.min(1, (t - t0) / dur), s = 40 + M * (1 - Math.pow(1 - p, 2))
+        anel.setAttribute('x', (cx - s / 2).toFixed(1)); anel.setAttribute('y', (cy - s / 2).toFixed(1))
+        anel.setAttribute('width', s.toFixed(1)); anel.setAttribute('height', s.toFixed(1))
+        ond.setAttribute('scale', (120 * Math.min(1, p * 8) * Math.pow(1 - p, 1.1)).toFixed(1))
+        if (p < 1) id = requestAnimationFrame(quadro); else el.style.filter = antes.f
+      }
+      id = requestAnimationFrame(quadro)
+    } else {
+      el.style.transformOrigin = '50% 50%'
+      anim = el.animate([
+        { transform: 'none' }, { transform: 'scale(1.018)', offset: .12 }, { transform: 'scale(.99) translateY(2px)', offset: .3 },
+        { transform: 'scale(1.008)', offset: .5 }, { transform: 'scale(.997)', offset: .72 }, { transform: 'none' },
+      ], { duration: dur, easing: 'ease-out' })
+    }
+    return () => { cancelAnimationFrame(id); anim?.cancel(); el.style.filter = antes.f; el.style.transformOrigin = antes.o }
+  }
+})()

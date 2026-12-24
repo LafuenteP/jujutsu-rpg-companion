@@ -718,6 +718,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFra
   if(m.tipo==='jj-cena-disparou'&&!m.ok)aviso(`Não tocou: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
   // a cena pede pra distorcer o quadro também (o iframe não alcança esta página)
   if(m.tipo==='jj-cena-fase'){if(m.fase==='flash'&&window.jjDistorcer){desfazDist?.();desfazDist=jjDistorcer($('stage'),m.dur||1100,{real:m.real&&matchMedia('(pointer: fine)').matches})}
+    if(m.fase==='gota'&&window.jjOndular){desfazDist?.();desfazDist=jjOndular($('stage'),m.dur||1900,{real:matchMedia('(pointer: fine)').matches&&innerWidth>=900})}
     if(m.fase==='fim'){desfazDist?.();desfazDist=null}}
 });
 

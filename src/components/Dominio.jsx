@@ -42,13 +42,21 @@ export default function Dominio({ ev, aoFim }) {
     const ts = [], depois = (ms, f) => ts.push(setTimeout(f, ms))
     if (calmo()) { setFase('fundo'); depois(T.fundo - T.abre + 1500, aoFim); return () => ts.forEach(clearTimeout) }
     depois(T.gota - 60, () => { new Audio(x.gota || GOTA_PADRAO).play().catch(somGota) })
+    // a gota bate: a tela de trás tremula em anéis (no tabuleiro, a página de fora faz o mesmo)
+    let desfaz = () => {}
+    depois(T.gota, () => {
+      const real = matchMedia('(pointer: fine)').matches && innerWidth >= 900
+      desfaz = window.jjOndular?.(document.getElementById('root'), 1900, { real }) || (() => {})
+      if (window.parent !== window) parent.postMessage({ tipo: 'jj-cena-fase', fase: 'gota', dur: 1900 }, location.origin)
+    })
+    ts.push({ limpa: () => desfaz() })
     depois(T.gota, () => { setFase('ondas'); voz.current?.play().catch(() => {}); anim.current?.play().catch(() => {}) })
     depois(T.ryoiki, () => setFase('ryoiki'))
     depois(T.tenkai, () => setFase('tenkai'))
     depois(T.abre, () => { setFase('abre'); fundo.current?.play().catch(() => {}) })
     depois(T.fundo, () => setFase('sai'))
     depois(T.fundo + T.sai, aoFim)
-    return () => ts.forEach(clearTimeout)
+    return () => ts.forEach((t) => (t?.limpa ? t.limpa() : clearTimeout(t)))
   }, [])
   const personagem = x.anim
     ? <video ref={anim} className="dm-pers" src={x.anim} muted playsInline preload="auto" />
