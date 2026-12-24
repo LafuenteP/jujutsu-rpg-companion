@@ -359,7 +359,7 @@
         "expans(ão|ao|ões|oes) de dom[íi]nios?",
         "dom[íi]nios? (aberto|fechado)s?"
       ],
-      "txt": "Expansão de Domínio: **a zona do dono vira o domínio**. **Fechado** (com barreira): ninguém entra nem sai; pra sair, quebre a barreira ou aguente até acabar. **Aberto** (sem barreira): entrar é normal; **sair custa 2 ações** e ninguém é Empurrado pra fora."
+      "txt": "Expansão de Domínio: **a zona do dono vira o domínio**. **Fechado** (com barreira): ninguém entra nem sai; pra sair, quebre a barreira ou aguente até acabar. **Aberto** (sem barreira): entrar é normal; **sair custa 2 ações** e ninguém é Empurrado pra fora. **Quebrar a barreira:** ataque contra **13**; cada acerto abre **1 rachadura**; com **3**, a barreira quebra e o domínio vira aberto."
     }
   ]
 }

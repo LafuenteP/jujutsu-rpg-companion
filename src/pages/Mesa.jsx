@@ -22,7 +22,7 @@ export default function Mesa() {
   const [cine, setCine] = useState(null) // { p, tipo } com o editor de cinematic aberto
 
   useEffect(() => {
-    const carregar = () => supabase.from('personagens').select('id,nome,dono,dados,atualizado_em').eq('mesa_id', perfil.mesa_id).order('nome')
+    const carregar = () => supabase.from('personagens').select('id,nome,dono,npc,dados,atualizado_em').eq('mesa_id', perfil.mesa_id).order('nome')
       .then(({ data, error }) => { if (error) setErro(error.message); else setLista(data) })
     carregar()
     supabase.from('perfis').select('id,nome').eq('mesa_id', perfil.mesa_id).then(({ data }) => setDonos(Object.fromEntries((Array.isArray(data) ? data : []).map((x) => [x.id, x.nome]))))
@@ -61,16 +61,22 @@ export default function Mesa() {
       <h2 className="sec-etq"><span className="etiqueta">Turma</span></h2>
       {erro && <p className="erro">{erro}</p>}
       {lista === null && <p className="mute">Carregando…</p>}
-      {lista?.length === 0 && <p className="mute">Ninguém criou feiticeiro ainda. Passe o código <b>{perfil.mesas?.codigo}</b> pros jogadores.</p>}
+      {lista && !lista.some((p) => !p.npc) && <p className="mute">Ninguém criou feiticeiro ainda. Passe o código <b>{perfil.mesas?.codigo}</b> pros jogadores.</p>}
       <section className="turma">
-        {lista?.map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={(tipo) => setCine({ p, tipo })} />)}
+        {lista?.filter((p) => !p.npc).map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={(tipo) => setCine({ p, tipo })} />)}
       </section>
+      {lista?.some((p) => p.npc) && <>
+        <h2 className="sec-etq"><span className="etiqueta">NPCs</span> <small className="mute">só você vê</small></h2>
+        <section className="turma">
+          {lista.filter((p) => p.npc).map((p) => <Aluno key={p.id} p={p} npc abrirCine={(tipo) => setCine({ p, tipo })} />)}
+        </section>
+      </>}
       {cine && <EditorCine key={cine.p.id + cine.tipo} p={cine.p} tipo={cine.tipo} mesa={perfil.mesa_id} fechar={() => setCine(null)} />}
     </main>
   )
 }
 
-function Aluno({ p, dono, darPonto, abrirCine }) {
+function Aluno({ p, dono, npc, darPonto, abrirCine }) {
   const d = p.dados || {}
   const pronto = d.status === 'completo'
   const pv = d.pvAtual ?? d.pv ?? 0, ea = d.eaAtual ?? d.ea ?? 0
@@ -81,7 +87,7 @@ function Aluno({ p, dono, darPonto, abrirCine }) {
       <div className="foto-mini">{d.retrato ? <img src={d.retrato} alt="" style={estiloRetrato(d.retratoAjuste)} /> : <b className="kj">{d.tecnica?.kj || '呪'}</b>}</div>
       <div className="info">
         <h3><Link to={`/ficha/${p.id}`}>{p.nome}</Link></h3>
-        <small className="mute">{dono ? `${dono} · ` : ''}{pronto ? [d.estilo?.nome, d.tecnica?.nome].filter(Boolean).join(' · ') : 'Em criação'}</small>
+        <small className="mute">{npc ? 'NPC · ' : dono ? `${dono} · ` : ''}{pronto ? [d.estilo?.nome, d.tecnica?.nome].filter(Boolean).join(' · ') : 'Em criação'}</small>
         {pronto && (
           <>
             <div className="barras">
@@ -89,11 +95,11 @@ function Aluno({ p, dono, darPonto, abrirCine }) {
               <span className="b ea" style={{ '--p': `${(ea / (d.ea || 1)) * 100}%` }}><i /> EA <b>{ea}</b>/{d.ea}</span>
             </div>
             {conds.length > 0 && <div className="conds-mini">{conds.map((c) => <span key={c} data-termo={c.replace(/ \d$/, '')}>{c}</span>)}</div>}
-            <div className="pt">
+            {!npc && <div className="pt">
               <span>Pontos de Treino <b>{d.pontosTreino ?? 0}</b></span>
               <button className="btn mini" aria-label={`Tirar 1 Ponto de Treino de ${p.nome}`} onClick={() => darPonto(p, -1)}>−</button>
               <button className="btn mini" aria-label={`Dar 1 Ponto de Treino a ${p.nome}`} onClick={() => darPonto(p, 1)}>+1</button>
-            </div>
+            </div>}
             <div className="cine-bts">
               <button className="btn mini cine-bt" onClick={() => abrirCine('black_flash')}><b className="kj">黒閃</b> Black Flash</button>
               <button className="btn mini cine-bt" onClick={() => abrirCine('dominio')}><b className="kj">領域</b> Domínio</button>
