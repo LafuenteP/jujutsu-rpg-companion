@@ -801,7 +801,7 @@ function mover(t,zid,forcar=false){
 
 /* ---- menu do mestre: botão direito (ou segurar no celular) ---- */
 let menuTok=null;
-function abrirMenu(t,x,y){menuTok=t.id;const z=zonaDe(t.zone),vizinhos=S.tokens.filter(q=>q.zone===t.zone&&q!==t&&t.zone!==null);
+function abrirMenu(t,x,y){menuTok=t.id;t.cond=t.cond||{};const z=zonaDe(t.zone),vizinhos=S.tokens.filter(q=>q.zone===t.zone&&q!==t&&t.zone!==null);
   const lados=z?.dominio?[]:vizinhas(z).filter(q=>!domFechado(q)&&!temTraco(q,'Difícil acesso')&&!(temTraco(q,'Estreita')&&S.tokens.filter(o=>o.zone===q.id).length>=3));
   const rel=(tipo,o)=>S.rel.some(l=>l.tipo===tipo&&((l.a===t.id&&l.b===o.id)||(tipo==='afastado'&&l.a===o.id&&l.b===t.id)));
   $('menu').innerHTML=`<h3>${esc(nomeTok(t))}</h3>
@@ -923,7 +923,7 @@ $('tked').addEventListener('pointermove',e=>{if(!pv)return;const dx=e.clientX-pv
   const img=pv.tk.querySelector('img');if(img){img.style.objectPosition=`${t.fx}% ${t.fy}%`;img.style.transformOrigin=`${t.fx}% ${t.fy}%`}});
 $('tked').addEventListener('pointerup',()=>{if(pv){pv=null;save();stage()}});
 $('addtk').addEventListener('click',()=>{const id=Math.max(0,...S.tokens.map(t=>t.id))+1;
-  S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
+  S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),cond:{},campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
   save();stage();tokEditor();document.querySelector(`.tkc[data-t="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})});
 // mestre: cria (ou atualiza) o token a partir da ficha do site: nome, retrato, técnica, ligação com a ficha
 function listaFichas(){const s=$('addfc');if(!s)return;s.hidden=CENA_INFO.papel!=='mestre'||!CENA_INFO.lista.length;
@@ -932,7 +932,7 @@ $('addfc').addEventListener('change',e=>{const id=e.target.value;e.target.value=
 async function tokenDaFicha(f){
   let t=S.tokens.find(q=>q.fichaId===f.id),novo=!t;
   if(novo){const id=Math.max(0,...S.tokens.map(q=>q.id))+1;
-    t={id,zone:S.zones[0]?.id??null,lado:f.npc?'neutro':'aliado',seed:Math.floor(Math.random()*1e6),fichaId:f.id,campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))};S.tokens.push(t)}
+    t={id,zone:S.zones[0]?.id??null,lado:f.npc?'neutro':'aliado',seed:Math.floor(Math.random()*1e6),cond:{},fichaId:f.id,campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))};S.tokens.push(t)}
   const d=f.dados||{},tk=f.token,pc=(r,v,ok)=>{let c=campo(t,r);if(!c&&v){c={r,v:'',ok:false};t.campos.push(c)}if(c){c.v=v||'';if(novo)c.ok=!!ok}};
   if(tk){ // configurado na ficha do site: vale o que o mestre montou lá (no update, o que já foi revelado na mesa continua revelado)
     if(novo||tk.lado)t.lado=tk.lado||t.lado;if(tk.aura)t.aura=tk.aura;
