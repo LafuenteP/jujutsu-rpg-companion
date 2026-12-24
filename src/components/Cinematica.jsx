@@ -19,7 +19,8 @@ export const previaCinematica = (ev) => tocarLocal?.(ev)
 // Telas do pós (cut-in). O mestre pode fixar uma por personagem (extra.estilo); senão sorteia a cada Kokusen.
 export const ESTILOS_POS = [['faixa', 'Faixa'], ['paineis', 'Painéis de mangá'], ['negativo', 'Negativo'], ['impacto', 'Impacto']]
 export const sortearPos = (fixo) => (ESTILOS_POS.some(([k]) => k === fixo) ? fixo : ESTILOS_POS[Math.floor(Math.random() * ESTILOS_POS.length)][0])
-const RAIOS_NEG = ['M52 48 L44 30 L48 31 L40 0', 'M52 48 L70 36 L66 41 L100 22', 'M52 48 L60 70 L56 68 L66 100', 'M52 48 L30 56 L34 52 L0 66', 'M52 48 L80 62 L74 61 L100 80', 'M52 48 L36 70 L40 70 L22 100', 'M52 48 L62 24 L58 27 L70 0']
+// raios negros: green screen do mestre já recortado (fundo transparente; sem alfa, o fundo fica preto)
+const RAIOS_NEGROS = '/cinematicas/raios-negros.webm'
 
 function TelaPos({ estilo, ev, frase }) {
   const foto = ev.foto ? <img className="pos-foto" src={ev.foto} alt="" /> : null
@@ -33,7 +34,7 @@ function TelaPos({ estilo, ev, frase }) {
   )
   if (estilo === 'negativo') return (
     <div className="pos v-negativo" aria-hidden="true">
-      <svg className="neg-raios" viewBox="0 0 100 100" preserveAspectRatio="none">{RAIOS_NEG.map((d, i) => <path key={i} d={d} className={`n${i % 3}`} />)}</svg>
+      <video className="neg-raios" src={RAIOS_NEGROS} autoPlay muted loop playsInline preload="auto" />
       <b className="jp">黒<br />閃</b>
       {foto}
       <div className="neg-txt"><span className="nome">Kokusen</span>{frase && <span className="frase">“{frase}”</span>}<span className="pos-quem">{ev.nome}</span></div>
