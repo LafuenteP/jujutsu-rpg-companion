@@ -556,7 +556,7 @@ body.cena::before, body.cena::after { display: none; }
 .fase-sai { animation: cine-sai .9s ease-in forwards; }
 .cine-dm { background: transparent; }
 .dm-foto.video { aspect-ratio: 25 / 18; height: auto; width: min(46vw, 70vh * 25 / 18, 860px); }
-.dm-ondas { z-index: 2; }
+
 @media (max-width: 700px) { .dm-foto { height: 46vh; } .dm-kj { font-size: 48px; } .dm-centro { gap: 6px; padding: 0 6px; } .dm-foto.video { width: calc(100vw - 120px); } .dm:has(.dm-foto.video) .dm-kj { font-size: 38px; } .dm:has(.dm-foto.video) .dm-kj small { display: none; } }
 @media (prefers-reduced-motion: reduce) { .fase-fundo .dm-fundo, .fase-fundo .dm-nome { opacity: 1; transform: none } .fase-fundo .dm-escuro { opacity: .25 } }
 .cine-bts { display: flex; flex-wrap: wrap; gap: 6px; }
