@@ -4,10 +4,11 @@
 // 4. uma onda gigante abre a tela e revela o vídeo do domínio, com o nome do domínio e do personagem
 import { useEffect, useRef, useState } from 'react'
 
-// sem animação: ritmo curto. Com a animação do selo (≈4 s): Ryōiki quando as mãos sobem, Tenkai quando o selo fecha
+// sem animação: ritmo curto. Com a animação do selo (≈4 s): Ryōiki quando as mãos sobem, Tenkai quando o selo fecha.
+// A voz começa junto com as ondas (0,7 s): deixe 1,7 s de silêncio antes de "Ryōiki", "Tenkai" em ~2,55 s e o nome do domínio em ~3,7 s
 const TEMPOS = {
   foto: { gota: 700, ryoiki: 1250, tenkai: 2050, abre: 3300, fundo: 6800, sai: 900 },
-  anim: { gota: 700, ryoiki: 2000, tenkai: 3300, abre: 4600, fundo: 8100, sai: 900 },
+  anim: { gota: 700, ryoiki: 2400, tenkai: 3250, abre: 4450, fundo: 8000, sai: 900 },
 }
 const GOTA_PADRAO = '/cinematicas/dominio-gota.m4a'
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
