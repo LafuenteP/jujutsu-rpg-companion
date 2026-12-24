@@ -48,10 +48,13 @@ export default function Cena() {
         responder({ tipo: 'jj-cena-lista', papel: perfil.papel, lista: data || [] })
       }
       if (m.tipo === 'jj-cena-ficha' && perfil?.papel === 'mestre') {
-        const { data } = await supabase.from('personagens').select('id,nome,npc,dados').eq('id', m.id).maybeSingle()
+        const [{ data }, { data: tk }] = await Promise.all([
+          supabase.from('personagens').select('id,nome,npc,dados').eq('id', m.id).maybeSingle(),
+          supabase.from('fichas_token').select('dados').eq('personagem_id', m.id).maybeSingle(),
+        ])
         if (data) {
           const d = data.dados || {}
-          responder({ tipo: 'jj-cena-ficha', ficha: { id: data.id, nome: data.nome, npc: data.npc, dados: { retrato: d.retrato || '', retratoAjuste: d.retratoAjuste, tecnica: d.tecnica ? { nome: d.tecnica.nome } : null, conceito: d.conceito || '', estilo: d.estilo ? { nome: d.estilo.nome } : null } } })
+          responder({ tipo: 'jj-cena-ficha', ficha: { id: data.id, nome: data.nome, npc: data.npc, token: tk?.dados || null, dados: { retrato: d.retrato || '', retratoAjuste: d.retratoAjuste, tecnica: d.tecnica ? { nome: d.tecnica.nome } : null, conceito: d.conceito || '', estilo: d.estilo ? { nome: d.estilo.nome } : null } } })
         }
       }
       if (m.tipo === 'jj-cena-disparar' && perfil?.papel === 'mestre') {

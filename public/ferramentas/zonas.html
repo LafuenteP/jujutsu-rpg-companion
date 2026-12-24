@@ -904,10 +904,16 @@ async function tokenDaFicha(f){
   let t=S.tokens.find(q=>q.fichaId===f.id),novo=!t;
   if(novo){const id=Math.max(0,...S.tokens.map(q=>q.id))+1;
     t={id,zone:S.zones[0]?.id??null,lado:f.npc?'neutro':'aliado',seed:Math.floor(Math.random()*1e6),fichaId:f.id,campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))};S.tokens.push(t)}
-  const d=f.dados||{},pc=(r,v,ok)=>{const c=campo(t,r);if(c&&v){c.v=v;if(novo)c.ok=ok}};
-  pc('Nome',f.nome,!f.npc);pc('Técnica inata',d.tecnica?.nome,false);pc('Sobre',d.conceito,false);
-  if(!f.npc)pc('Título',d.estilo?.nome?`Aluno · ${d.estilo.nome}`:'',true);
-  if(d.retrato){await prepImg(t,'img',d.retrato);if(d.retratoAjuste?.z)t.zm=Math.max(1,Math.min(3,d.retratoAjuste.z))}
+  const d=f.dados||{},tk=f.token,pc=(r,v,ok)=>{let c=campo(t,r);if(!c&&v){c={r,v:'',ok:false};t.campos.push(c)}if(c){c.v=v||'';if(novo)c.ok=!!ok}};
+  if(tk){ // configurado na ficha do site: vale o que o mestre montou lá (no update, o que já foi revelado na mesa continua revelado)
+    if(novo||tk.lado)t.lado=tk.lado||t.lado;if(tk.aura)t.aura=tk.aura;
+    (tk.campos||[]).forEach(c=>{const ja=campo(t,c.r);pc(c.r,c.v,c.ok);if(ja&&!novo&&c.ok)ja.ok=true});
+    await prepImg(t,'img',tk.img||d.retrato||'');
+    for(const g of ['cena','rosto']){if(tk[g])await prepImg(t,g,tk[g]);else{delete (g==='cena'?CENA:ROSTO)[t.id];await IDB.del(g+t.id)}}
+  }else{
+    pc('Nome',f.nome,!f.npc);if(d.tecnica?.nome)pc('Técnica inata',d.tecnica.nome,false);if(d.conceito)pc('Sobre',d.conceito,false);
+    if(!f.npc&&d.estilo?.nome)pc('Título',`Aluno · ${d.estilo.nome}`,true);
+    if(d.retrato){await prepImg(t,'img',d.retrato);if(d.retratoAjuste?.z)t.zm=Math.max(1,Math.min(3,d.retratoAjuste.z))}}
   save();stage();tokEditor();listaFichas();
   aviso(`<b>${esc(f.nome)}</b>: token ${novo?'criado':'atualizado'} a partir da ficha.`,[],'#4fd6a0');
   document.querySelector(`.tkc[data-t="${t.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})}

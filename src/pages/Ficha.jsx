@@ -5,6 +5,7 @@ import Criacao from './criacao/Criacao'
 import { useSessao } from '../lib/sessao'
 import { levarProTabuleiro } from '../lib/tabuleiro'
 import FichaCompleta from './ficha/FichaCompleta'
+import TokenFicha from './ficha/TokenFicha'
 
 export default function Ficha() {
   const { id } = useParams()
@@ -78,6 +79,7 @@ export default function Ficha() {
       {p && (p.dados?.status === 'completo'
         ? <FichaCompleta p={p} salvar={salvar} estado={estado} />
         : <Criacao p={p} salvar={salvar} finalizar={finalizar} estado={estado} />)}
+      {p && p.dados?.status === 'completo' && perfil?.papel === 'mestre' && <TokenFicha p={p} mesa={p.mesa_id} />}
     </main>
   )
 }

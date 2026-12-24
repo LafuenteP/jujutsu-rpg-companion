@@ -565,3 +565,24 @@ body.cena::before, body.cena::after { display: none; }
 .arq .linha { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .arq input[type=file] { max-width: 220px; font-size: 13px; color: var(--cinza); }
 .arq .ok { color: var(--zona); font-weight: 700; }
+/* ficha: token do tabuleiro (só o mestre) */
+.tok-ficha { margin: 28px 0 10px; background: var(--grafite); border: 1px solid var(--traco); }
+.tok-topo { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: none; border: 0; color: var(--papel); text-align: left; cursor: pointer; font: inherit; }
+.tok-topo span { flex: 1; display: grid; gap: 2px; } .tok-topo small { color: var(--cinza); font-size: 13px; }
+.tok-topo i { font: 400 26px/1 'Dela Gothic One', sans-serif; font-style: normal; color: var(--vermelho); }
+.tok-corpo { padding: 4px 18px 18px; display: grid; gap: 18px; }
+.tok-linha { display: flex; gap: 14px; flex-wrap: wrap; }
+.tok-linha label, .tok-campo .rot { display: grid; gap: 4px; font-size: 13px; color: var(--cinza); }
+.tok-ficha select, .tok-ficha input:not([type=checkbox]), .tok-ficha textarea { min-height: 42px; padding: 8px 10px; border-radius: 4px; border: 1px solid var(--traco-forte); background: var(--tinta); color: var(--papel); font: 500 16px 'Zen Kaku Gothic New', sans-serif; }
+.tok-imgs { display: grid; grid-template-columns: repeat(3, minmax(0, 190px)); gap: 14px; }
+.tok-img > b { font-size: 14px; }
+.tok-img { display: grid; gap: 4px; align-content: start; justify-items: start; }
+.tok-img small { font-size: 12px; line-height: 1.35; }
+.tok-quadro { width: 100%; aspect-ratio: 3 / 4; display: grid; place-items: center; background: #19181c radial-gradient(rgba(236,230,218,.1) 1.2px, transparent 1.6px) 0 0 / 7px 7px; border: 1px dashed var(--traco-forte); cursor: pointer; overflow: hidden; }
+.tok-quadro img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; } .tok-quadro img.fraco { opacity: .45; }
+.tok-quadro span { font: 400 34px/1 'Dela Gothic One', sans-serif; color: var(--cinza); }
+.tok-campos { display: grid; gap: 10px; }
+.tok-campo { display: grid; grid-template-columns: 110px 1fr auto; gap: 10px; align-items: center; }
+.tok-campo .rev { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--cinza); white-space: nowrap; min-height: 44px; }
+.tok-pe { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 700px) { .tok-imgs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .tok-img small { display: none; } .tok-campo { grid-template-columns: 1fr auto; } .tok-campo .rot { grid-column: 1 / -1; } }
