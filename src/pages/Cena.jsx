@@ -2,6 +2,7 @@
 // Toca as cinematics da mesa e deixa o mestre disparar o Black Flash pelo menu do token.
 // Conversa com a página de fora por postMessage (mesmo site):
 //   pede 'jj-cena-lista'      → responde { papel, lista: [{ id, nome }] }
+//   pede 'jj-cena-ficha' { id } (mestre) → responde { ficha: { id, nome, npc, dados } } pra virar token
 //   pede 'jj-cena-disparar'   → { personagem, distorcao } → busca foto/frase do mestre e toca pra todos
 // Tabuleiro ao vivo (a mesma ponte):
 //   mestre:  'jj-tab-publicar' { ao_vivo, estado } → envia as artes (data:) pro Storage e grava a cópia sem segredos
@@ -43,8 +44,15 @@ export default function Cena() {
       const m = e.data || {}
       if (m.tipo === 'jj-cena-lista') {
         if (!perfil) return responder({ tipo: 'jj-cena-lista', papel: null, lista: [] })
-        const { data } = await supabase.from('personagens').select('id,nome').eq('mesa_id', perfil.mesa_id).order('nome')
+        const { data } = await supabase.from('personagens').select('id,nome,npc').eq('mesa_id', perfil.mesa_id).order('nome')
         responder({ tipo: 'jj-cena-lista', papel: perfil.papel, lista: data || [] })
+      }
+      if (m.tipo === 'jj-cena-ficha' && perfil?.papel === 'mestre') {
+        const { data } = await supabase.from('personagens').select('id,nome,npc,dados').eq('id', m.id).maybeSingle()
+        if (data) {
+          const d = data.dados || {}
+          responder({ tipo: 'jj-cena-ficha', ficha: { id: data.id, nome: data.nome, npc: data.npc, dados: { retrato: d.retrato || '', retratoAjuste: d.retratoAjuste, tecnica: d.tecnica ? { nome: d.tecnica.nome } : null, conceito: d.conceito || '', estilo: d.estilo ? { nome: d.estilo.nome } : null } } })
+        }
       }
       if (m.tipo === 'jj-cena-disparar' && perfil?.papel === 'mestre') {
         const [{ data: c }, { data: p }] = await Promise.all([

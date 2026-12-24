@@ -291,7 +291,7 @@ body.show .jj-voltar{display:none}
 .tkc .prev .tok:active{cursor:grabbing}
 </style>
 <section class="editor" id="ed" aria-label="Editar zonas"></section>
-<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Imagens: <b>personagem em PNG sem fundo</b> (sai pra fora do quadro), <b>cena de fundo</b> (fica em preto e branco) e, se quiser, <b>rosto</b> pro token.</p></div><button class="b" id="addtk">+ Token</button></div>
+<div class="tkhead"><div><h2>Tokens</h2><p>Personagens e maldições no quadro. Clique num token no quadro pra abrir a ficha e revelar informações. Imagens: <b>personagem em PNG sem fundo</b> (sai pra fora do quadro), <b>cena de fundo</b> (fica em preto e branco) e, se quiser, <b>rosto</b> pro token.</p></div><div class="tkbts"><select class="b" id="addfc" hidden aria-label="Criar token a partir de uma ficha"><option value="">+ Token de uma ficha…</option></select><button class="b" id="addtk">+ Token</button></div></div>
 <section class="tked" id="tked" aria-label="Editar tokens"></section>
 <dialog id="ficha" aria-label="Ficha do token"></dialog>
 <div id="menu" class="menu" role="menu" hidden></div>
@@ -692,7 +692,8 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFra
   if(m.tipo==='jj-tab-mov'&&!VER){const mv=m.mov,t=S.tokens.find(q=>q.id===mv.token);
     if(t&&t.fichaId===mv.personagem_id){const dest=zonaDe(mv.zona);mover(t,mv.zona,true);aviso(`<b>${esc(nomeTok(t))}</b> andou pra ${esc(dest?.name||'fora do quadro')} (jogador).`,[],'#4fd6a0')}
     cena('jj-tab-mov-ok',{id:mv.id})}
-  if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];if(!VER){tokEditor();pintarAoVivo();if(AO_VIVO)publicar()}}
+  if(m.tipo==='jj-cena-lista'){CENA_INFO.papel=m.papel;CENA_INFO.lista=m.lista||[];if(!VER){tokEditor();listaFichas();pintarAoVivo();if(AO_VIVO)publicar()}}
+  if(m.tipo==='jj-cena-ficha'&&!VER&&m.ficha)tokenDaFicha(m.ficha);
   if(m.tipo==='jj-cena-disparou'&&!m.ok)aviso(`Não tocou: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
   // a cena pede pra distorcer o quadro também (o iframe não alcança esta página)
   if(m.tipo==='jj-cena-fase'){if(m.fase==='flash'&&window.jjDistorcer){desfazDist?.();desfazDist=jjDistorcer($('stage'),m.dur||1100,{real:m.real&&matchMedia('(pointer: fine)').matches})}
@@ -869,7 +870,9 @@ $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDo
   if(g==='fichaId'){t.fichaId=el.value||null;save();return}
   if(g==='aura'){t.aura=el.value;save();stage();tokEditor();return}
   if(g==='zona'){mover(t,el.value?+el.value:null)}
-  if(['img','cena','rosto'].includes(g)&&el.files[0]){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{
+  if(['img','cena','rosto'].includes(g)&&el.files[0]){const r=new FileReader();r.onload=()=>prepImg(t,g,r.result);r.readAsDataURL(el.files[0])}});
+// prepara uma imagem (data:) pro token: reduz, detecta PNG sem fundo e guarda no IndexedDB
+function prepImg(t,g,src){return new Promise(fim=>{const im=new Image();im.onerror=()=>fim();im.onload=async()=>{
     const m=g==='cena'?1600:g==='rosto'?600:1600,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);
     let url;
@@ -879,7 +882,7 @@ $('tked').addEventListener('change',e=>{const el=e.target,g=el.dataset.g,t=tokDo
       for(let y=0;y<H;y+=Math.max(1,H>>5))for(const x of [0,W-1]){am++;if(d[(y*W+x)*4+3]<200)tr++}
       t.recorte=tr/am>.5;url=t.recorte?c.toDataURL('image/png'):c.toDataURL('image/jpeg',.88);IMGS[t.id]=url;
     }else{url=c.toDataURL('image/jpeg',.86);(g==='cena'?CENA:ROSTO)[t.id]=url}
-    await IDB.set((g==='img'?'tok':g)+t.id,url);save();stage();tokEditor()};im.src=r.result};r.readAsDataURL(el.files[0])}});
+    await IDB.set((g==='img'?'tok':g)+t.id,url);save();stage();tokEditor();fim()};im.src=src})}
 // enquadrar o rosto: arrastar o token de prévia + zoom
 $('tked').addEventListener('input',e=>{if(e.target.dataset.g!=='zm')return;const t=tokDoCard(e.target);t.zm=+e.target.value;
   const img=e.target.closest('.tkc').querySelector('.prev img');if(img)img.style.transform=`scale(${t.zm})`;clearTimeout(e.target._t);e.target._t=setTimeout(()=>{save();stage()},250)});
@@ -893,6 +896,21 @@ $('tked').addEventListener('pointerup',()=>{if(pv){pv=null;save();stage()}});
 $('addtk').addEventListener('click',()=>{const id=Math.max(0,...S.tokens.map(t=>t.id))+1;
   S.tokens.push({id,zone:S.zones[0]?.id??null,lado:'inimigo',seed:Math.floor(Math.random()*1e6),campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))});
   save();stage();tokEditor();document.querySelector(`.tkc[data-t="${id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})});
+// mestre: cria (ou atualiza) o token a partir da ficha do site: nome, retrato, técnica, ligação com a ficha
+function listaFichas(){const s=$('addfc');if(!s)return;s.hidden=CENA_INFO.papel!=='mestre'||!CENA_INFO.lista.length;
+  s.innerHTML='<option value="">+ Token de uma ficha…</option>'+CENA_INFO.lista.map(f=>`<option value="${f.id}">${esc(f.nome||'Sem nome')}${f.npc?' (NPC)':''}${S.tokens.some(t=>t.fichaId===f.id)?' · atualizar':''}</option>`).join('')}
+$('addfc').addEventListener('change',e=>{const id=e.target.value;e.target.value='';if(id)cena('jj-cena-ficha',{id})});
+async function tokenDaFicha(f){
+  let t=S.tokens.find(q=>q.fichaId===f.id),novo=!t;
+  if(novo){const id=Math.max(0,...S.tokens.map(q=>q.id))+1;
+    t={id,zone:S.zones[0]?.id??null,lado:f.npc?'neutro':'aliado',seed:Math.floor(Math.random()*1e6),fichaId:f.id,campos:CAMPOS_PADRAO.map(r=>({r,v:'',ok:false}))};S.tokens.push(t)}
+  const d=f.dados||{},pc=(r,v,ok)=>{const c=campo(t,r);if(c&&v){c.v=v;if(novo)c.ok=ok}};
+  pc('Nome',f.nome,!f.npc);pc('Técnica inata',d.tecnica?.nome,false);pc('Sobre',d.conceito,false);
+  if(!f.npc)pc('Título',d.estilo?.nome?`Aluno · ${d.estilo.nome}`:'',true);
+  if(d.retrato){await prepImg(t,'img',d.retrato);if(d.retratoAjuste?.z)t.zm=Math.max(1,Math.min(3,d.retratoAjuste.z))}
+  save();stage();tokEditor();listaFichas();
+  aviso(`<b>${esc(f.nome)}</b>: token ${novo?'criado':'atualizado'} a partir da ficha.`,[],'#4fd6a0');
+  document.querySelector(`.tkc[data-t="${t.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})}
 async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{
   const [a,b,c]=await Promise.all(['tok','cena','rosto'].map(k=>IDB.get(k+t.id).catch(()=>'')));
   if(a)IMGS[t.id]=a;if(b)CENA[t.id]=b;if(c)ROSTO[t.id]=c}));stage();tokEditor()}
@@ -928,6 +946,7 @@ html.ver #rodada{pointer-events:none}
 .trs button[aria-pressed="true"]{background:#ece6da;color:#0e0d10;border-color:#ece6da}
 .menu,.aviso{background:#18171b;border-radius:4px}
 .menu .sec{color:#9a948c}
+.tkbts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tkbts select.b{max-width:240px;cursor:pointer}
 </style>
 </body>
 </html>
