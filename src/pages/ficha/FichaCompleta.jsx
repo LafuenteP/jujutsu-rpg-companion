@@ -125,7 +125,7 @@ function BarraFixa({ nome, pv, pvMax, ea, eaMax, mudaPV, mudaEA }) {
   return (
     <div className="fc-barra" aria-label="PV e EA">
       <b className="nm">{nome}</b>
-      <a className="mini tab" href="/ferramentas/zonas.html?ver" aria-label="Abrir o tabuleiro"><b className="kj">域</b></a>
+      <a className="mini tab" href="/ferramentas/zonas.html?ver" aria-label="Abrir o tabuleiro"><b className="kj">域</b><span>Tabuleiro</span></a>
       <span className="mini pv"><button aria-label="Tirar 1 PV" onClick={() => mudaPV(pv - 1)}>−</button><span>PV <b>{pv}</b>/{pvMax}</span><button aria-label="Somar 1 PV" onClick={() => mudaPV(pv + 1)}>+</button></span>
       <span className="mini ea"><button aria-label="Tirar 1 EA" onClick={() => mudaEA(ea - 1)}>−</button><span>EA <b>{ea}</b>/{eaMax}</span><button aria-label="Somar 1 EA" onClick={() => mudaEA(ea + 1)}>+</button></span>
     </div>
@@ -142,7 +142,7 @@ function Medidor({ rot, cor, atual, max, muda, extra }) {
         <span className="bts">
           <button className="btn mini" aria-label={`Tirar 1 ${rot}`} onClick={() => muda(atual - 1)}>−</button>
           <button className="btn mini" aria-label={`Somar 1 ${rot}`} onClick={() => muda(atual + 1)}>+</button>
-          <button className="btn mini" title="Encher" aria-label={`Encher ${rot}`} onClick={() => muda(max)}>↺</button>
+          <button className="btn mini encher" title={`Encher ${rot}`} aria-label={`Encher ${rot}`} onClick={() => muda(max)}>Encher</button>
         </span>
       </div>
       {max > 0 && (
@@ -163,6 +163,9 @@ function Estado({ d, pv, salvar }) {
   const cond = d.cond || {}
   const caido = d.caido || { s: 0, f: 0 }
   const ferido = pv > 0 && pv <= (d.pv || 0) / 2
+  const [add, setAdd] = useState(false)
+  const ativas = CONDICOES.filter((c) => cond[c])
+  const tirar = (c) => { const n = { ...cond }; delete n[c]; salvar({ cond: n }) }
   const marcar = (c) => {
     const n = { ...cond }
     if (c === 'Sangrando') { const v = (+n[c] || 0) + 1; if (v > 3) delete n[c]; else n[c] = v }
@@ -187,12 +190,25 @@ function Estado({ d, pv, salvar }) {
         </div>
       )}
       <div className="conds" aria-label="Condições">
-        {CONDICOES.map((c) => (
-          <button key={c} data-termo={c} className={'cond' + (cond[c] ? ' on' : '')} aria-pressed={!!cond[c]} onClick={() => marcar(c)}>
-            {c}{c === 'Sangrando' && cond[c] ? ` ${cond[c]}` : ''}
-          </button>
+        {!ativas.length && <span className="mute pequeno">Nenhuma condição.</span>}
+        {ativas.map((c) => (
+          <span key={c} className="cond on">
+            <span className="cn" data-termo={c} tabIndex={0}>{c}{c === 'Sangrando' ? ` ${cond[c]}` : ''}</span>
+            <button className="x" aria-label={`Tirar ${c}`} onClick={() => tirar(c)}>×</button>
+          </span>
         ))}
+        <button className="cond add" aria-expanded={add} onClick={() => setAdd(!add)}>{add ? 'Pronto' : '+ condição'}</button>
       </div>
+      {add && (
+        <div className="conds-add" aria-label="Adicionar condição">
+          {CONDICOES.map((c) => (
+            <button key={c} className={'cond' + (cond[c] ? ' on' : '')} aria-pressed={!!cond[c]} onClick={() => marcar(c)}>
+              {c}{c === 'Sangrando' ? (cond[c] ? ` ${cond[c]} (+1)` : '') : ''}
+            </button>
+          ))}
+          <small className="mute">Toque pra marcar ou desmarcar. Sangrando sobe até 3.</small>
+        </div>
+      )}
     </div>
   )
 }
@@ -284,6 +300,7 @@ function Pericias({ d, r }) {
   return (
     <section className="fc-per" aria-label="Perícias">
         <h2 className="fc-sec"><span>Perícias</span></h2>
+        <p className="per-dica mute">Teste: role os dois dados e some. Fácil 4 · Normal 7 · Difícil 10 · Muito difícil 13 · Lendário 16.</p>
         <ul>
           {[...PERICIAS].sort((a, b) => a.nome.localeCompare(b.nome)).map((pe) => {
             const nv = d.pericias?.[pe.nome] ?? 0, ai = ATRIBUTOS.findIndex((a) => a.id === pe.at)
@@ -292,7 +309,7 @@ function Pericias({ d, r }) {
               <li key={pe.nome} className={nv ? 'treinada' : ''}>
                 <span className="nm">{pe.nome}</span>
                 <b className="dp">{DADOS[nv]}</b><span className="mais">+</span>
-                <span className="da"><i className="kj">{ATRIBUTOS[ai].kj}</i>{semEA ? '—' : DADOS[d.atributos?.[ai] ?? 0]}</span>
+                <span className="da" title={ATRIBUTOS[ai].nome}><i className="ab">{ATRIBUTOS[ai].ab}</i>{semEA ? '—' : DADOS[d.atributos?.[ai] ?? 0]}</span>
               </li>
             )
           })}

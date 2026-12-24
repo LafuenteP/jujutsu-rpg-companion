@@ -1,11 +1,11 @@
 // Regras usadas pela ficha e pela criação (parte dos jogadores, sem segredos)
 export const ATRIBUTOS = [
-  { id: 'agi', kj: '速', nome: 'Agilidade' },
-  { id: 'for', kj: '力', nome: 'Força' },
-  { id: 'vig', kj: '体', nome: 'Vigor' },
-  { id: 'int', kj: '知', nome: 'Intelecto' },
-  { id: 'car', kj: '魅', nome: 'Carisma' },
-  { id: 'ea', kj: '呪', nome: 'Energia Amaldiçoada' },
+  { id: 'agi', kj: '速', nome: 'Agilidade', ab: 'Agi' },
+  { id: 'for', kj: '力', nome: 'Força', ab: 'For' },
+  { id: 'vig', kj: '体', nome: 'Vigor', ab: 'Vig' },
+  { id: 'int', kj: '知', nome: 'Intelecto', ab: 'Int' },
+  { id: 'car', kj: '魅', nome: 'Carisma', ab: 'Car' },
+  { id: 'ea', kj: '呪', nome: 'Energia Amaldiçoada', ab: 'EA' },
 ]
 export const DADOS = ['d4', 'd6', 'd8', 'd10', 'd12']
 export const FACES = [4, 6, 8, 10, 12]
