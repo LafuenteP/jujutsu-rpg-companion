@@ -4,8 +4,8 @@ import { ATRIBUTOS, DADOS, PERICIAS, PASSOS_PERICIA, BONUS_SEM_LINHAGEM, MAX_PER
 const PASSOS = [
   { id: 'nome', titulo: 'Nome', kj: '名' },
   { id: 'tecnica', titulo: 'Técnica e atributos', kj: '術' },
-  { id: 'pericias', titulo: 'Perícias', kj: '技' },
   { id: 'estilo', titulo: 'Estilo de luta', kj: '拳' },
+  { id: 'pericias', titulo: 'Perícias', kj: '技' },
   { id: 'equip', titulo: 'Equipamento', kj: '具' },
   { id: 'revisao', titulo: 'Revisão', kj: '確' },
 ]
@@ -29,8 +29,8 @@ export default function Criacao({ p, salvar, finalizar, estado }) {
     return [
       !p.nome?.trim() || p.nome.trim() === 'Novo feiticeiro' ? 'Escolha um nome pro seu feiticeiro.' : '',
       !r?.tecnica ? 'Gire a roleta pra descobrir sua técnica.' : !r.travada ? 'Toque em "Ficar com esta" pra escolher a técnica.' : r.restantes > 0 ? `Faltam ${r.restantes} ${r.restantes > 1 ? 'pontos' : 'ponto'} de atributo pra gastar.` : '',
-      totalPassos - gastos > 0 ? `Gaste ${totalPassos - gastos > 1 ? 'os' : 'o'} ${totalPassos - gastos} ${totalPassos - gastos > 1 ? 'passos que restam' : 'passo que resta'}.` : '',
       !d.estilo?.nome ? 'Escolha um estilo de luta.' : d.estilo.caminho == null ? 'Escolha a habilidade de nível 1.' : '',
+      totalPassos - gastos > 0 ? `Gaste ${totalPassos - gastos > 1 ? 'os' : 'o'} ${totalPassos - gastos} ${totalPassos - gastos > 1 ? 'passos que restam' : 'passo que resta'}.` : '',
       !d.equip?.arma ? 'Escolha a sua arma.' : '',
       '',
     ]
@@ -60,7 +60,7 @@ export default function Criacao({ p, salvar, finalizar, estado }) {
         <h1 id="tit-passo" className="tit"><b className="kj">{atual.kj}</b> {atual.titulo}</h1>
         {atual.id === 'nome' && <PassoNome p={p} salvar={salvar} d={d} />}
         {atual.id === 'tecnica' && <PassoTecnica d={d} salvar={salvar} />}
-        {atual.id === 'pericias' && <PassoPericias d={d} salvar={salvar} per={per} restam={totalPassos - gastos} total={totalPassos} semLinhagem={semLinhagem} />}
+        {atual.id === 'pericias' && <PassoPericias d={d} salvar={salvar} per={per} restam={totalPassos - gastos} total={totalPassos} semLinhagem={semLinhagem} perEstilo={estilos?.find((x) => x.name === d.estilo?.nome)?.per} />}
         {atual.id === 'estilo' && <PassoEstilo d={d} salvar={salvar} estilos={estilos} />}
         {atual.id === 'equip' && <PassoEquip d={d} salvar={salvar} />}
         {atual.id === 'revisao' && <PassoRevisao p={p} d={d} estilos={estilos} />}
@@ -116,7 +116,7 @@ function PassoTecnica({ d, salvar }) {
   )
 }
 
-function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
+function PassoPericias({ d, salvar, per, restam, total, semLinhagem, perEstilo }) {
   const muda = (nome, delta) => {
     const atual = per[nome] || 0, novo = atual + delta
     if (novo < 0 || novo > MAX_PERICIA_CRIACAO) return
@@ -128,6 +128,7 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
     <>
       <div className="contador" aria-live="polite">Restam <b>{restam}</b> de {total} passos{semLinhagem ? ' (Sem linhagem: +2)' : ''}</div>
       <p className="mute" data-glossario="" dangerouslySetInnerHTML={{ __html: 'Sem treino, toda perícia é <b>d4</b>. Cada passo de perícia sobe o dado um nível: d6 custa 1, d8 custa 2. Na criação, o máximo é d8. O teste soma o dado do atributo com o da perícia.' }} />
+      {perEstilo && <p className="aviso-estilo">Seu estilo, <b>{d.estilo.nome}</b>, ataca com <b>{perEstilo}</b>. Vale treinar essa perícia.</p>}
       <div className="grupos">
         {ATRIBUTOS.map((a) => (
           <fieldset key={a.id} className="grupo">
@@ -135,8 +136,8 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem }) {
             {PERICIAS.filter((x) => x.at === a.id).map((x) => {
               const n = per[x.nome] || 0
               return (
-                <div key={x.nome} className="linha">
-                  <span>{x.nome}</span>
+                <div key={x.nome} className={'linha' + (x.nome === perEstilo ? ' do-estilo' : '')}>
+                  <span>{x.nome}{x.nome === perEstilo && <small className="tag-estilo">seu estilo</small>}</span>
                   <span className="step">
                     <button type="button" onClick={() => muda(x.nome, -1)} disabled={!n} aria-label={`Diminuir ${x.nome}`}>−</button>
                     <output className={n ? 'on' : ''}>{DADOS[n]}</output>
@@ -197,6 +198,7 @@ function PassoEstilo({ d, salvar, estilos }) {
               <b className="kj marca">{s.kj}</b>
               <span className="nm">{s.name}</span>
               <span className="cc">{s.concept}</span>
+              {s.per && <span className="per-estilo">Usa {s.per}</span>}
             </button>
           )
         })}

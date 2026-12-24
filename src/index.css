@@ -613,3 +613,8 @@ body.cena::before, body.cena::after { display: none; }
 .zb .dif b { color: var(--papel); }
 .zb .ex { margin-top: 6px; font-size: 14px; color: var(--cinza); border-left: 3px solid var(--traco-forte); padding-left: 10px; }
 .guia .guia-busca { margin-top: 18px; margin-bottom: 8px; }
+/* criação: perícia do estilo */
+.aviso-estilo { margin: 0 0 12px; padding: 10px 14px; border-left: 4px solid var(--vermelho); background: var(--grafite); color: var(--papel-2); font-size: 15px; }
+.linha.do-estilo > span:first-child { color: var(--papel); font-weight: 700; }
+.tag-estilo { margin-left: 8px; padding: 1px 6px; background: var(--vermelho); color: var(--sobre-vermelho); font: 700 11px/1.4 'Zen Kaku Gothic New', sans-serif; text-transform: uppercase; letter-spacing: .04em; vertical-align: 2px; }
+.estilo2 .per-estilo { display: block; margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--vermelho); text-transform: uppercase; letter-spacing: .04em; }
