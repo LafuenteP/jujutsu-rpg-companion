@@ -605,3 +605,11 @@ body.cena::before, body.cena::after { display: none; }
 .fase-sai .cine-raiosv { opacity: .5; }
 @keyframes cine-pisca { 0% { opacity: 1 } 9% { opacity: .15 } 14% { opacity: 1 } 40% { opacity: .55 } 46% { opacity: 1 } 70% { opacity: .2 } 76% { opacity: .9 } 100% { opacity: .9 } }
 @media (prefers-reduced-motion: reduce) { .fase-cutin .cine-raiosv { animation: none; opacity: .7; } }
+/* guia: como jogar */
+.zb.b { border-left-color: var(--vermelho); }
+.zb.b h3 i { color: var(--vermelho); }
+.zb .dif { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.zb .dif span { padding: 4px 10px; background: var(--tinta); border: 1px solid var(--traco-forte); font-size: 14px; color: var(--papel-2); }
+.zb .dif b { color: var(--papel); }
+.zb .ex { margin-top: 6px; font-size: 14px; color: var(--cinza); border-left: 3px solid var(--traco-forte); padding-left: 10px; }
+.guia .guia-busca { margin-top: 18px; margin-bottom: 8px; }

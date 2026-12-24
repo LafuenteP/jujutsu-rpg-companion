@@ -20,7 +20,7 @@ export default function Home() {
         <Link className="card corte" to="/guia">
           <b className="kanji carimbo">読</b>
           <h2>Guia do jogador</h2>
-          <p>Regras, condições e zonas explicadas, e a árvore com os 9 estilos de luta.</p>
+          <p>Comece por aqui: como jogar em 2 minutos, depois as regras, condições, zonas e os 9 estilos de luta.</p>
         </Link>
       </section>
     </main>

@@ -30,6 +30,29 @@ const ZONAS_TXT = `
 <ul><li>Quem empurra escolhe: <b>mover</b> o alvo pra uma zona vizinha, <b>prensar</b> na parede (se a zona tiver Paredes) ou <b>jogar pela borda</b> (se tiver Borda alta).</li>
 <li>Ninguém é empurrado pra uma zona de <b>Difícil acesso</b> nem pra uma <b>Estreita</b> que já está cheia.</li></ul></div>`
 
+
+// "Como jogar em 2 minutos": o básico pra quem nunca jogou (regras decididas no vault: Núcleo de Rolagem e Combate)
+const BASICO_TXT = `
+<div class="zb b"><h3><i>骰</i> Fazer um teste</h3>
+<p>Role o <b>dado do atributo</b> + o <b>dado da perícia</b> e some. Se chegar no número da dificuldade, passou. Perícia sem treino vale <b>d4</b>.</p>
+<div class="dif"><span>Fácil <b>4</b></span><span>Normal <b>7</b></span><span>Difícil <b>10</b></span><span>Muito difícil <b>13</b></span><span>Lendário <b>16</b></span></div>
+<p class="ex">Exemplo: pular um muro é Agilidade + Acrobacia. Com d8 e d6, saiu 5 + 3 = <b>8</b>. Normal é 7: passou.</p></div>
+<div class="zb b"><h3><i>段</i> Os dados</h3>
+<p>Todo atributo e perícia tem um dado: <b>d4</b> ruim, <b>d6</b> ok, <b>d8</b> bom, <b>d10</b> ótimo, <b>d12</b> excepcional. Um <b>passo</b> é subir o dado um nível (d4 → d6).</p></div>
+<div class="zb b"><h3><i>番</i> O seu turno</h3>
+<ul><li>No começo da luta, todo mundo rola <b>Agilidade + Reflexos</b>. A ordem vai do maior pro menor.</li>
+<li>No seu turno você tem <b>3 ações</b>: andar, atacar, usar técnica, entrar em Guarda… (a lista completa está nas regras abaixo).</li></ul></div>
+<div class="zb b"><h3><i>撃</i> Atacar e defender</h3>
+<ul><li>Quem ataca rola o ataque, quem defende rola a defesa. <b>Maior vence; empate, vence quem ataca.</b></li>
+<li>Defender é de graça e vale contra todos os ataques: <b>Esquivar</b> (Agilidade + Reflexos) ou <b>Aparar</b> (Força + Luta ou Armas, só corpo a corpo).</li></ul></div>
+<div class="zb b"><h3><i>傷</i> Dano e vida</h3>
+<ul><li>Não se rola dano: ele sai dos dados do ataque (o maior ou o menor, + um número da arma).</li>
+<li><b>PV</b> é a sua vida. Com metade ou menos, você fica <b>Ferido</b>. Com 0, fica <b>Caído</b>.</li></ul></div>
+<div class="zb b"><h3><i>呪</i> Energia amaldiçoada</h3>
+<ul><li><b>EA</b> é o combustível: usar a <b>técnica</b> (1 ou 2 EA), dar um <b>golpe reforçado</b> (+1d4 de dano) ou <b>Revestir</b> (−1d4 no dano que você leva).</li>
+<li><b>Vazão</b> é o máximo de EA que você gasta no seu turno.</li>
+<li>Maldições só sentem dano de energia amaldiçoada, mas todo feiticeiro já bate com um pouco dela, de graça.</li></ul></div>`
+
 export default function Guia() {
   const [termos, setTermos] = useState(null)
   const [busca, setBusca] = useState('')
@@ -46,6 +69,16 @@ export default function Guia() {
       <h1 className="tit">Guia do jogador</h1>
       <p className="mute">Tudo o que aparece colorido nas fichas está explicado aqui.</p>
 
+      <label className="guia-busca">Procurar uma regra
+        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Afastado, Blitz, Paredes" />
+      </label>
+
+      {!busca && <>
+      <section className="guia-zonas" id="como-jogar">
+        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">骰</i> Como jogar em 2 minutos</span></h2>
+        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: BASICO_TXT }} />
+      </section>
+
       <a className="card corte guia-arvore" href="/ferramentas/arvore.html">
         <b className="kanji carimbo">拳</b>
         <div><h2>Árvore de estilos</h2><p>Os 9 estilos de luta e seus caminhos. Só pra consulta: pra comprar habilidades, use a árvore da sua ficha.</p></div>
@@ -55,10 +88,7 @@ export default function Guia() {
         <h2 className="sec-etq"><span className="etiqueta"><i className="kj">域</i> Como funciona o tabuleiro</span></h2>
         <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: ZONAS_TXT }} />
       </section>
-
-      <label className="guia-busca">Procurar uma regra
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Afastado, Blitz, Paredes" />
-      </label>
+      </>}
       {termos === null && <p className="mute">Carregando…</p>}
       {GRUPOS.map((g) => {
         const lista = filtrados.filter((t) => t.cat === g.cat)
