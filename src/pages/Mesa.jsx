@@ -1,6 +1,7 @@
 // Mesa do mestre: todas as fichas da turma ao vivo, Pontos de Treino e as ferramentas do mestre
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { levarProTabuleiro } from '../lib/tabuleiro'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 import { estiloRetrato } from '../lib/retrato'
@@ -103,6 +104,7 @@ function Aluno({ p, dono, npc, darPonto, abrirCine }) {
             <div className="cine-bts">
               <button className="btn mini cine-bt" onClick={() => abrirCine('black_flash')}><b className="kj">黒閃</b> Black Flash</button>
               <button className="btn mini cine-bt" onClick={() => abrirCine('dominio')}><b className="kj">領域</b> Domínio</button>
+              <button className="btn mini cine-bt" onClick={() => levarProTabuleiro(p.id)} aria-label={`Levar ${p.nome} pro tabuleiro`}><b className="kj">域</b> Pro tabuleiro</button>
             </div>
           </>
         )}

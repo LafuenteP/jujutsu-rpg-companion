@@ -685,7 +685,7 @@ document.body.appendChild(cenaFrame);
 const cena=(tipo,extra={})=>cenaFrame.contentWindow?.postMessage({tipo,...extra},location.origin);
 let desfazDist=null;
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFrame.contentWindow)return;const m=e.data||{};
-  if(m.tipo==='jj-cena-pronta'){cena('jj-cena-lista');if(VER)cena('jj-tab-assinar')}
+  if(m.tipo==='jj-cena-pronta'){cena('jj-cena-lista');if(VER)cena('jj-tab-assinar');else{PONTE_OK=true;importarFila()}}
   if(m.tipo==='jj-tab-estado'&&VER)receberEstado(m);
   if(m.tipo==='jj-tab-publicado'&&!m.ok)aviso(`Não publicou o tabuleiro: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
   if(m.tipo==='jj-tab-mover-erro')aviso(`Não deu pra mover: ${esc(m.erro)}`,[],'#ff6b7a');
@@ -911,6 +911,12 @@ async function tokenDaFicha(f){
   save();stage();tokEditor();listaFichas();
   aviso(`<b>${esc(f.nome)}</b>: token ${novo?'criado':'atualizado'} a partir da ficha.`,[],'#4fd6a0');
   document.querySelector(`.tkc[data-t="${t.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'})}
+// fichas mandadas pelo botão "Pro tabuleiro" (ficha ou Mesa): viram token assim que a ponte responde
+let PONTE_OK=false;
+function importarFila(){if(VER||!PONTE_OK)return;let fila=[];try{fila=JSON.parse(localStorage.getItem('jj-tab-importar')||'[]');localStorage.removeItem('jj-tab-importar')}catch(e){}
+  fila.forEach(id=>cena('jj-cena-ficha',{id}))}
+addEventListener('storage',e=>{if(e.key==='jj-tab-importar'&&e.newValue)importarFila()});
+addEventListener('focus',importarFila);
 async function carregarImagens(){await Promise.all(S.tokens.map(async t=>{
   const [a,b,c]=await Promise.all(['tok','cena','rosto'].map(k=>IDB.get(k+t.id).catch(()=>'')));
   if(a)IMGS[t.id]=a;if(b)CENA[t.id]=b;if(c)ROSTO[t.id]=c}));stage();tokEditor()}

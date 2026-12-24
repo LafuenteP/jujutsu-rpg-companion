@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Criacao from './criacao/Criacao'
 import { useSessao } from '../lib/sessao'
+import { levarProTabuleiro } from '../lib/tabuleiro'
 import FichaCompleta from './ficha/FichaCompleta'
 
 export default function Ficha() {
@@ -69,7 +70,9 @@ export default function Ficha() {
         {perfil?.papel === 'mestre'
           ? <Link className="voltar" to="/mesa">← Mesa</Link>
           : <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>}
-        {p?.dados?.status === 'completo' && <a className="btn tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>}
+        {p?.dados?.status === 'completo' && (perfil?.papel === 'mestre'
+          ? <button className="btn tab-bt" onClick={() => levarProTabuleiro(p.id)}><b className="kj">域</b> Pro tabuleiro</button>
+          : <a className="btn tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>)}
       </div>
       {erro && <p className="erro">{erro}</p>}
       {p && (p.dados?.status === 'completo'
