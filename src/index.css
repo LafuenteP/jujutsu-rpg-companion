@@ -702,3 +702,65 @@ body.cena::before, body.cena::after { display: none; }
   .ae-ramo { display: none; max-width: 420px; margin: 0 auto; width: 100%; } .ae-ramo.ativo { display: block; }
   .ma-abas { padding: 6px 10px; } .ma-abas button { flex: 1; justify-content: center; padding: 6px 8px; }
 }
+/* Energia em constelação */
+.ma-corpo:has(.ae2) { padding: 0; display: flex; }
+.ae2 { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; min-height: 100%; }
+.ae2-ceu { position: relative; display: grid; place-items: center; overflow: hidden;
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 72% 12%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 86% 64%, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 28% 78%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 54% 40%, rgba(255,255,255,.45), transparent 60%),
+    radial-gradient(60% 50% at 62% 38%, rgba(120, 140, 200, .16), transparent 70%),
+    radial-gradient(45% 40% at 25% 70%, rgba(150, 70, 160, .16), transparent 70%),
+    radial-gradient(80% 70% at 50% 50%, #17162a, #0b0a12 75%); }
+.ae2-ceu svg { width: 100%; height: 100%; max-height: calc(100vh - 120px); display: block; }
+.ae2-ramo { fill: var(--papel); font: 400 24px 'Dela Gothic One', sans-serif; letter-spacing: .08em; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0,0,0,.5); stroke-width: 4px; }
+.ae2 line { stroke: rgba(236, 230, 218, .28); stroke-width: 2.5; }
+.ae2 line.on { stroke: var(--k); stroke-width: 3.5; }
+.ae2-centro .b { fill: #141316; stroke: #ece6da; stroke-width: 3; }
+.ae2-centro text { fill: #ece6da; font: 800 34px 'Shippori Mincho B1', serif; text-anchor: middle; dominant-baseline: central; }
+.ae2-no { cursor: pointer; outline: none; }
+.ae2-no .o { fill: rgba(20, 19, 26, .9); stroke: rgba(236, 230, 218, .85); stroke-width: 3; }
+.ae2-no.lock .o { stroke: rgba(236, 230, 218, .35); }
+.ae2-no.disp .o { stroke: var(--k); stroke-width: 3; }
+.ae2-no.on .o { fill: var(--k); stroke: #fff; stroke-width: 3; }
+.ae2-no .halo { pointer-events: none; }
+.ae2-no.lock .halo { display: none; }
+.ae2-no .kj { fill: #ece6da; font: 800 22px 'Shippori Mincho B1', serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.ae2-no.on .kj { fill: #141316; }
+.ae2-no .cad { fill: rgba(236, 230, 218, .55); stroke: rgba(236, 230, 218, .55); pointer-events: none; }
+.ae2-no .cad path { fill: none; }
+.ae2-no .anel { fill: none; stroke: var(--regra); stroke-width: 2.5; stroke-dasharray: 6 5; }
+.ae2-no:focus-visible .o { stroke: var(--regra); }
+.ae2-no .cs { fill: var(--k); font: 700 13px 'Zen Kaku Gothic New', sans-serif; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #0b0a12; stroke-width: 3px; }
+.ae2-no .lb { fill: rgba(236, 230, 218, .8); font: 700 12px 'Zen Kaku Gothic New', sans-serif; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #0b0a12; stroke-width: 3px; }
+.ae2-no.lock .lb { fill: rgba(236, 230, 218, .45); }
+.ae2-painel { background: var(--grafite); border-left: 1px solid var(--traco); padding: 18px; overflow: auto; }
+.ae2-painel h3 { margin: 4px 0 8px; font: 400 20px 'Dela Gothic One', sans-serif; color: var(--papel); }
+.ae2-painel h3 .kj { color: var(--k); font-family: 'Shippori Mincho B1', serif; }
+.ae2-painel p { color: var(--papel-2); line-height: 1.55; margin: 0 0 10px; }
+.ae2-painel .leg { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--cinza); }
+.ae2-painel .leg li { display: flex; align-items: center; gap: 8px; }
+.ae2-painel .leg i { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+.ae2-painel .leg i.c { background: var(--vermelho); border: 2px solid #fff; } .ae2-painel .leg i.d { border: 2px solid var(--vermelho); box-shadow: 0 0 8px var(--vermelho); } .ae2-painel .leg i.a { border: 2px solid rgba(255,255,255,.3); }
+.ae2-fechar { margin-top: 12px; }
+@media (max-width: 760px) {
+  .ae2 { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .ae2-ceu svg { max-height: none; height: auto; }
+  .ae2-no .lb { display: none; }
+  .ae2-no.sel .lb { display: block; font-size: 16px; }
+  .ae2-ramo { font-size: 30px; }
+  .ae2-painel { border-left: 0; border-top: 1px solid var(--traco); }
+}
+@media (max-width: 760px) {
+  .ae2-ceu { display: block; overflow-x: auto; scrollbar-width: none; }
+  .ae2-ceu svg { width: 640px; max-width: none; margin: 0 auto; }
+}
+@media (max-width: 760px) {
+  .ma-corpo:has(.ae2) { display: block; overflow-y: auto; }
+  .ae2 { display: block; min-height: 0; }
+  .ae2-ceu { overflow-y: hidden; }
+}
+.so-cel { display: none; } @media (max-width: 760px) { .so-cel { display: inline; } }

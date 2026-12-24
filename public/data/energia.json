@@ -1,38 +1,174 @@
 {
   "_como_usar": "Árvore de Energia Amaldiçoada (a 'árvore da escola'). Fonte: vault Sistema/Árvore de Energia Amaldiçoada.md. Custo = nível (1, 2, 3). Cada nó exige o pai.",
   "raizes": [
-    { "id": "rev", "kj": "鎧", "nome": "Revestir", "tema": "Defesa: proteger o corpo com energia.", "cor": "#3fd0ff",
-      "no": { "id": "rev1", "nome": "Revestir Pesado", "fx": "Num mesmo golpe, gaste **até 2 EA** no Revestir (cada EA tira 1d4).",
+    {
+      "id": "rev",
+      "kj": "鎧",
+      "nome": "Revestir",
+      "tema": "Defesa: proteger o corpo com energia.",
+      "cor": "#3fd0ff",
+      "no": {
+        "id": "rev1",
+        "nome": "Revestir Pesado",
+        "fx": "Num mesmo golpe, gaste **até 2 EA** no Revestir (cada EA tira 1d4).",
         "filhos": [
-          { "id": "rev2a", "nome": "Escudo", "fx": "Você pode Revestir **um aliado** na mesma zona quando ele for atingido. A EA sai de você.",
+          {
+            "id": "rev2a",
+            "nome": "Escudo",
+            "fx": "Você pode Revestir **um aliado** na mesma zona quando ele for atingido. A EA sai de você.",
             "filhos": [
-              { "id": "rev3a", "nome": "Interpor", "fx": "Quando um aliado na mesma zona for atacado, gaste **1 EA** antes da rolagem: o ataque passa a ser contra você." },
-              { "id": "rev3b", "nome": "Muralha", "fx": "**Uma vez por rodada**, seu Revestir custa **0 EA**." } ] },
-          { "id": "rev2b", "nome": "Pele de Energia", "fx": "**Vantagem** pra Resistir técnica (Energia Amaldiçoada + Blindagem).",
+              {
+                "id": "rev3a",
+                "nome": "Interpor",
+                "fx": "Quando um aliado na mesma zona for atacado, gaste **1 EA** antes da rolagem: o ataque passa a ser contra você.",
+                "kj": "庇"
+              },
+              {
+                "id": "rev3b",
+                "nome": "Muralha",
+                "fx": "**Uma vez por rodada**, seu Revestir custa **0 EA**.",
+                "kj": "壁"
+              }
+            ],
+            "kj": "盾"
+          },
+          {
+            "id": "rev2b",
+            "nome": "Pele de Energia",
+            "fx": "**Vantagem** pra Resistir técnica (Energia Amaldiçoada + Blindagem).",
             "filhos": [
-              { "id": "rev3c", "nome": "Inabalável", "fx": "Quando algo for te deixar **No chão**, **Atordoado** ou **Zonzo**, gaste **1 EA** pra não ficar." },
-              { "id": "rev3d", "nome": "Devolver", "fx": "Quando resistir a uma técnica com **crítico**, quem usou a técnica perde **1d4 PV**." } ] } ] } },
-    { "id": "ref", "kj": "撃", "nome": "Reforçar", "tema": "Ataque: concentrar energia nos golpes.", "cor": "#e5262f",
-      "no": { "id": "ref1", "nome": "Golpe Pesado", "fx": "O golpe reforçado pode gastar **até 2 EA** (+1d4 de dano cada).",
+              {
+                "id": "rev3c",
+                "nome": "Inabalável",
+                "fx": "Quando algo for te deixar **No chão**, **Atordoado** ou **Zonzo**, gaste **1 EA** pra não ficar.",
+                "kj": "不"
+              },
+              {
+                "id": "rev3d",
+                "nome": "Devolver",
+                "fx": "Quando resistir a uma técnica com **crítico**, quem usou a técnica perde **1d4 PV**.",
+                "kj": "返"
+              }
+            ],
+            "kj": "皮"
+          }
+        ],
+        "kj": "重"
+      },
+      "ang": 155
+    },
+    {
+      "id": "ref",
+      "kj": "撃",
+      "nome": "Reforçar",
+      "tema": "Ataque: concentrar energia nos golpes.",
+      "cor": "#e5262f",
+      "no": {
+        "id": "ref1",
+        "nome": "Golpe Pesado",
+        "fx": "O golpe reforçado pode gastar **até 2 EA** (+1d4 de dano cada).",
         "filhos": [
-          { "id": "ref2a", "nome": "Punho Divergente", "fx": "Impacto atrasado: o 1d4 do reforço chega um instante depois, e **o Revestir do alvo não reduz esse 1d4**.",
+          {
+            "id": "ref2a",
+            "nome": "Punho Divergente",
+            "fx": "Impacto atrasado: o 1d4 do reforço chega um instante depois, e **o Revestir do alvo não reduz esse 1d4**.",
             "filhos": [
-              { "id": "ref3a", "nome": "Eco", "fx": "Se o Punho Divergente acertar, o alvo fica **Zonzo**." },
-              { "id": "ref3b", "nome": "Disparo", "fx": "Golpe reforçado **à distância, sem arma**, contra a zona vizinha." } ] },
-          { "id": "ref2b", "nome": "Faísca Afiada", "fx": "O **Dado Negro** pega **1 número a mais**: antes de despertar, Faísca no 17–20; depois, **Black Flash** no 19–20.",
+              {
+                "id": "ref3a",
+                "nome": "Eco",
+                "fx": "Se o Punho Divergente acertar, o alvo fica **Zonzo**.",
+                "kj": "響"
+              },
+              {
+                "id": "ref3b",
+                "nome": "Disparo",
+                "fx": "Golpe reforçado **à distância, sem arma**, contra a zona vizinha.",
+                "kj": "射"
+              }
+            ],
+            "kj": "逸"
+          },
+          {
+            "id": "ref2b",
+            "nome": "Faísca Afiada",
+            "fx": "O **Dado Negro** pega **1 número a mais**: antes de despertar, Faísca no 17–20; depois, **Black Flash** no 19–20.",
             "filhos": [
-              { "id": "ref3c", "nome": "Ritmo", "fx": "Cada **Black Flash** seguido aumenta a margem do Dado Negro (20 → 19–20 → 18–20 → 17–20). Zera ao errar um golpe reforçado ou no fim da cena." },
-              { "id": "ref3d", "nome": "Embalo", "fx": "Depois de um **Black Flash**, a próxima técnica forte custa **1 ação** em vez de 2." } ] } ] } },
-    { "id": "mol", "kj": "結", "nome": "Moldar", "tema": "Controle: dar forma e sentido à energia.", "cor": "#4fd6a0",
-      "no": { "id": "mol1", "nome": "Controle Fino", "fx": "**+1 passo** em Sentir Energia e em Barreiras.",
+              {
+                "id": "ref3c",
+                "nome": "Ritmo",
+                "fx": "Cada **Black Flash** seguido aumenta a margem do Dado Negro (20 → 19–20 → 18–20 → 17–20). Zera ao errar um golpe reforçado ou no fim da cena.",
+                "kj": "律"
+              },
+              {
+                "id": "ref3d",
+                "nome": "Embalo",
+                "fx": "Depois de um **Black Flash**, a próxima técnica forte custa **1 ação** em vez de 2.",
+                "kj": "勢"
+              }
+            ],
+            "kj": "火"
+          }
+        ],
+        "kj": "剛"
+      },
+      "ang": 270
+    },
+    {
+      "id": "mol",
+      "kj": "結",
+      "nome": "Moldar",
+      "tema": "Controle: dar forma e sentido à energia.",
+      "cor": "#4fd6a0",
+      "no": {
+        "id": "mol1",
+        "nome": "Controle Fino",
+        "fx": "**+1 passo** em Sentir Energia e em Barreiras.",
         "filhos": [
-          { "id": "mol2a", "nome": "Domínio Simples", "fx": "**1 ação e 1 EA.** Até o seu próximo turno, o acerto garantido de domínio não te pega (você defende normal), e o **primeiro inimigo que chegar perto** (Encurtar ou entrar na zona) leva um ataque seu de graça.",
+          {
+            "id": "mol2a",
+            "nome": "Domínio Simples",
+            "fx": "**1 ação e 1 EA.** Até o seu próximo turno, o acerto garantido de domínio não te pega (você defende normal), e o **primeiro inimigo que chegar perto** (Encurtar ou entrar na zona) leva um ataque seu de graça.",
             "filhos": [
-              { "id": "mol3a", "nome": "Expansão de Domínio", "fx": "Você abre o seu **Domínio**.", "requer": "Também exige o nível 3 da árvore da técnica e o mestre liberar na história." },
-              { "id": "mol3b", "nome": "Domínio Simples Firme", "fx": "O Domínio Simples dura enquanto você não sair da zona e cobre **um aliado** junto." } ] },
-          { "id": "mol2b", "nome": "Barreirista", "fx": "Erguer barreira ou cortina custa **1 ação**, e a sua barreira aguenta **4 rachaduras**.",
+              {
+                "id": "mol3a",
+                "nome": "Expansão de Domínio",
+                "fx": "Você abre o seu **Domínio**.",
+                "requer": "Também exige o nível 3 da árvore da técnica e o mestre liberar na história.",
+                "kj": "域"
+              },
+              {
+                "id": "mol3b",
+                "nome": "Domínio Simples Firme",
+                "fx": "O Domínio Simples dura enquanto você não sair da zona e cobre **um aliado** junto.",
+                "kj": "固"
+              }
+            ],
+            "kj": "簡"
+          },
+          {
+            "id": "mol2b",
+            "nome": "Barreirista",
+            "fx": "Erguer barreira ou cortina custa **1 ação**, e a sua barreira aguenta **4 rachaduras**.",
             "filhos": [
-              { "id": "mol3c", "nome": "Voto Vinculativo", "fx": "Faça um voto com o mestre: uma **restrição de verdade** (ex.: explicar a técnica antes de usar, lutar só desarmado) em troca de um **bônus**. Vale enquanto você cumprir." },
-              { "id": "mol3d", "nome": "Ocultar", "fx": "Sua energia não é sentida, e o **primeiro ataque de cada inimigo** contra você na cena tem **desvantagem**." } ] } ] } }
+              {
+                "id": "mol3c",
+                "nome": "Voto Vinculativo",
+                "fx": "Faça um voto com o mestre: uma **restrição de verdade** (ex.: explicar a técnica antes de usar, lutar só desarmado) em troca de um **bônus**. Vale enquanto você cumprir.",
+                "kj": "縛"
+              },
+              {
+                "id": "mol3d",
+                "nome": "Ocultar",
+                "fx": "Sua energia não é sentida, e o **primeiro ataque de cada inimigo** contra você na cena tem **desvantagem**.",
+                "kj": "隠"
+              }
+            ],
+            "kj": "帳"
+          }
+        ],
+        "kj": "制"
+      },
+      "ang": 25
+    }
   ]
 }
