@@ -16,6 +16,54 @@ const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 let tocarLocal = null
 export const previaCinematica = (ev) => tocarLocal?.(ev)
 
+// Telas do pós (cut-in). O mestre pode fixar uma por personagem (extra.estilo); senão sorteia a cada Kokusen.
+export const ESTILOS_POS = [['faixa', 'Faixa'], ['paineis', 'Painéis de mangá'], ['negativo', 'Negativo'], ['impacto', 'Impacto']]
+export const sortearPos = (fixo) => (ESTILOS_POS.some(([k]) => k === fixo) ? fixo : ESTILOS_POS[Math.floor(Math.random() * ESTILOS_POS.length)][0])
+const RAIOS_NEG = ['M52 48 L44 30 L48 31 L40 0', 'M52 48 L70 36 L66 41 L100 22', 'M52 48 L60 70 L56 68 L66 100', 'M52 48 L30 56 L34 52 L0 66', 'M52 48 L80 62 L74 61 L100 80', 'M52 48 L36 70 L40 70 L22 100', 'M52 48 L62 24 L58 27 L70 0']
+
+function TelaPos({ estilo, ev, frase }) {
+  const foto = ev.foto ? <img className="pos-foto" src={ev.foto} alt="" /> : null
+  if (estilo === 'paineis') return (
+    <div className="pos v-paineis" aria-hidden="true">
+      <div className="pp pp-a"><div className="pp-vel" />{foto}</div>
+      <div className="pp pp-b"><b className="jp">黒閃</b></div>
+      <div className="pp pp-c"><span className="nome">Kokusen!</span>{frase && <span className="frase">“{frase}”</span>}</div>
+      <span className="pos-quem">{ev.nome}</span>
+    </div>
+  )
+  if (estilo === 'negativo') return (
+    <div className="pos v-negativo" aria-hidden="true">
+      <svg className="neg-raios" viewBox="0 0 100 100" preserveAspectRatio="none">{RAIOS_NEG.map((d, i) => <path key={i} d={d} className={`n${i % 3}`} />)}</svg>
+      <b className="jp">黒<br />閃</b>
+      {foto}
+      <div className="neg-txt"><span className="nome">Kokusen</span>{frase && <span className="frase">“{frase}”</span>}<span className="pos-quem">{ev.nome}</span></div>
+    </div>
+  )
+  if (estilo === 'impacto') return (
+    <div className="pos v-impacto" aria-hidden="true">
+      <div className="imp-vel" />
+      <b className="jp k1">黒</b><b className="jp k2">閃</b>
+      {foto}
+      <span className="nome">Kokusen!</span>
+      {frase && <span className="imp-balao"><span>“{frase}”</span></span>}
+      <span className="pos-quem">{ev.nome}</span>
+    </div>
+  )
+  return (
+    <>
+      <div className="cine-faixa">
+        <div className="cine-txt">
+          <b className="jp">黒閃</b>
+          <span className="nome">Kokusen!</span>
+          {frase && <span className="frase">“{frase}”</span>}
+        </div>
+      </div>
+      {ev.foto && <img className="cine-foto" src={ev.foto} alt="" />}
+      <span className="cine-quem">{ev.nome}</span>
+    </>
+  )
+}
+
 export default function Cinematica() {
   const { perfil } = useSessao()
   const [ev, setEv] = useState(null)
@@ -35,7 +83,7 @@ export default function Cinematica() {
     // escolhe um dos vídeos de Black Flash (o mestre pode mandar um específico em novo.video)
     const opcoes = lista.current.black_flash || []
     const v = opcoes.find((o) => o.src === novo.video) || opcoes[Math.floor(Math.random() * opcoes.length)] || null
-    setSemSom(false); setEv(novo); setVid(v)
+    setSemSom(false); setEv({ ...novo, estiloPos: novo.estiloPos || sortearPos(novo.extra?.estilo) }); setVid(v)
     const depois = (ms, f) => timers.current.push(setTimeout(f, ms))
     if (calmo()) { setFase('cutin'); depois(DUR.cutin + 1200, parar); return }
     // sem vídeo: raios desenhados por 3,2 s. Com vídeo: a parte com imagem dura até ele ficar preto
@@ -126,8 +174,9 @@ export default function Cinematica() {
   if (!ev) return null
   if (ev.tipo === 'dominio') return createPortal(<div className="cine cine-dm" onClick={parar}><Dominio key={ev.t || ev.nome} ev={ev} aoFim={parar} /></div>, document.body)
   const frase = ev.frase || ''
+  const estilo = ev.estiloPos || 'faixa'
   return createPortal(
-    <div className={`cine fase-${fase}`} role="dialog" aria-label={`Black Flash de ${ev.nome || 'alguém'}`} onClick={parar}>
+    <div className={`cine fase-${fase} pos-${estilo}`} role="dialog" aria-label={`Black Flash de ${ev.nome || 'alguém'}`} onClick={parar}>
       {/* 1. flashbang: a tela é puxada pro centro enquanto o branco come as bordas, com borda de tinta tremida */}
       <canvas ref={tela} className="cine-warp" aria-hidden="true" />
 
@@ -143,16 +192,8 @@ export default function Cinematica() {
         )}
       {semSom && <p className="cine-som">Toque na tela pra ouvir o som na próxima</p>}
 
-      {/* 3. cut-in: faixa vermelha, 黒閃 e o personagem entrando */}
-      <div className="cine-faixa" aria-hidden={fase !== 'cutin'}>
-        <div className="cine-txt">
-          <b className="jp">黒閃</b>
-          <span className="nome">Kokusen!</span>
-          {frase && <span className="frase">“{frase}”</span>}
-        </div>
-      </div>
-      {ev.foto && <img className="cine-foto" src={ev.foto} alt="" />}
-      <span className="cine-quem">{ev.nome}</span>
+      {/* 3. cut-in (pós): uma das telas, fixa do personagem ou sorteada */}
+      <TelaPos estilo={estilo} ev={ev} frase={frase} />
     </div>,
     document.body
   )

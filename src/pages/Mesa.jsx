@@ -6,7 +6,7 @@ import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 import { estiloRetrato } from '../lib/retrato'
 import { reduzirImagem } from '../lib/imagem'
-import { previaCinematica } from '../components/Cinematica'
+import { previaCinematica, sortearPos, ESTILOS_POS } from '../components/Cinematica'
 
 const FERRAMENTAS = [
   { kj: '域', nome: 'Painéis de Zona', href: '/ferramentas/zonas.html' },
@@ -151,10 +151,11 @@ function EditorCine({ p, tipo, mesa, fechar }) {
     catch (err) { setEstado('Não enviou: ' + err.message) }
   }
   const evento = { nome: p.nome, foto: c.foto, frase: c.frase, distorcao, extra: c.extra, tipo }
+  const comPos = () => (dm ? evento : { ...evento, estiloPos: sortearPos(c.extra?.estilo) })
   const mudaDist = (v) => { setDistorcao(v); try { localStorage.setItem('jj-distorcao', v) } catch {} }
   const tocar = async () => {
     setEstado('Tocando pra todos…')
-    const { tipo: _, ...dados } = evento
+    const { tipo: _, ...dados } = comPos()
     const { error } = await supabase.from('eventos').insert({ mesa_id: mesa, tipo, dados })
     setEstado(error ? 'Não tocou: ' + error.message : 'Tocou ✓')
   }
@@ -198,6 +199,14 @@ function EditorCine({ p, tipo, mesa, fechar }) {
               <Arq campo="gota" rot="Som de gota (opcional)" aceita="audio/*" dica="Sem arquivo, toca o sino padrão." />
             </>}
             {!dm && (
+              <label>Tela do pós
+                <select value={c.extra?.estilo || ''} onChange={(e) => guardar({ ...c, extra: { ...c.extra, estilo: e.target.value } })}>
+                  <option value="">Sortear a cada Kokusen</option>
+                  {ESTILOS_POS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+                </select>
+              </label>
+            )}
+            {!dm && (
               <fieldset className="dist">
                 <legend>Distorção do começo</legend>
                 <label><input type="radio" name="dist" checked={distorcao === 'leve'} onChange={() => mudaDist('leve')} /> Leve <small>(roda em tudo)</small></label>
@@ -205,7 +214,7 @@ function EditorCine({ p, tipo, mesa, fechar }) {
               </fieldset>
             )}
             <div className="bts">
-              <button className="btn" onClick={() => previaCinematica(evento)}>Prévia (só pra mim)</button>
+              <button className="btn" onClick={() => previaCinematica(comPos())}>Prévia (só pra mim)</button>
               <button className="btn pri" onClick={tocar}>Tocar pra todos</button>
             </div>
             <span className="mute pequeno" aria-live="polite">{estado}</span>
