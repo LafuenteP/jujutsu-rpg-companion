@@ -145,7 +145,7 @@ body.show .jj-voltar{display:none}
 @keyframes entra{from{transform:translateY(10px);opacity:0}}
 @media (max-width:700px){.pn .toks{top:26%;bottom:40%}.menu{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70vh}}
 /* ---------- tokens no painel ---------- */
-.toks{position:absolute;left:6%;right:6%;top:34%;bottom:21%;display:flex;flex-wrap:wrap;gap:var(--gap,26px);align-content:flex-end;justify-content:center;align-items:flex-end;will-change:transform;--ts:clamp(46px,17cqmin,120px)}
+.toks{position:absolute;left:6%;right:6%;top:30%;bottom:24%;display:flex;flex-wrap:wrap;gap:var(--gap,26px);align-content:center;justify-content:center;align-items:center;will-change:transform;--ts:clamp(46px,17cqmin,120px)}
 .tok{position:relative;width:var(--ts);aspect-ratio:1;background:none;border:0;padding:0;cursor:pointer;touch-action:none;transition:transform .15s}
 .tok:hover{transform:translateY(-3px) scale(1.06)}
 .tok:focus-visible{outline:3px solid #fff;outline-offset:6px}
@@ -703,7 +703,8 @@ let desfazDist=null;
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==cenaFrame.contentWindow)return;const m=e.data||{};
   if(m.tipo==='jj-cena-pronta'){cena('jj-cena-lista');if(VER)cena('jj-tab-assinar');else{PONTE_OK=true;importarFila()}}
   if(m.tipo==='jj-tab-estado'&&VER)receberEstado(m);
-  if(m.tipo==='jj-tab-publicado'&&!m.ok)aviso(`Não publicou o tabuleiro: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
+  if(m.tipo==='jj-tab-publicado'){if(!m.ok)aviso(`Não publicou o tabuleiro: ${esc(m.erro||'erro')}`,[],'#ff6b7a');
+    const b=$('aovivo');if(b&&AO_VIVO){const h=new Date().toTimeString().slice(0,5);b.textContent=m.ok?`● Ao vivo · enviado ${h}`:'● Ao vivo · erro ao enviar';b.classList.toggle('erro',!m.ok)}}
   if(m.tipo==='jj-tab-mover-erro')aviso(`Não deu pra mover: ${esc(m.erro)}`,[],'#ff6b7a');
   if(m.tipo==='jj-tab-mov'&&!VER){const mv=m.mov,t=S.tokens.find(q=>q.id===mv.token);
     if(t&&t.fichaId===mv.personagem_id){const dest=zonaDe(mv.zona);mover(t,mv.zona,true);aviso(`<b>${esc(nomeTok(t))}</b> andou pra ${esc(dest?.name||'fora do quadro')} (jogador).`,[],'#4fd6a0')}

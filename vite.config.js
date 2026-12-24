@@ -28,9 +28,14 @@ export default defineConfig({
         // páginas, scripts e dados ficam salvos pra funcionar sem internet
         globPatterns: ['**/*.{js,css,html,json,png,svg}'],
         // gifs.json muda sempre: não fica preso no cache
-        globIgnores: ['gifs/**', 'cinematicas/**'],
+        globIgnores: ['gifs/**', 'cinematicas/**', 'ferramentas/**'],
         navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
         runtimeCaching: [
+          { // ferramentas (tabuleiro, árvore, roleta): sempre a versão mais nova; sem internet, a última vista
+            urlPattern: ({ url }) => url.pathname.startsWith('/ferramentas/'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'ferramentas', networkTimeoutSeconds: 4 },
+          },
           { // lista de GIFs: busca a versão nova; sem internet, usa a última
             urlPattern: ({ url }) => url.pathname === '/gifs/gifs.json',
             handler: 'NetworkFirst',

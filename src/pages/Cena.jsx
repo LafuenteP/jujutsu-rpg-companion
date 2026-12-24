@@ -73,7 +73,7 @@ export default function Cena() {
       }
     }
     // ---- tabuleiro ao vivo ----
-    let canalTab = null, canalMov = null, publicando = Promise.resolve()
+    let canalTab = null, canalMov = null, relogio = null, publicando = Promise.resolve()
     const mesa = perfil?.mesa_id
     if (perfil?.papel === 'mestre') {
       canalMov = supabase.channel('mov-' + mesa)
@@ -86,21 +86,33 @@ export default function Cena() {
         supabase.from('personagens').select('id').eq('dono', sessao.user.id),
       ])
       const ids = (meus || []).map((x) => x.id)
+      let ultimo = JSON.stringify(t?.estado || null) + !!t?.ao_vivo
       responder({ tipo: 'jj-tab-estado', ao_vivo: !!t?.ao_vivo, estado: t?.estado || null, meus: ids })
       if (canalTab) return
+      // o aviso do realtime pode vir sem o estado (linha grande): busca a linha de novo
+      const buscar = async () => {
+        const { data: n } = await supabase.from('tabuleiros').select('ao_vivo,estado').eq('mesa_id', mesa).maybeSingle()
+        const chave = JSON.stringify(n?.estado || null) + !!n?.ao_vivo
+        if (chave === ultimo) return
+        ultimo = chave
+        responder({ tipo: 'jj-tab-estado', ao_vivo: !!n?.ao_vivo, estado: n?.estado || null, meus: ids })
+      }
       canalTab = supabase.channel('tab-' + mesa)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'tabuleiros', filter: `mesa_id=eq.${mesa}` }, ({ new: n }) => responder({ tipo: 'jj-tab-estado', ao_vivo: !!n?.ao_vivo, estado: n?.estado || null, meus: ids }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tabuleiros', filter: `mesa_id=eq.${mesa}` }, buscar)
         .subscribe()
+      relogio = setInterval(buscar, 15000) // garantia, se o realtime cair
     }
     const ouvirTab = async (e) => {
       if (e.origin !== location.origin || e.source !== parent || !perfil) return
       const m = e.data || {}
       if (m.tipo === 'jj-tab-publicar' && perfil.papel === 'mestre') {
         // um envio de cada vez, na ordem
+        // um envio travado não pode segurar os próximos: desiste depois de 30 s
+        const limite = (p) => Promise.race([p, new Promise((_, nao) => setTimeout(() => nao(new Error('demorou demais (internet lenta ou imagem muito grande)')), 30000))])
         publicando = publicando.then(async () => {
           try {
-            const estado = m.ao_vivo ? await enviarArtes(m.estado, mesa) : {}
-            const { error } = await supabase.from('tabuleiros').upsert({ mesa_id: mesa, ao_vivo: !!m.ao_vivo, estado, atualizado_em: new Date().toISOString() })
+            const estado = m.ao_vivo ? await limite(enviarArtes(m.estado, mesa)) : {}
+            const { error } = await limite(supabase.from('tabuleiros').upsert({ mesa_id: mesa, ao_vivo: !!m.ao_vivo, estado, atualizado_em: new Date().toISOString() }))
             responder({ tipo: 'jj-tab-publicado', ok: !error, erro: error?.message })
           } catch (err) { responder({ tipo: 'jj-tab-publicado', ok: false, erro: err.message }) }
         })
@@ -115,7 +127,7 @@ export default function Cena() {
     addEventListener('message', ouvir)
     addEventListener('message', ouvirTab)
     responder({ tipo: 'jj-cena-pronta', papel: perfil?.papel || null })
-    return () => { removeEventListener('message', ouvir); removeEventListener('message', ouvirTab); if (canalTab) supabase.removeChannel(canalTab); if (canalMov) supabase.removeChannel(canalMov) }
+    return () => { removeEventListener('message', ouvir); removeEventListener('message', ouvirTab); if (canalTab) supabase.removeChannel(canalTab); clearInterval(relogio); if (canalMov) supabase.removeChannel(canalMov) }
   }, [sessao, perfil])
   return null
 }
