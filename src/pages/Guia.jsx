@@ -41,7 +41,7 @@ const BASICO_TXT = `
 <p>Todo atributo e perícia tem um dado: <b>d4</b> ruim, <b>d6</b> ok, <b>d8</b> bom, <b>d10</b> ótimo, <b>d12</b> excepcional. Um <b>passo</b> é subir o dado um nível (d4 → d6).</p></div>
 <div class="zb b"><h3><i>番</i> O seu turno</h3>
 <ul><li>No começo da luta, todo mundo rola <b>Agilidade + Reflexos</b>. A ordem vai do maior pro menor.</li>
-<li>No seu turno você tem <b>3 ações</b>: andar, atacar, usar técnica, entrar em Guarda… (a lista completa está nas regras abaixo).</li></ul></div>
+<li>No seu turno você tem <b>3 ações</b>: andar, atacar, usar técnica, entrar em Guarda… (lista completa logo abaixo).</li></ul></div>
 <div class="zb b"><h3><i>撃</i> Atacar e defender</h3>
 <ul><li>Quem ataca rola o ataque, quem defende rola a defesa. <b>Maior vence; empate, vence quem ataca.</b></li>
 <li>Defender é de graça e vale contra todos os ataques: <b>Esquivar</b> (Agilidade + Reflexos) ou <b>Aparar</b> (Força + Luta ou Armas, só corpo a corpo).</li></ul></div>
@@ -52,6 +52,31 @@ const BASICO_TXT = `
 <ul><li><b>EA</b> é o combustível: usar a <b>técnica</b> (1 ou 2 EA), dar um <b>golpe reforçado</b> (+1d4 de dano) ou <b>Revestir</b> (−1d4 no dano que você leva).</li>
 <li><b>Vazão</b> é o máximo de EA que você gasta no seu turno.</li>
 <li>Maldições só sentem dano de energia amaldiçoada, mas todo feiticeiro já bate com um pouco dela, de graça.</li></ul></div>`
+
+// "O que dá pra fazer no seu turno": lista de ações do vault (Combate.md, seção 3)
+const ACOES = [
+  ['Atacar', 1, 'Corpo a corpo (mesma zona) ou à distância (zona vizinha; uma mais longe com −2). Dá pra atacar até 3 vezes no turno, sem penalidade.'],
+  ['Andar', 1, 'Ir pra uma zona vizinha. No máximo 2 por turno. Lento: cada Andar custa 2 ações.'],
+  ['Técnica simples', 1, 'Usar a sua técnica inata do jeito simples. Custa 1 EA.'],
+  ['Técnica forte', 2, 'O uso forte da técnica. Custa 2 EA. Cada EA a mais soma +1d4.'],
+  ['Derrubar', 1, 'Manobra desarmada. Se acertar, não causa dano e o alvo fica No chão.'],
+  ['Agarrar', 1, 'Manobra desarmada. Se acertar, não causa dano e o alvo fica Agarrado.'],
+  ['Encurtar', 1, 'Acabar com o Afastado e chegar perto de quem se afastou de você.'],
+  ['Guarda', 1, '+2 nas suas defesas até o seu próximo turno.'],
+  ['Ajudar', 2, 'Um aliado ganha +2 no próximo teste dele.'],
+  ['Preparar', 1, 'Escolha uma ação e um gatilho ("ataco quem passar pela porta"). Ela acontece fora do seu turno, quando o gatilho vier.'],
+  ['Interagir', 1, 'Sacar ou guardar arma, pegar um objeto, abrir uma porta, levantar do chão.'],
+  ['Erguer barreira', 2, 'Levantar uma barreira ou cortina.'],
+]
+const GRATIS = [
+  ['Golpe reforçado', 'Junto com um ataque: gaste 1 EA pra somar +1d4 de dano e rolar o Dado Negro (chance de Black Flash).'],
+  ['Revestir', 'Quando for atingido: gaste 1 EA pra tirar 1d4 do dano.'],
+  ['Defender', 'Esquivar ou Aparar é de graça, contra todos os ataques que você receber.'],
+]
+const ACOES_TXT = `<div class="acoes-grid">${ACOES.map(([n, c, t]) => `<div class="acao"><div class="ac-top"><b>${n}</b><span class="custo c${c}">${c} ${c > 1 ? 'ações' : 'ação'}</span></div><p>${t}</p></div>`).join('')}</div>
+<h3 class="ac-sub">De graça (não gastam ação)</h3>
+<div class="acoes-grid">${GRATIS.map(([n, t]) => `<div class="acao gratis"><div class="ac-top"><b>${n}</b><span class="custo c0">grátis</span></div><p>${t}</p></div>`).join('')}</div>
+<p class="ac-ex">Exemplo de turno: <b>Andar</b> até a zona do inimigo (1), <b>Atacar</b> com golpe reforçado (1 + 1 EA) e entrar em <b>Guarda</b> (1).</p>`
 
 export default function Guia() {
   const [termos, setTermos] = useState(null)
@@ -77,6 +102,12 @@ export default function Guia() {
       <section className="guia-zonas" id="como-jogar">
         <h2 className="sec-etq"><span className="etiqueta"><i className="kj">骰</i> Como jogar em 2 minutos</span></h2>
         <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: BASICO_TXT }} />
+      </section>
+
+      <section className="guia-zonas" id="acoes">
+        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">番</i> O que dá pra fazer no seu turno</span></h2>
+        <p className="mute">Você tem <b>3 ações</b> por turno. Gaste como quiser:</p>
+        <div data-glossario="" dangerouslySetInnerHTML={{ __html: ACOES_TXT }} />
       </section>
 
       <a className="card corte guia-arvore" href="/ferramentas/arvore.html">

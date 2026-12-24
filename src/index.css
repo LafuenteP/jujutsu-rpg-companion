@@ -632,3 +632,16 @@ body.cena::before, body.cena::after { display: none; }
 .fc-barra .tab span { font: 700 12px 'Zen Kaku Gothic New', sans-serif; }
 @media (max-width: 420px) { .fc-barra .nm { display: none; } .fc-barra { justify-content: space-between; } }
 .per-dica { margin: 0 0 8px; font-size: 13px; }
+/* guia: ações do turno */
+.acoes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.acao { padding: 12px 14px; background: var(--grafite); border: 1px solid var(--traco); }
+.acao .ac-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.acao .ac-top b { font: 400 16px/1.2 'Dela Gothic One', sans-serif; color: var(--papel); }
+.acao p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--papel-2); }
+.custo { flex: none; padding: 2px 8px; font: 700 12px/1.4 'Zen Kaku Gothic New', sans-serif; border: 1px solid; white-space: nowrap; }
+.custo.c1 { color: var(--papel); border-color: var(--traco-forte); }
+.custo.c2 { color: var(--sobre-vermelho); background: var(--vermelho); border-color: var(--vermelho); }
+.custo.c0 { color: var(--zona); border-color: var(--zona); }
+.acao.gratis { border-style: dashed; }
+.ac-sub { margin: 18px 0 8px; font: 400 15px 'Dela Gothic One', sans-serif; color: var(--papel); }
+.ac-ex { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--regra); background: var(--grafite); font-size: 14px; color: var(--papel-2); }
