@@ -381,8 +381,9 @@ header p { color: var(--mute); margin: 10px 0 40px; }
 .ferr .carimbo { font-size: 22px; }
 .turma { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
 .aluno { display: flex; gap: 14px; padding: 12px; background: var(--grafite); border: 1px solid var(--traco); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
-.foto-mini { flex: none; width: 86px; aspect-ratio: 3 / 4; background: var(--papel); padding: 4px 4px 12px; transform: rotate(-2deg); display: flex; }
-.foto-mini img, .foto-mini .kj { flex: 1; min-width: 0; background: #19181c; object-fit: contain; object-position: bottom; }
+.foto-mini { flex: none; align-self: flex-start; width: 86px; height: 120px; background: var(--papel); padding: 4px 4px 12px; transform: rotate(-2deg); display: flex; box-sizing: border-box; }
+.foto-mini .mi { flex: 1; min-width: 0; position: relative; overflow: hidden; background: #19181c; display: grid; }
+.foto-mini img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
 .foto-mini .kj { display: grid; place-items: center; font-size: 34px; color: #36333a; }
 .aluno .info { flex: 1; min-width: 0; display: grid; gap: 6px; align-content: start; }
 .aluno h3 { margin: 0; font: 400 18px/1.1 'Dela Gothic One', sans-serif; text-transform: uppercase; }

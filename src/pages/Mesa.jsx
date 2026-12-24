@@ -84,7 +84,7 @@ function Aluno({ p, dono, npc, darPonto, abrirCine }) {
   if (pv === 0 && pronto) conds.unshift('Caído'); else if (pronto && pv <= (d.pv || 0) / 2) conds.unshift('Ferido')
   return (
     <article className="aluno">
-      <div className="foto-mini">{d.retrato ? <img src={d.retrato} alt="" style={estiloRetrato(d.retratoAjuste)} /> : <b className="kj">{d.tecnica?.kj || '呪'}</b>}</div>
+      <div className="foto-mini"><span className="mi">{d.retrato ? <img src={d.retrato} alt="" style={estiloRetrato(d.retratoAjuste)} /> : <b className="kj">{d.tecnica?.kj || '呪'}</b>}</span></div>
       <div className="info">
         <h3><Link to={`/ficha/${p.id}`}>{p.nome}</Link></h3>
         <small className="mute">{npc ? 'NPC · ' : dono ? `${dono} · ` : ''}{pronto ? [d.estilo?.nome, d.tecnica?.nome].filter(Boolean).join(' · ') : 'Em criação'}</small>
