@@ -134,6 +134,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;bac
 body.ficha #inicio,body.ficha #menos,body.ficha #mais{display:none}
 #hab .novo{display:block;margin-top:6px;color:#f0b44c;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){#mundo.anda,#painel{transition:none}#aneisA,#aneisB{animation:none}}
+.nd text.q{opacity:.35;font-size:16px}
+.nd text.cs{fill:var(--k);font:700 13px "Zen Kaku Gothic New",sans-serif;text-anchor:middle;pointer-events:none;opacity:0}
+.zoom .est.ativo .nd text.cs{opacity:1}
+.leg{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--mute)}
+.leg li{display:flex;align-items:center;gap:8px}
+.leg i{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 sans-serif;font-style:normal}
+.leg i.d{border:2px dashed #e5262f}.leg i.c{background:#e5262f;border:2px solid #fff}.leg i.a{border:2px solid rgba(255,255,255,.2)}.leg i.q{border:2px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4)}
+body.ficha .pts{display:none}
 </style>
 </head>
 <body>
@@ -169,6 +177,7 @@ const NS='http://www.w3.org/2000/svg';
 
 // ?ficha = árvore de um personagem, aberta dentro do app: pontos e habilidades vêm da ficha
 const FICHA=new URLSearchParams(location.search).has('ficha');
+if(FICHA)document.body.classList.add('ficha');
 let D=[],gifs={},S={zoom:null,sel:null,pts:3,learn:{},fixos:{},mestre:false};
 if(!FICHA)try{Object.assign(S,JSON.parse(localStorage.getItem('jj-arvore-teste')||'{}'),{zoom:null,sel:null})}catch(e){}
 const salvar=()=>{
@@ -209,11 +218,12 @@ function desenhar(){
       const [px,py]=pos(i,p,5.75);
       h+=`<text class="pl" style="--k:${k}" x="${px}" y="${py}"${ativo?dv(px,py):''}>${esc((st.paths[p]?.name||'').replace(/\s*\(.*\)/,''))}</text>`;
       for(let l=1;l<=5;l++){const [x,y]=pos(i,p,l),n=node(i,p,l),on=has(i,p,l),sel=S.sel&&S.sel[0]===i&&S.sel[1]===p&&S.sel[2]===l,r=n?24:14;
-        h+=`<g data-id="${i},${p},${l}" class="nd ${n?'':'lock'} ${on?'on':''} ${n&&!on&&(l===1||has(i,p,l-1))?'disp':''}" style="--k:${k}" data-i="${i}" data-p="${p}" data-l="${l}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n?n.name:'Nível '+l+' (ainda não escrito)')}">
+        h+=`<g data-id="${i},${p},${l}" class="nd ${n?'':'lock'} ${on?'on':''} ${n&&!on&&(l===1||has(i,p,l-1))?'disp':''}" style="--k:${k}" data-i="${i}" data-p="${p}" data-l="${l}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n?n.name:'Nível '+l+' (o mestre revela depois)')}">
           ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r+10}"/>`:''}
           ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r+9}"/>`:''}
           <circle class="o" cx="${x}" cy="${y}" r="${r}"/>
-          ${n?`<text class="n" x="${x}" y="${y}"${ativo?dv(x,y):''}>${l}</text><text class="lb" x="${x}" y="${y+r+18}"${ativo?dv(x,y):''}>${quebra(n.name,x)}</text>`:''}
+          ${n?`<text class="n" x="${x}" y="${y}"${ativo?dv(x,y):''}>${l}</text><text class="lb" x="${x}" y="${y+r+18}"${ativo?dv(x,y):''}>${quebra(n.name,x)}</text>`:`<text class="n q" x="${x}" y="${y}"${ativo?dv(x,y):''}>?</text>`}
+          ${FICHA&&n&&!on&&(l===1||has(i,p,l-1))?`<text class="cs" x="${x}" y="${y-r-10}"${ativo?dv(x,y):''}>${pts(custo(i,p,l))}</text>`:''}
         </g>`;}
     }
     h+=`<g class="hub" data-i="${i}" tabindex="${S.zoom===null?0:-1}" role="button" aria-label="${esc(st.name)}">
@@ -277,9 +287,11 @@ function painel(){
   const i=S.zoom,st=D[i];
   $('pkj').textContent=st.kj;$('pnome').textContent=st.name;$('pconc').textContent=st.concept||'';
   const sel=S.sel&&S.sel[0]===i?S.sel:null;
-  if(!sel){$('hab').innerHTML=`<p class="vazio">${esc(st.per?`Perícia: ${st.per}. `:'')}Três caminhos, cinco níveis. Escolha um nó.</p>`;$('hab').style.removeProperty('--k')}
+  if(!sel){$('hab').innerHTML=`<p class="vazio">${esc(st.per?`Perícia: ${st.per}. `:'')}Três caminhos, cinco níveis. Toque numa bolinha pra ver a habilidade${FICHA?' e aprender':''}.</p>
+    <ul class="leg"><li><i class="d"></i>tracejada: dá pra aprender agora</li><li><i class="c"></i>cheia: já aprendida</li><li><i class="a"></i>apagada: precisa do nível anterior</li><li><i class="q">?</i>o mestre revela depois</li></ul>
+    <p class="vazio">O número é o <b>nível</b>. Aprender custa <b>o nível em Pontos de Treino</b> (o nível 1 de um estilo novo custa 3). Você ganha até 3 pontos no fim de cada sessão.</p>`;$('hab').style.removeProperty('--k')}
   else{const [,p,l]=sel,n=node(i,p,l),pt=st.paths[p];$('hab').style.setProperty('--k',PC[p]);
-    if(!n)$('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>Nível ${l}</h2><p class="vazio">Ainda não escrito.</p>`;
+    if(!n)$('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>Nível ${l}</h2><p class="vazio">O mestre revela este nível mais tarde, conforme a campanha avança.</p>`;
     else{let bt;
       const podeEsq=(!FICHA||S.mestre)&&!S.fixos[`${i}|${p}|${l}`];
       if(has(i,p,l))bt=`<button disabled>Aprendido ✓</button>${podeEsq?'<button data-a="esq">Esquecer</button>':''}`;
@@ -378,7 +390,7 @@ Promise.all([
   document.body.classList.add('ficha');
   addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.tipo!=='jj-arvore-iniciar')return;
     const m=e.data;S.pts=m.pts|0;S.learn=m.learn||{};S.fixos=m.fixos||{};S.mestre=!!m.mestre;
-    $('dica').textContent=m.mestre?'Árvore do personagem (você pode desfazer compras)':'Toque num nó aceso pra comprar';
+    $('dica').textContent=m.mestre?'Árvore do personagem (você pode desfazer compras)':'Toque num estilo e depois numa bolinha tracejada pra aprender';
     const pr=S.zoom===null;tudo(false);if(pr&&m.zoom!=null)zoomEm(m.zoom)});
   parent.postMessage({tipo:'jj-arvore-pronta'},location.origin);
 });
