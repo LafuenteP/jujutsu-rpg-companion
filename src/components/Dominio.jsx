@@ -4,7 +4,12 @@
 // 4. uma onda gigante abre a tela e revela o vídeo do domínio, com o nome do domínio e do personagem
 import { useEffect, useRef, useState } from 'react'
 
-const T = { gota: 700, ryoiki: 1250, tenkai: 2050, abre: 3300, fundo: 6800, sai: 900 }
+// sem animação: ritmo curto. Com a animação do selo (≈4 s): Ryōiki quando as mãos sobem, Tenkai quando o selo fecha
+const TEMPOS = {
+  foto: { gota: 700, ryoiki: 1250, tenkai: 2050, abre: 3300, fundo: 6800, sai: 900 },
+  anim: { gota: 700, ryoiki: 2000, tenkai: 3300, abre: 4600, fundo: 8100, sai: 900 },
+}
+const GOTA_PADRAO = '/cinematicas/dominio-gota.m4a'
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // som de gota feito na hora (sem arquivo): "plim" que cai de tom + eco curto
@@ -29,13 +34,14 @@ function somGota() {
 
 export default function Dominio({ ev, aoFim }) {
   const [fase, setFase] = useState('gota')
-  const voz = useRef(null), fundo = useRef(null)
+  const voz = useRef(null), fundo = useRef(null), anim = useRef(null)
   const x = ev.extra || {}
+  const T = x.anim ? TEMPOS.anim : TEMPOS.foto
   useEffect(() => {
     const ts = [], depois = (ms, f) => ts.push(setTimeout(f, ms))
     if (calmo()) { setFase('fundo'); depois(T.fundo - T.abre + 1500, aoFim); return () => ts.forEach(clearTimeout) }
-    depois(T.gota - 60, () => { if (x.gota) new Audio(x.gota).play().catch(() => {}); else somGota() })
-    depois(T.gota, () => { setFase('ondas'); voz.current?.play().catch(() => {}) })
+    depois(T.gota - 60, () => { new Audio(x.gota || GOTA_PADRAO).play().catch(somGota) })
+    depois(T.gota, () => { setFase('ondas'); voz.current?.play().catch(() => {}); anim.current?.play().catch(() => {}) })
     depois(T.ryoiki, () => setFase('ryoiki'))
     depois(T.tenkai, () => setFase('tenkai'))
     depois(T.abre, () => { setFase('abre'); fundo.current?.play().catch(() => {}) })
@@ -44,7 +50,7 @@ export default function Dominio({ ev, aoFim }) {
     return () => ts.forEach(clearTimeout)
   }, [])
   const personagem = x.anim
-    ? <video className="dm-pers" src={x.anim} autoPlay muted loop playsInline />
+    ? <video ref={anim} className="dm-pers" src={x.anim} muted playsInline preload="auto" />
     : ev.foto ? <img className="dm-pers" src={ev.foto} alt="" /> : null
   return (
     <div className={`dm fase-${fase}`}>
@@ -57,7 +63,7 @@ export default function Dominio({ ev, aoFim }) {
       </svg>
       <div className="dm-centro">
         <b className="dm-kj ryo">領域<small>Ryōiki</small></b>
-        <div className="dm-foto">{personagem}</div>
+        <div className={x.anim ? 'dm-foto video' : 'dm-foto'}>{personagem}</div>
         <b className="dm-kj ten">展開<small>Tenkai</small></b>
       </div>
       <div className="dm-abre" aria-hidden="true" />

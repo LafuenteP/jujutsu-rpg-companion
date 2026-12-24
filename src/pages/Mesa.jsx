@@ -180,7 +180,7 @@ function EditorCine({ p, tipo, mesa, fechar }) {
               <Arq campo="fundo" rot="Vídeo de fundo do domínio" aceita="video/*" dica="MP4 (o mar, o metrô...). Fica em loop atrás." />
               <Arq campo="anim" rot="Animação do selo de mão (opcional)" aceita="video/*" dica="Vídeo do personagem; se não tiver, usa a foto." />
               <Arq campo="voz" rot="Voz “Ryōiki Tenkai” (opcional)" aceita="audio/*,video/*" dica="Áudio que toca junto com os kanji." />
-              <Arq campo="gota" rot="Som de gota (opcional)" aceita="audio/*" dica="Sem arquivo, o site faz um som de gota." />
+              <Arq campo="gota" rot="Som de gota (opcional)" aceita="audio/*" dica="Sem arquivo, toca o sino padrão." />
             </>}
             {!dm && (
               <fieldset className="dist">

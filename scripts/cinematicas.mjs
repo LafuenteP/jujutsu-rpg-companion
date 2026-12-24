@@ -1,7 +1,7 @@
 // Lê os vídeos de public/cinematicas e descobre quando cada um fica preto (só som dali pra frente).
 // É nesse ponto que o cut-in do personagem entra. Gera public/cinematicas/cinematicas.json:
 //   { "black_flash": [{ "src": "/cinematicas/blackflash1.mp4", "preto": 2.17, "dur": 11.1 }], "dominio": [...] }
-// O tipo vem do nome do arquivo: blackflash*.mp4 → black_flash, dominio*.mp4 → dominio.
+// O tipo vem do nome do arquivo (só .mp4; o som padrão da gota é dominio-gota.m4a): blackflash*.mp4 → black_flash, dominio*.mp4 → dominio.
 // Roda antes do build e do dev. Se o ffmpeg falhar, mantém o json que já existe.
 import { readdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
