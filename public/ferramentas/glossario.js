@@ -15,7 +15,7 @@
 .termo{all:unset;cursor:help;font-weight:700;color:var(--cor);border-bottom:1.5px dotted color-mix(in srgb,var(--cor) 70%,transparent);border-radius:2px}
 .termo:hover,.termo[aria-expanded="true"]{background:color-mix(in srgb,var(--cor) 16%,transparent)}
 .termo:focus-visible{outline:2px solid var(--cor);outline-offset:2px}
-#glossario-pop{position:fixed;z-index:9999;max-width:min(320px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;
+#glossario-pop{position:fixed;z-index:30000;max-width:min(320px,calc(100vw - 16px));padding:10px 12px;border-radius:10px;
   background:#120f17;border:1px solid var(--cor,#3a3444);box-shadow:0 10px 30px rgba(0,0,0,.55);color:#efeaf5;
   font:14px/1.45 "Zen Kaku Gothic New",system-ui,sans-serif;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
 #glossario-pop.on{opacity:1;transform:none}
@@ -86,6 +86,9 @@
     if (aberto && aberto !== b) aberto.setAttribute('aria-expanded', 'false')
     aberto = b
     b.setAttribute('aria-expanded', 'true')
+    // um <dialog> aberto fica numa camada por cima de tudo: a explicação vai junto pra dentro dele
+    const camada = b.closest('dialog[open]') || document.body
+    if (pop.parentNode !== camada) camada.appendChild(pop)
     pop.style.setProperty('--cor', COR[t.cat])
     pop.innerHTML = `<div class="t">${t.kj ? `<span class="kj">${t.kj}</span>` : ''}<b>${esc(t.nome)}</b><small>${ROTULO[t.cat]}</small></div>${md(t.txt)}`
     // posiciona acima do termo; se não couber, abaixo
