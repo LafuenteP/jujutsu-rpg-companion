@@ -11,7 +11,6 @@
 //   jogador: 'jj-tab-assinar' → recebe 'jj-tab-estado' { ao_vivo, estado, meus } agora e a cada mudança
 //            'jj-tab-mover' { token, zona, personagem } → pede o movimento
 import { useEffect } from 'react'
-import { sortearPos } from '../components/Cinematica'
 
 // artes já enviadas nesta sessão (hash do conteúdo → endereço público)
 const enviadas = new Map()
@@ -64,7 +63,7 @@ export default function Cena() {
           supabase.from('cinematicas').select('foto,frase,extra').eq('personagem_id', m.personagem).eq('tipo', m.cena === 'dominio' ? 'dominio' : 'black_flash').maybeSingle(),
           supabase.from('personagens').select('nome').eq('id', m.personagem).maybeSingle(),
         ])
-        const { error } = await supabase.from('eventos').insert({ mesa_id: perfil.mesa_id, tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash', dados: { nome: p?.nome || '', foto: c?.foto || '', frase: c?.frase || '', distorcao: m.distorcao || 'leve', extra: c?.extra || {}, ...(m.cena === 'dominio' ? {} : { estiloPos: sortearPos(c?.extra?.estilo) }) } })
+        const { error } = await supabase.from('eventos').insert({ mesa_id: perfil.mesa_id, tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash', dados: { nome: p?.nome || '', foto: c?.foto || '', frase: c?.frase || '', distorcao: m.distorcao || 'leve', extra: c?.extra || {} } })
         responder({ tipo: 'jj-cena-disparou', ok: !error, erro: error?.message })
         // domínio: o tabuleiro transforma a zona do token (nome, vídeo de fundo, aberto/fechado)
         if (m.cena === 'dominio') {
