@@ -645,3 +645,60 @@ body.cena::before, body.cena::after { display: none; }
 .acao.gratis { border-style: dashed; }
 .ac-sub { margin: 18px 0 8px; font: 400 15px 'Dela Gothic One', sans-serif; color: var(--papel); }
 .ac-ex { margin: 12px 0 0; padding: 8px 12px; border-left: 3px solid var(--regra); background: var(--grafite); font-size: 14px; color: var(--papel-2); }
+/* Minha árvore: abas + árvores de Energia e Técnica */
+.minha-arvore iframe[hidden] { display: none; }
+.ma-abas { display: flex; gap: 6px; padding: 8px 16px; border-bottom: 1px solid var(--traco); background: var(--tinta); }
+.ma-abas button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--traco-forte); background: transparent; color: var(--cinza); font: 700 14px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
+.ma-abas button .kj { color: var(--vermelho); font-size: 16px; }
+.ma-abas button[aria-selected="true"] { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
+.ma-corpo { flex: 1; overflow: auto; padding: 16px; }
+.ae, .at { max-width: 1100px; margin: 0 auto; display: grid; gap: 14px; }
+.ae-intro { margin: 0; }
+.ae-abas { display: none; gap: 6px; }
+.ae-abas button { flex: 1; display: inline-flex; justify-content: center; align-items: center; gap: 6px; min-height: 40px; border: 1px solid var(--traco-forte); background: transparent; color: var(--cinza); font: 700 13px 'Zen Kaku Gothic New', sans-serif; cursor: pointer; }
+.ae-abas button .kj { color: var(--k); }
+.ae-abas button[aria-selected="true"] { border-color: var(--k); color: var(--papel); box-shadow: inset 0 -3px 0 var(--k); }
+.ae-ramos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ae-ramo { background: var(--grafite); border: 1px solid var(--traco); border-top: 3px solid var(--k); padding: 10px 6px 4px; }
+.ae-ramo h3 { margin: 0 8px 4px; display: grid; gap: 2px; font: 400 17px 'Dela Gothic One', sans-serif; color: var(--papel); }
+.ae-ramo h3 .kj { color: var(--k); }
+.ae-ramo h3 small { font: 500 12px 'Zen Kaku Gothic New', sans-serif; color: var(--cinza); }
+.ae-ramo svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ae-ramo line { stroke: rgba(255,255,255,.14); stroke-width: 2; }
+.ae-ramo line.on { stroke: var(--k); stroke-width: 3; }
+.ae-no { cursor: pointer; outline: none; }
+.ae-no circle { fill: #141316; stroke: rgba(255,255,255,.16); stroke-width: 2; }
+.ae-no.disp circle { stroke: var(--k); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.ae-no.on circle { fill: var(--k); stroke: #fff; stroke-width: 3; }
+.ae-no circle.anel { fill: none; stroke: var(--regra); stroke-width: 2; stroke-dasharray: 5 4; }
+.ae-no:focus-visible circle:not(.anel) { stroke: var(--regra); }
+.ae-no .nv { fill: #fff; font: 800 16px 'Shippori Mincho B1', serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; opacity: .55; }
+.ae-no.disp .nv, .ae-no.on .nv { opacity: 1; } .ae-no.on .nv { fill: #141316; }
+.ae-no .lb { fill: var(--papel-2); font: 700 11.5px 'Zen Kaku Gothic New', sans-serif; text-anchor: middle; pointer-events: none; }
+.ae-no.lock .lb { fill: var(--cinza); }
+.ae-no .cs { fill: var(--k); font: 700 11px 'Zen Kaku Gothic New', sans-serif; text-anchor: middle; pointer-events: none; }
+.ae-painel { background: var(--grafite); border: 1px solid var(--traco); padding: 14px 16px; }
+.ae-painel h3 { margin: 2px 0 6px; font: 400 20px 'Dela Gothic One', sans-serif; color: var(--papel); }
+.ae-painel p { margin: 0 0 8px; color: var(--papel-2); line-height: 1.55; }
+.ae-ramo-nm { color: var(--k, var(--regra)); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.ae-req { padding: 6px 10px; border-left: 3px solid var(--regra); background: rgba(240,180,76,.07); font-size: 14px; }
+.ae-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ae-painel .leg { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--cinza); }
+.ae-painel .leg li { display: flex; align-items: center; gap: 8px; }
+.ae-painel .leg i { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+.ae-painel .leg i.d { border: 2px dashed var(--vermelho); } .ae-painel .leg i.c { background: var(--vermelho); border: 2px solid #fff; } .ae-painel .leg i.a { border: 2px solid rgba(255,255,255,.2); }
+.at-niveis { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.at-niveis li { display: grid; grid-template-columns: 56px 1fr 1fr; gap: 8px; align-items: stretch; }
+.at-niveis li.lock { opacity: .55; }
+.at-lv { display: grid; place-items: center; font: 800 15px 'Shippori Mincho B1', serif; color: var(--vermelho); border: 1px solid var(--traco); }
+.at-op { min-height: 52px; padding: 8px 12px; border: 1px dashed var(--traco-forte); background: var(--grafite); color: var(--papel); font: 700 14px 'Zen Kaku Gothic New', sans-serif; text-align: left; cursor: pointer; }
+.at-op.q { color: var(--cinza); text-align: center; font-size: 18px; }
+.at-op.on { border: 2px solid var(--vermelho); background: rgba(229,38,47,.12); }
+.at-op.off { opacity: .4; }
+.at-op.sel { outline: 2px dashed var(--regra); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .ae-abas { display: flex; }
+  .ae-ramos { grid-template-columns: 1fr; }
+  .ae-ramo { display: none; max-width: 420px; margin: 0 auto; width: 100%; } .ae-ramo.ativo { display: block; }
+  .ma-abas { padding: 6px 10px; } .ma-abas button { flex: 1; justify-content: center; padding: 6px 8px; }
+}

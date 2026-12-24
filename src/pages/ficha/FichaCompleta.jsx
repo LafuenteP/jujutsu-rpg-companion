@@ -101,6 +101,7 @@ export default function FichaCompleta({ p, salvar, estado }) {
               : <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(`**Exemplo de uso:** forma simples gasta **1 ação e 1 EA**; você rola o atributo da técnica + d6 contra a defesa do alvo. A forma forte gasta 2 ações e 2 EA. Os detalhes vêm depois, com o mestre.`) }} />)}
           </article>
         )}
+        <ExtrasArvore d={d} />
         {habs.map((h) => (
           <article className="bloco" key={h.name}>
             <h3>{h.name}<small>{h.caminho} · Nv {h.lv}</small></h3>
@@ -316,4 +317,23 @@ function Pericias({ d, r }) {
         </ul>
       </section>
   )
+}
+
+// habilidades das árvores de Energia e da Técnica que o personagem já aprendeu
+let energiaCache = null
+function ExtrasArvore({ d }) {
+  const [en, setEn] = useState(energiaCache)
+  useEffect(() => { if (!energiaCache && d.energia && Object.keys(d.energia).length) fetch('/data/energia.json').then((r) => r.json()).then((j) => { energiaCache = j; setEn(j) }) }, [d.energia])
+  const lista = []
+  if (en && d.energia) {
+    const anda = (no, raiz, nv) => { if (d.energia[no.id]) lista.push({ k: no.id, nome: no.nome, sub: `Energia · ${raiz.nome} · Nv ${nv}`, fx: no.fx, cor: raiz.cor }); (no.filhos || []).forEach((f) => anda(f, raiz, nv + 1)) }
+    en.raizes.forEach((r) => anda(r.no, r, 1))
+  }
+  Object.entries(d.tecArvore || {}).forEach(([lv, v]) => { const op = (d.tecnica?.arvore || []).find((x) => x.lv === +lv)?.op?.[v.op]; if (op) lista.push({ k: 't' + lv, nome: op.nome, sub: `Técnica · Nv ${lv}`, fx: op.fx || '', cor: 'var(--regra)' }) })
+  return lista.map((h) => (
+    <article className="bloco" key={h.k} style={{ borderLeftColor: h.cor }}>
+      <h3>{h.nome}<small>{h.sub}</small></h3>
+      <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(h.fx) }} />
+    </article>
+  ))
 }

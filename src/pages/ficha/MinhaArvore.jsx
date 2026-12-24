@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useSessao } from '../../lib/sessao'
+import ArvoreEnergia from './ArvoreEnergia'
+import ArvoreTecnica from './ArvoreTecnica'
+
+const ABAS = [['estilos', '拳', 'Estilos'], ['energia', '呪', 'Energia'], ['tecnica', '術', 'Técnica']]
 
 export default function MinhaArvore() {
   const { id } = useParams()
@@ -13,6 +17,7 @@ export default function MinhaArvore() {
   const [erro, setErro] = useState('')
   const [estado, setEstado] = useState('')
   const frame = useRef(null)
+  const [aba, setAba] = useState('estilos')
 
   useEffect(() => {
     supabase.from('personagens').select('id,nome,dados').eq('id', id).maybeSingle().then(({ data, error }) => { if (error || !data) setErro('Ficha não encontrada.'); else setP(data) })
@@ -52,15 +57,42 @@ export default function MinhaArvore() {
     return () => removeEventListener('message', ouvir)
   }, [p?.id, estilos, perfil?.papel])
 
+  // energia e técnica: lê a ficha mais nova e muda só o que precisa
+  const salvar = async (muda) => {
+    setEstado('Salvando…')
+    const { data } = await supabase.from('personagens').select('dados').eq('id', id).single()
+    const dados = muda({ ...(data?.dados || {}) })
+    const { error } = await supabase.from('personagens').update({ dados }).eq('id', id)
+    if (error) setEstado('Não salvou. Confira a internet.'); else { setEstado('Salvo ✓'); setP((x) => ({ ...x, dados })) }
+  }
+  const mestre = perfil?.papel === 'mestre'
+  // voltou pra aba Estilos: manda os pontos atualizados (podem ter mudado na Energia ou na Técnica)
+  useEffect(() => { if (aba === 'estilos' && p && estilos) frame.current?.contentWindow?.postMessage({ tipo: 'jj-arvore-iniciar', ...montar(), mestre }, location.origin) }, [aba])
+  const energia = {
+    comprar: (no, custo) => salvar((d) => (d.pontosTreino ?? 0) < custo ? d : { ...d, energia: { ...(d.energia || {}), [no]: custo }, pontosTreino: (d.pontosTreino ?? 0) - custo }),
+    esquecer: (no) => salvar((d) => { const e = { ...(d.energia || {}) }, c = e[no] || 0; delete e[no]; return { ...d, energia: e, pontosTreino: (d.pontosTreino ?? 0) + c } }),
+  }
+  const tecnica = {
+    comprar: (lv, op) => salvar((d) => (d.pontosTreino ?? 0) < lv ? d : { ...d, tecArvore: { ...(d.tecArvore || {}), [lv]: { op, custo: lv } }, pontosTreino: (d.pontosTreino ?? 0) - lv }),
+    esquecer: (lv) => salvar((d) => { const t = { ...(d.tecArvore || {}) }, c = t[lv]?.custo || 0; delete t[lv]; return { ...d, tecArvore: t, pontosTreino: (d.pontosTreino ?? 0) + c } }),
+  }
+
   return (
-    <div className="minha-arvore">
+    <div className={'minha-arvore aba-' + aba}>
       <header className="ma-topo">
         <Link className="voltar" to={`/ficha/${id}`}>← Ficha</Link>
         <b className="nm">{p?.nome || ''}</b>
         <span className="ma-pts">Pontos de Treino <b>{p?.dados?.pontosTreino ?? 0}</b></span>
         <span className="mute pequeno" aria-live="polite">{estado}</span>
       </header>
-      {erro ? <p className="erro">{erro}</p> : <iframe ref={frame} src="/ferramentas/arvore.html?ficha" title="Árvore de habilidades do personagem" />}
+      <nav className="ma-abas" role="tablist" aria-label="Árvores">
+        {ABAS.map(([k, kj, n]) => <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}><b className="kj">{kj}</b>{n}</button>)}
+      </nav>
+      {erro ? <p className="erro">{erro}</p> : <>
+        <iframe ref={frame} src="/ferramentas/arvore.html?ficha" title="Árvore de habilidades do personagem" hidden={aba !== 'estilos'} />
+        {aba === 'energia' && p && <div className="ma-corpo"><ArvoreEnergia d={p.dados || {}} mestre={mestre} {...energia} /></div>}
+        {aba === 'tecnica' && p && <div className="ma-corpo"><ArvoreTecnica d={p.dados || {}} mestre={mestre} {...tecnica} /></div>}
+      </>}
     </div>
   )
 }
