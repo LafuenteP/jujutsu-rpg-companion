@@ -158,7 +158,7 @@ function Medidor({ rot, cor, atual, max, muda, extra }) {
   )
 }
 
-// Ferido e Caído aparecem sozinhos pelos PV; as outras condições o jogador marca
+// Ferido e Morrendo aparecem sozinhos pelos PV; as outras condições o jogador marca
 function Estado({ d, pv, salvar }) {
   const cond = d.cond || {}
   const caido = d.caido || { s: 0, f: 0 }
@@ -177,7 +177,7 @@ function Estado({ d, pv, salvar }) {
     <div className="estado">
       {(ferido || pv === 0) && (
         <p className="auto" data-glossario="" dangerouslySetInnerHTML={{ __html: pv === 0
-          ? 'Você está <b>Caído</b>. Teste de Garra a cada rodada (Normal 7).'
+          ? 'Você está <b>Morrendo</b>. Teste de Vigor + Garra a cada rodada (Normal 7): 3 sucessos estabiliza, 3 falhas morre.'
           : 'Você está <b>Ferido</b>: entra em Momento de Pressão.' }} />
       )}
       {pv === 0 && (

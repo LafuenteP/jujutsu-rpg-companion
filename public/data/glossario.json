@@ -91,12 +91,12 @@
       "txt": "Com **metade dos PV ou menos**. Conta como **Momento de Pressão**."
     },
     {
-      "nome": "Caído",
+      "nome": "Morrendo",
       "cat": "condicao",
       "formas": [
-        "caíd[oa]s?"
+        "morrendo"
       ],
-      "txt": "**0 PV.** A cada rodada, teste de **Vigor + Garra** (Normal 7). **3 sucessos** estabiliza, **3 falhas** morre. Não confundir com No chão."
+      "txt": "**0 PV.** A cada rodada, teste de **Vigor + Garra** (Normal 7). **3 sucessos** estabiliza, **3 falhas** morre."
     },
     {
       "nome": "Na Zona",
@@ -367,7 +367,7 @@
       "formas": [
         "PV"
       ],
-      "txt": "Pontos de vida. **PV = 4 + o dobro do dado de Vigor** (Vigor d6 = 16 PV). Com metade ou menos você fica **Ferido**; com 0, **Caído**."
+      "txt": "Pontos de vida. **PV = 4 + o dobro do dado de Vigor** (Vigor d6 = 16 PV). Com metade ou menos você fica **Ferido**; com 0, **Morrendo**."
     },
     {
       "nome": "EA",

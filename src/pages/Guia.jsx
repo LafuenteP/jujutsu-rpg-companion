@@ -47,7 +47,7 @@ const BASICO_TXT = `
 <li>Defender é de graça e vale contra todos os ataques: <b>Esquivar</b> (Agilidade + Reflexos) ou <b>Aparar</b> (Força + Luta ou Armas, só corpo a corpo).</li></ul></div>
 <div class="zb b"><h3><i>傷</i> Dano e vida</h3>
 <ul><li>Não se rola dano: ele sai dos dados do ataque (o maior ou o menor, + um número da arma).</li>
-<li><b>PV</b> é a sua vida. Com metade ou menos, você fica <b>Ferido</b>. Com 0, fica <b>Caído</b>.</li></ul></div>
+<li><b>PV</b> é a sua vida. Com metade ou menos, você fica <b>Ferido</b>. Com 0, fica <b>Morrendo</b>.</li></ul></div>
 <div class="zb b"><h3><i>呪</i> Energia amaldiçoada</h3>
 <ul><li><b>EA</b> é o combustível: usar a <b>técnica</b> (1 ou 2 EA), dar um <b>golpe reforçado</b> (+1d4 de dano) ou <b>Revestir</b> (−1d4 no dano que você leva).</li>
 <li><b>Vazão</b> é o máximo de EA que você gasta no seu turno.</li>

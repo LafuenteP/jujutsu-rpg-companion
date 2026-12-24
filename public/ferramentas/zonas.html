@@ -327,7 +327,7 @@ const VER=new URLSearchParams(location.search).has('ver');
 let MEUS=[]; // fichas do jogador (ids)
 if(VER)document.documentElement.classList.add('ver');
 // [nome, kanji, duração em rodadas, 'pilha' = acumula de 1 a 3 (Garra de Tigre)]
-const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血',0,'pilha'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Caído','伏'],['Na Zona','閃',2]];
+const CONDS=[['No chão','倒'],['Atordoado','眩'],['Sangrando','血',0,'pilha'],['Lento','遅'],['Cego','盲'],['Surdo','聾'],['Zonzo','暈',2],['Ferida Grave','傷'],['Ferido','痛'],['Morrendo','瀕'],['Na Zona','閃',2]];
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kj=n=>(TR.find(t=>t[1]===n)||['?'])[0];

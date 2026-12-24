@@ -82,7 +82,7 @@ function Aluno({ p, dono, npc, darPonto, abrirCine }) {
   const pronto = d.status === 'completo'
   const pv = d.pvAtual ?? d.pv ?? 0, ea = d.eaAtual ?? d.ea ?? 0
   const conds = Object.entries(d.cond || {}).map(([c, v]) => (c === 'Sangrando' && v !== true ? `${c} ${v}` : c))
-  if (pv === 0 && pronto) conds.unshift('Caído'); else if (pronto && pv <= (d.pv || 0) / 2) conds.unshift('Ferido')
+  if (pv === 0 && pronto) conds.unshift('Morrendo'); else if (pronto && pv <= (d.pv || 0) / 2) conds.unshift('Ferido')
   return (
     <article className="aluno">
       <div className="foto-mini"><span className="mi">{d.retrato ? <img src={d.retrato} alt="" style={estiloRetrato(d.retratoAjuste)} /> : <b className="kj">{d.tecnica?.kj || '呪'}</b>}</span></div>
