@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useSessao } from '../../lib/sessao'
-import ArvoreEnergia from './ArvoreEnergia'
 import ArvoreTecnica from './ArvoreTecnica'
 
 const ABAS = [['estilos', '拳', 'Estilos'], ['energia', '呪', 'Energia'], ['tecnica', '術', 'Técnica']]
@@ -17,6 +16,7 @@ export default function MinhaArvore() {
   const [erro, setErro] = useState('')
   const [estado, setEstado] = useState('')
   const frame = useRef(null)
+  const frameEn = useRef(null)
   const [aba, setAba] = useState('estilos')
 
   useEffect(() => {
@@ -68,10 +68,18 @@ export default function MinhaArvore() {
   const mestre = perfil?.papel === 'mestre'
   // voltou pra aba Estilos: manda os pontos atualizados (podem ter mudado na Energia ou na Técnica)
   useEffect(() => { if (aba === 'estilos' && p && estilos) frame.current?.contentWindow?.postMessage({ tipo: 'jj-arvore-iniciar', ...montar(), mestre }, location.origin) }, [aba])
-  const energia = {
-    comprar: (no, custo) => salvar((d) => (d.pontosTreino ?? 0) < custo ? d : { ...d, energia: { ...(d.energia || {}), [no]: custo }, pontosTreino: (d.pontosTreino ?? 0) - custo }),
-    esquecer: (no) => salvar((d) => { const e = { ...(d.energia || {}) }, c = e[no] || 0; delete e[no]; return { ...d, energia: e, pontosTreino: (d.pontosTreino ?? 0) + c } }),
-  }
+  // energia: a constelação energia.html?ficha (mesmo visual dos estilos) conversa por mensagem
+  const enviarEnergia = () => p && frameEn.current?.contentWindow?.postMessage({ tipo: 'jj-energia-iniciar', pts: p.dados?.pontosTreino ?? 0, tem: p.dados?.energia || {}, mestre }, location.origin)
+  useEffect(() => {
+    const ouvir = (e) => {
+      if (e.origin !== location.origin) return
+      if (e.data?.tipo === 'jj-energia-pronta') enviarEnergia()
+      if (e.data?.tipo === 'jj-energia') { const { tem, pts } = e.data; salvar((d) => ({ ...d, energia: tem, pontosTreino: pts })) }
+    }
+    addEventListener('message', ouvir)
+    return () => removeEventListener('message', ouvir)
+  })
+  useEffect(() => { if (aba === 'energia') enviarEnergia() }, [aba, p?.id])
   const tecnica = {
     comprar: (lv, op) => salvar((d) => (d.pontosTreino ?? 0) < lv ? d : { ...d, tecArvore: { ...(d.tecArvore || {}), [lv]: { op, custo: lv } }, pontosTreino: (d.pontosTreino ?? 0) - lv }),
     esquecer: (lv) => salvar((d) => { const t = { ...(d.tecArvore || {}) }, c = t[lv]?.custo || 0; delete t[lv]; return { ...d, tecArvore: t, pontosTreino: (d.pontosTreino ?? 0) + c } }),
@@ -90,7 +98,7 @@ export default function MinhaArvore() {
       </nav>
       {erro ? <p className="erro">{erro}</p> : <>
         <iframe ref={frame} src="/ferramentas/arvore.html?ficha" title="Árvore de habilidades do personagem" hidden={aba !== 'estilos'} />
-        {aba === 'energia' && p && <div className="ma-corpo"><ArvoreEnergia d={p.dados || {}} mestre={mestre} {...energia} /></div>}
+        <iframe ref={frameEn} src="/ferramentas/energia.html?ficha" title="Árvore de Energia Amaldiçoada do personagem" hidden={aba !== 'energia'} />
         {aba === 'tecnica' && p && <div className="ma-corpo"><ArvoreTecnica d={p.dados || {}} mestre={mestre} {...tecnica} /></div>}
       </>}
     </div>
