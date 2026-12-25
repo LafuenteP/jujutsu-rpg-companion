@@ -447,11 +447,11 @@ function clicar(e){
   if(hb||es){zoomEm(+(hb||es).dataset.i);return}
   sair();
 }
-addEventListener('click',e=>{if(e.target.closest('.ui'))return;clicar(e)});
+addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('.ui'))return;clicar(e)}); // alvo fora da página = o painel acabou de redesenhar: não é clique no céu
 $('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clicar(e)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('voltar').addEventListener('click',sair);
-$('hab').addEventListener('click',e=>{const cm=e.target.closest('[data-cam]');if(cm){S.sel=[S.zoom,+cm.dataset.cam,1];tudo();return}const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
+$('hab').addEventListener('click',e=>{const cm=e.target.closest('[data-cam]');if(cm){e.stopPropagation();S.sel=[S.zoom,+cm.dataset.cam,1];tudo();return}const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
   if(b.dataset.a==='apr'&&pode(i,p,l)){const c=custo(i,p,l);S.learn[k]=c;S.pts-=c}
   if(b.dataset.a==='esq'&&has(i,p,l)){ // esquece este e os de cima do mesmo caminho, devolvendo os pontos
     for(let m=l;m<=5;m++){const kk=`${i}|${p}|${m}`;if(S.learn[kk]&&!S.fixos[kk]){S.pts+=+S.learn[kk]||m;delete S.learn[kk]}}}
