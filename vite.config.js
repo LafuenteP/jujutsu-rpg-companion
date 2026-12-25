@@ -1,3 +1,8 @@
+/**
+ * Configuração do Vite: React e PWA (o app funciona sem internet com a última versão vista).
+ * As ferramentas em HTML, os GIFs e as cinematics ficam fora do precache e usam cache em tempo de
+ * execução, para sempre pegar a versão mais nova quando há internet.
+ */
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -27,7 +32,7 @@ export default defineConfig({
       workbox: {
         // páginas, scripts e dados ficam salvos pra funcionar sem internet
         globPatterns: ['**/*.{js,css,html,json,png,svg}'],
-        // gifs.json muda sempre: não fica preso no cache
+        // gifs.json, cinematicas e ferramentas mudam sempre: não ficam presos no precache
         globIgnores: ['gifs/**', 'cinematicas/**', 'ferramentas/**'],
         navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
         runtimeCaching: [

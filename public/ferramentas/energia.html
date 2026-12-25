@@ -754,6 +754,13 @@
       <div class="video" id="video"></div>
     </aside>
     <script>
+      /**
+       * Árvore de Energia Amaldiçoada: o 呪 no centro e 3 ramos (Revestir, Reforçar, Moldar); cada nó
+       * tem 2 filhos, altura 3. Mesmo visual e mesma câmera da árvore de estilos.
+       *
+       * Dados em /data/energia.json. No modo `?ficha` conversa com o app por postMessage
+       * ('jj-energia-iniciar' entra, 'jj-energia' sai com as compras e os pontos).
+       */
       ;(() => {
         const $ = (id) => document.getElementById(id)
         const esc = (s) =>
@@ -779,6 +786,7 @@
               sel: null,
             })
           } catch (e) {}
+        /** Guarda as compras: manda para o app (modo ficha) ou para o localStorage (teste). */
         const salvar = () => {
           if (FICHA) {
             parent.postMessage({ tipo: 'jj-energia', tem: S.tem, pts: S.pts }, location.origin)
@@ -822,6 +830,7 @@
         const livre = (n) => !n.pai || has(n.pai)
         const pts = (n) => `${n} ${n > 1 ? 'pontos' : 'ponto'}`
         const pode = (n) => !has(n.id) && livre(n) && S.pts >= n.nivel && (!n.requer || S.mestre || !FICHA)
+        /** Achata os ramos de energia.json numa lista de nós com nível, pai e posição no mundo. */
         function montar(d) {
           RZ = d.raizes
           NOS = {}
@@ -837,6 +846,7 @@
         }
 
         /* ---------- desenho ---------- */
+        /** Redesenha o SVG do mundo (anéis, ramos, nós e emblema central). */
         function desenhar() {
           let h = ''
           const gg = giro(),
@@ -922,6 +932,7 @@
             s = Math.sin(rad(g))
           return [x * c - y * s, x * s + y * c]
         }
+        /** Enquadra a visão geral ou o ramo aberto e anima a câmera até lá. */
         function camera() {
           const W = innerWidth,
             H = innerHeight,
@@ -993,6 +1004,7 @@
         })
 
         /* ---------- painel ---------- */
+        /** Atualiza o painel lateral com a legenda ou o nó selecionado. */
         function painel() {
           if (S.zoom === null) return
           const r = S.zoom,
@@ -1058,6 +1070,7 @@
             v = vizinho(id)
           return [o.x + v[0], o.y + v[1]]
         }
+        /** Um quadro da onda do mouse: empurra os nós perto do cursor e os traz de volta com mola. */
         function passo(ts) {
           const dt = Math.min(3, (ts - (prevT || ts)) / 16.67) || 1
           prevT = ts

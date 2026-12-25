@@ -1,7 +1,18 @@
-// Distorção do Black Flash: puxa a tela pro centro.
-// - leve: só transform (encolhe, gira e entorta a página como um bloco). Roda em qualquer celular.
-// - de verdade: filtro SVG que deforma os pixels (rampa = puxa pro centro, ruído = ondula). Pesado: só PC/telão.
-// Uso: const desfaz = jjDistorcer(elemento, duracaoMs, { real: true })
+/**
+ * Efeitos de tela das cinematics: `window.jjDistorcer` (Black Flash) e `window.jjOndular` (Expansão de
+ * Domínio). Cada um tem dois modos:
+ *
+ * - leve: só `transform`, a página se mexe como um bloco. Roda em qualquer celular.
+ * - de verdade (`{ real: true }`): filtro SVG que deforma os pixels. Pesado: só PC e telão.
+ *
+ * Os dois respeitam a chave de animações do site e devolvem uma função que desfaz o efeito.
+ */
+
+/**
+ * Distorção do Black Flash: puxa a tela para o centro (rampa) e faz ondular (ruído).
+ *
+ * @example const desfaz = jjDistorcer(elemento, 1100, { real: true })
+ */
 ;(function () {
   let rampa = null
   const fazRampa = () => {
@@ -80,10 +91,12 @@
   }
 })()
 
-// Ondas da gota (Expansão de Domínio): a tela tremula em anéis que saem do centro, como água.
-// - leve: só transform (a página pulsa e balança de leve). Roda em qualquer celular.
-// - de verdade: filtro SVG com um mapa de anéis que cresce do centro (deforma os pixels). Só PC/telão.
-// Uso: const desfaz = jjOndular(elemento, duracaoMs, { real: true })
+/**
+ * Ondas da gota (Expansão de Domínio): a tela tremula em anéis que saem do centro, como água.
+ * No modo de verdade, um mapa de anéis cresce do centro e deforma os pixels.
+ *
+ * @example const desfaz = jjOndular(elemento, 1900, { real: true })
+ */
 ;(function () {
   let mapa = null
   const fazMapa = () => {

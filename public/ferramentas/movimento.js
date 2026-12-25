@@ -1,6 +1,12 @@
-// Animações do site. Antes a gente seguia o "reduzir movimento" do sistema (Windows: Efeitos de animação),
-// mas muito PC vem com isso desligado sem a pessoa saber, e o site ficava parado (sem GIFs, sem cinematics).
-// Agora só reduz se a pessoa escolher no site: localStorage 'jj-animacoes' = 'reduzidas'.
+/**
+ * Preferência de animação para as ferramentas em HTML (carregar no `<head>`).
+ *
+ * O site não segue o "reduzir movimento" do sistema: muito PC com Windows vem com "Efeitos de
+ * animação" desligado sem a pessoa saber, e tudo ficava parado. A redução só vale quando a pessoa
+ * escolhe no site (`localStorage['jj-animacoes'] = 'reduzidas'`).
+ *
+ * Expõe `window.jjCalmo()` e mantém a classe `calmo` no `<html>` (usada no CSS: `html.calmo ...`).
+ */
 ;(function () {
   var calmo = function () {
     try {

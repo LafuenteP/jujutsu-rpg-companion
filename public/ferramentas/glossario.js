@@ -1,9 +1,14 @@
-/* Glossário. Dois modos:
-   1) Texto: dentro de [data-glossario], cada termo vira uma palavra colorida.
-   2) Rótulo pronto: qualquer elemento com data-termo="Nome" ganha a explicação sem mudar o visual.
-   Glossário: deixa colorido todo termo de regra (condição, zona, regra) dentro de
-   elementos com o atributo data-glossario. Mouse em cima, foco ou toque mostram a explicação.
-   Os termos vêm de /data/glossario.json. Conteúdo que muda (painéis) é marcado de novo sozinho. */
+/**
+ * Glossário das regras (fonte única: `/data/glossario.json`).
+ *
+ * Dois modos:
+ * 1. Texto: dentro de um elemento com `data-glossario`, cada termo de regra (condição, zona, regra)
+ *    vira uma palavra colorida.
+ * 2. Rótulo pronto: um elemento com `data-termo="Nome"` ganha a explicação sem mudar o visual.
+ *
+ * Mouse em cima, foco ou toque mostram a explicação num balão. Conteúdo que muda depois (telas do app,
+ * painéis) é marcado de novo sozinho.
+ */
 ;(() => {
   const COR = { condicao: '#ff6b7a', zona: '#4fd6a0', regra: '#f0b44c' }
   const ROTULO = { condicao: 'Condição', zona: 'Zona', regra: 'Regra' }

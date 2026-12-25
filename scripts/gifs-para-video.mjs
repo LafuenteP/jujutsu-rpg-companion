@@ -1,7 +1,14 @@
-// Converte os GIFs de public/gifs em MP4 leves para o fundo da Árvore.
-// Os efeitos (preto e branco, contraste, vinheta, transparência) já saem prontos no vídeo,
-// então o navegador não precisa recalcular nada a cada quadro.
-// Roda sozinho antes do build (npm run build) e do dev (npm run dev).
+/**
+ * Converte os GIFs de `public/gifs` em MP4 leves (`public/gifs/_video`).
+ *
+ * Gera duas versões: o fundo apagado (preto e branco, contraste, vinheta e transparência já aplicados
+ * no vídeo, para o navegador não recalcular nada a cada quadro) e a prévia colorida pequena
+ * (`.previa.mp4`) do painel da árvore.
+ *
+ * Os GIFs são recortes do anime e não ficam no repositório (o `.gitignore` bloqueia): o mestre roda o
+ * script localmente e sobe as prévias para o bucket `midia/gifs/` pela Mesa. Sem GIFs na pasta, o script
+ * não faz nada. Roda sozinho antes do `npm run build` e do `npm run dev`.
+ */
 import { readdirSync, statSync, mkdirSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { join, parse } from 'node:path'

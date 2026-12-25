@@ -756,6 +756,13 @@
     </section>
 
     <script>
+      /**
+       * Roleta de Técnica Inata: escolhe a origem, gira até 4 vezes num cilindro 3D de cartas e fica com
+       * uma técnica; depois a lojinha distribui os atributos (orçamento menor para técnicas mais raras).
+       *
+       * Sozinha, guarda tudo no localStorage. Dentro da criação de personagem (modo criação), recebe e
+       * manda o estado por postMessage, e os giros ficam salvos na ficha.
+       */
       {
         /* Raridades: peso = chance em % */
         const R = [
@@ -1375,6 +1382,7 @@
           },
         }
         const org = () => O[S.origin] || O.sem
+        /** Sorteia a raridade com os pesos da origem escolhida. */
         const pickR = () => {
           const w = org().w
           let x = Math.random() * 100
@@ -1383,6 +1391,7 @@
           }
           return 0
         }
+        /** Sorteia uma técnica da raridade; as técnicas favorecidas da origem pesam ×5. */
         const pickT = (r) => {
           const f = org().f,
             ws = T[r].map((d) => (f.includes(d[0]) ? 5 : 1))
@@ -1438,6 +1447,7 @@
 
         /* cilindro: cada card fica num ângulo da parede interna; o do centro fica longe, os das pontas perto e virados pra você */
         // números calculados pra imitar a referência: centro menor, pontas bem maiores e só meio viradas
+        /** Medidas do cilindro (raio, passo entre cartas e escala) para a largura atual da tela. */
         function geo() {
           const W = win.clientWidth,
             sc = W < 640 ? 0.72 : 1
@@ -1470,6 +1480,7 @@
           desenhar()
         }
 
+        /** Gira a roleta: anima o cilindro desacelerando até a carta sorteada e registra o giro. */
         function spin() {
           if (spinning || S.hist.length >= TOTAL) return
           spinning = true
@@ -1526,6 +1537,7 @@
           const rel = setTimeout(done, dur + 400)
         }
 
+        /** Mostra o resultado de um giro no cartão grande. */
         function show(e, anim) {
           if (!e) {
             res.className = 'res empty'
@@ -1577,6 +1589,7 @@
           S.locked = true
           S.attr = AT.map((_, i) => base(i))
         }
+        /** Desenha a lojinha de atributos com o orçamento da técnica escolhida. */
         function shop() {
           const sh = $('shop')
           sh.hidden = !S.locked
@@ -1663,6 +1676,7 @@
           e.currentTarget.textContent = 'Som: ' + (snd ? 'ligado' : 'desligado')
         })
 
+        /** Desenha os cartões de origem, o detalhe da escolhida e as chances por raridade. */
         function origins() {
           const used = S.hist.length > 0 || spinning
           const raras = (w) => w[2] + w[3] + w[4]
@@ -1713,6 +1727,7 @@
 
         /* modo criação: a roleta roda dentro do assistente de criação e manda o estado pra ficha (giros ficam salvos lá) */
         const CRIACAO = new URLSearchParams(location.search).has('criacao')
+        /** Resumo do resultado (origem, técnica e atributos) que vai para a ficha no modo criação. */
         function resumo() {
           const e = cur(),
             o = O[S.origin]

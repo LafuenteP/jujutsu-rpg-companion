@@ -891,6 +891,15 @@
     </aside>
 
     <script>
+      /**
+       * Árvore de Estilos de Luta: 9 estilos em constelação em volta do 呪, cada um com 3 caminhos de
+       * 5 níveis (dados de /data/styles.json, GIFs de /gifs/gifs.json).
+       *
+       * Modos: sozinha (teste, pontos no localStorage) ou `?ficha`, dentro da Minha árvore do app, que
+       * conversa por postMessage ('jj-arvore-iniciar' entra, 'jj-arvore' sai com as compras).
+       * O mundo é desenhado uma vez em SVG; a câmera é um transform na camada (GPU) e a "onda do mouse"
+       * só roda enquanto algo se mexe.
+       */
       ;(() => {
         const $ = (id) => document.getElementById(id)
         const esc = (s) =>
@@ -920,6 +929,7 @@
               sel: null,
             })
           } catch (e) {}
+        /** Guarda as compras: manda para o app (modo ficha) ou para o localStorage (teste). */
         const salvar = () => {
           if (FICHA) {
             parent.postMessage({ tipo: 'jj-arvore', learn: S.learn, pts: S.pts }, location.origin)
@@ -938,11 +948,13 @@
         const rad = (g) => (g * Math.PI) / 180
         const ang = (i) => -90 + i * ABRE
         const hub = (i) => [Math.cos(rad(ang(i))) * R_HUB, Math.sin(rad(ang(i))) * R_HUB]
+        /** Posição no mundo do nível `l` do caminho `p` do estilo `i`. */
         const pos = (i, p, l) => {
           const a = ang(i) + (p - 1) * (16 - l * 0.8),
             r = R0 + l * PASSO
           return [Math.cos(rad(a)) * r, Math.sin(rad(a)) * r]
         }
+        /** Quebra um nome comprido em duas linhas (tspans) perto do meio. */
         const quebra = (t, x) => {
           t = esc(t)
           if (t.length <= 13) return t
@@ -963,6 +975,7 @@
         const has = (i, p, l) => !!S.learn[`${i}|${p}|${l}`]
         // custo = nível do nó; o nível 1 de um estilo que o personagem ainda não tem custa 3 (segundo estilo)
         const temEstilo = (i) => Object.keys(S.learn).some((k) => k.startsWith(i + '|'))
+        /** Custo em Pontos de Treino: o nível do nó; o nível 1 de um segundo estilo custa 3. */
         const custo = (i, p, l) => (l === 1 && !temEstilo(i) && Object.keys(S.learn).length ? 3 : l)
         const pts = (n) => `${n} ${n > 1 ? 'pontos' : 'ponto'}`
         const pode = (i, p, l) =>
@@ -977,6 +990,7 @@
           }
           return `<text class="lb" x="${x}" y="${y + r + 18}"${giroTxt}>${quebra(nome, x)}</text>`
         }
+        /** Redesenha o SVG do mundo inteiro (anéis, estilos, caminhos, nós e emblema central). */
         function desenhar() {
           let h = ''
           const gg = giro(),
@@ -1068,6 +1082,7 @@
             s = Math.sin(rad(g))
           return [x * c - y * s, x * s + y * c]
         }
+        /** Enquadra a visão geral ou o estilo aberto e anima a câmera até lá. */
         function camera() {
           const W = innerWidth,
             H = innerHeight,
@@ -1145,6 +1160,7 @@
           return (n && g[n.name]) || g.estilo || null
         }
         let videoAtual
+        /** Atualiza o painel lateral: guia dos caminhos (raiz do estilo) ou a habilidade selecionada. */
         function painel() {
           if (S.zoom === null) return
           const i = S.zoom,
@@ -1248,6 +1264,7 @@
             v = vizinho(id)
           return [o.x + v[0], o.y + v[1]]
         }
+        /** Um quadro da onda do mouse: empurra os nós perto do cursor e os traz de volta com mola. */
         function passo(ts) {
           const dt = Math.min(3, (ts - (prevT || ts)) / 16.67) || 1
           prevT = ts
