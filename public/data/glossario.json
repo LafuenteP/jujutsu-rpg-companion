@@ -420,6 +420,14 @@
         "ferramentas? amaldiçoadas?"
       ],
       "txt": "Arma já imbuída de energia: **fere maldições sem gastar EA** e soma o golpe reforçado normalmente."
+    },
+    {
+      "nome": "Raiva",
+      "cat": "regra",
+      "formas": [
+        "raiva"
+      ],
+      "txt": "Do **Pugilista** (Troca Franca): cada golpe que te acerta dá **1 Raiva**, até 5. Descarregue num soco: **+1 de dano por Raiva**, e é o último soco do turno. **Acaba:** no fim da cena."
     }
   ]
 }
