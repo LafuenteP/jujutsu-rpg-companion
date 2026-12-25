@@ -61,6 +61,11 @@
       "lv": 4,
       "name": "Contragolpe",
       "fx": "o soco de graça da **Isca** ganha **+1d4 de dano** e deixa o alvo **Zonzo por 1 rodada**."
+     },
+     {
+      "lv": 5,
+      "name": "Olho Frio",
+      "fx": "enquanto ninguém te acertou desde o seu último turno, seu **Valor de Isca sobe +2**."
      }
     ]
    },
