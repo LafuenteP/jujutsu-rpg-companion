@@ -92,7 +92,7 @@
      {
       "lv": 5,
       "name": "Liver Blow",
-      "fx": "**2 ações**, **uma vez por cena**: um soco no fígado. Se acertar, o dano soma **os dois dados** (dado maior + dado menor) e **conta na sequência do Dempsey Roll**. O alvo fica **sem fôlego** até o fim do próximo turno dele: **Lento**, **perde 1 ação** e tem **desvantagem em todos os ataques**."
+      "fx": "**2 ações**, **uma vez por turno**: um soco no fígado. Se acertar, o dano soma **os dois dados** (dado maior + dado menor) e **conta na sequência do Dempsey Roll**. O alvo fica **sem fôlego** até o fim do próximo turno dele: **Lento**, **perde 1 ação** e tem **desvantagem em todos os ataques**."
      }
     ]
    }
