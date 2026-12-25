@@ -90,6 +90,11 @@
       "fx": "numa zona com **Paredes** ou **Borda alta**, seus socos que acertam somam **+1d4 de dano**: você prensa o alvo contra a parede, sem precisar empurrar."
      },
      {
+      "lv": 4,
+      "name": "Gazela Punch",
+      "fx": "**uma vez por turno**, **1 ação**: você salta até uma **zona vizinha** e já dá um soco, que normalmente custaria 2 ações. Se o alvo for o mesmo da sua sequência, o **Dempsey Roll não quebra**."
+     },
+     {
       "lv": 5,
       "name": "Liver Blow",
       "fx": "**2 ações**, **uma vez por turno**: um soco no fígado. Se acertar, o dano soma **os dois dados** (dado maior + dado menor) e **conta na sequência do Dempsey Roll**. O alvo fica **sem fôlego** até o fim do próximo turno dele: **Lento**, **perde 1 ação** e tem **desvantagem em todos os ataques**."
