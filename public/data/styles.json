@@ -65,7 +65,7 @@
      {
       "lv": 5,
       "name": "Olho Frio",
-      "fx": "enquanto ninguém te acertou desde o seu último turno, seu **Counter ganha +2**."
+      "fx": "enquanto ninguém te acertou desde o seu último turno, sua **defesa no Counter** (a rolagem de Esquiva) ganha **+2**."
      }
     ]
    },
