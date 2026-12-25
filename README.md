@@ -23,12 +23,20 @@ npm run dev
 
 Vercel, importando este repositório (preset **Vite**). Cada push na `main` atualiza o site.
 
+## ⚖️ Direitos autorais
+
+Projeto de fã, sem fins lucrativos e sem ligação com Gege Akutami, Shueisha ou MAPPA. *Jujutsu Kaisen* e seus personagens pertencem aos seus donos.
+
+**Os GIFs das habilidades e os vídeos do Black Flash foram retirados deste repositório**, inclusive do histórico de commits, porque são recortes de anime e não são nossos. No site da nossa mesa, eles são carregados de um armazenamento à parte (Supabase Storage), só pro nosso grupo. Quem clonar este repositório vai ver as árvores sem esses vídeos, com o kanji do estilo no lugar.
+
+O que é nosso: regras, árvores de habilidades, textos, código e visual. A arte dos personagens e a cinematic da Expansão de Domínio (arte, voz e som) também são próprias.
+
 ## GIFs da Árvore
 
-1. Coloque o GIF em `public/gifs/` (ex.: `dempsey.gif`).
+1. O GIF fica fora do repo (no vault do mestre). Ele é convertido em MP4 leve (`npm run gifs` usa o filtro de `scripts/gifs-para-video.mjs`) e o `.previa.mp4` vai pro bucket `midia` do Supabase Storage, na pasta `gifs/`.
 2. Em `public/gifs/gifs.json`, escreva o nome do arquivo:
    - no nome de uma habilidade: aparece no quadradinho do painel quando ela é selecionada;
    - em `"estilo"`: aparece quando o estilo está aberto e a habilidade não tem GIF próprio.
-3. Commit + push. Campo vazio = sem vídeo (aparece o kanji do estilo).
+3. Campo vazio = sem vídeo (aparece o kanji do estilo).
 
-O build converte cada GIF em MP4 leve (`public/gifs/_video/`, gerado sozinho, fora do git): uma versão colorida pequena pro painel. Um GIF de 25 MB vira ~200 KB. Pra converter na sua máquina: `npm run gifs`.
+O `.gitignore` bloqueia `public/gifs/*.gif` e vídeos em `public/cinematicas/`, pra nenhum recorte voltar pro repo por engano.
