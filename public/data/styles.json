@@ -83,6 +83,11 @@
       "lv": 2,
       "name": "Dempsey Roll",
       "fx": "Passiva. cada soco **seguido** que acerta o mesmo alvo soma **+1 de dano acumulativo** (2º soco +1, 3º +2, 4º +3...), **sem limite**. A sequência continua entre turnos e **zera** se você errar, trocar de alvo ou a cena acabar."
+     },
+     {
+      "lv": 3,
+      "name": "Contra as Cordas",
+      "fx": "numa zona com **Paredes** ou **Borda alta**, seus socos que acertam somam **+1d4 de dano**: você prensa o alvo contra a parede, sem precisar empurrar."
      }
     ]
    }
