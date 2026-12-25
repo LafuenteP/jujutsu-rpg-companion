@@ -10,3 +10,6 @@ public/gifs/_video
 public/gifs/*.gif
 public/cinematicas/*.mp4
 public/cinematicas/*.webm
+
+# instruções do assistente: ficam no vault (Claude/CLAUDE.md), fora do repo
+CLAUDE.md
