@@ -1,57 +1,40 @@
-// Árvore da técnica inata: 5 níveis, 2 opções por nível (molde). O mestre escreve os níveis 1 e 2 quando a
-// técnica cai e o resto conforme a campanha (dados.tecnica.arvore = [{ lv, op: [{nome, fx}, {nome, fx}] }]).
-// Até lá aparece "?". Compra: uma opção por nível, em ordem; custo = nível.
-import { useState } from 'react'
-import { md } from '../../data/regras'
+// Aba Técnica da Minha árvore: Maestria (1 a 5). A técnica é usada de forma livre, montando golpes com peças
+// (ver Golpes.jsx). A Maestria define quantas peças cabem num golpe e o dado da técnica. Regras: Sistema/Técnica Livre.md
+import { dadoDaTecnica, maestriaDe } from './Golpes'
+
+const NIVEIS = [
+  { lv: 1, txt: 'Golpes simples: só o efeito.' },
+  { lv: 2, txt: 'Um detalhe a mais: longe, vários, dura, mais forte...' },
+  { lv: 3, txt: 'Golpes fortes (3 peças = 2 ações). Requisito da Expansão de Domínio.' },
+  { lv: 4, txt: 'Combinações: dois efeitos com alcance ou duração.' },
+  { lv: 5, txt: 'Assinatura: o máximo que sua técnica alcança.' },
+]
 
 export default function ArvoreTecnica({ d, mestre, comprar, esquecer }) {
-  const [sel, setSel] = useState(null)
-  const arv = d.tecnica?.arvore || []
-  const tem = d.tecArvore || {}, saldo = d.pontosTreino ?? 0
-  const nivel = (lv) => arv.find((x) => x.lv === lv)
-  const escolhido = (lv) => tem[lv]?.op
-  const livre = (lv) => lv === 1 || escolhido(lv - 1) != null
   if (d.tecnica?.nome === 'Restrição Celestial') return <p className="mute">Restrição Celestial não tem técnica inata: a sua força vem do corpo.</p>
-  const opSel = sel && nivel(sel.lv)?.op?.[sel.i]
+  const m = maestriaDe(d), saldo = d.pontosTreino ?? 0
   return (
-    <div className="at">
-      <p className="mute">A árvore de <b>{d.tecnica?.nome || 'sua técnica'}</b>: 5 níveis, 2 opções em cada (você escolhe uma por nível, em ordem). Custa o <b>nível</b> em Pontos de Treino. O mestre escreve os níveis conforme a campanha avança; o que ainda não foi escrito aparece como <b>?</b>.</p>
-      <ol className="at-niveis">
-        {[1, 2, 3, 4, 5].map((lv) => {
-          const n = nivel(lv)
+    <div className="mae">
+      <p className="mute">Você usa <b>{d.tecnica?.nome || 'sua técnica'}</b> do jeito que imaginar, montando golpes com peças na ficha (<b>✦ Montar golpe</b>). A <b>Maestria</b> diz quantas peças cabem num golpe. Subir de nível custa o <b>nível</b> em Pontos de Treino.</p>
+      <ol className="mae-niveis">
+        {NIVEIS.map(({ lv, txt }) => {
+          const on = lv <= m, prox = lv === m + 1
           return (
-            <li key={lv} className={livre(lv) ? '' : 'lock'}>
-              <span className="at-lv">Nv {lv}</span>
-              {[0, 1].map((i) => {
-                const op = n?.op?.[i], on = escolhido(lv) === i, outra = escolhido(lv) != null && !on
-                return (
-                  <button key={i} className={'at-op' + (on ? ' on' : '') + (outra ? ' off' : '') + (!op ? ' q' : '') + (sel?.lv === lv && sel?.i === i ? ' sel' : '')} onClick={() => setSel({ lv, i })}>
-                    {op ? op.nome : '?'}
-                  </button>
-                )
-              })}
+            <li key={lv} className={on ? 'on' : prox ? 'prox' : 'lock'}>
+              <span className="mae-lv">{lv}</span>
+              <div className="mae-tx">
+                <b>Maestria {lv}</b>
+                <span>Até <b>{lv}</b> {lv > 1 ? 'peças' : 'peça'} por golpe · dado da técnica <b>{dadoDaTecnica(lv)}</b></span>
+                <small>{txt}</small>
+              </div>
+              {on && <span className="mae-ok">{lv === 1 ? 'Inicial' : 'Aprendida ✓'}</span>}
+              {prox && <button className="btn pri" disabled={saldo < lv} onClick={() => comprar(lv)}>Subir ({lv} pontos)</button>}
+              {on && lv === m && lv > 1 && mestre && <button className="btn mini" onClick={esquecer}>Desfazer</button>}
             </li>
           )
         })}
       </ol>
-      {sel && (
-        <aside className="ae-painel" aria-live="polite">
-          {!opSel ? <><h3>Nível {sel.lv}</h3><p className="mute">O mestre ainda não escreveu este nível. Ele aparece conforme a campanha avança.</p></> : (
-            <>
-              <small className="ae-ramo-nm">Nível {sel.lv} · opção {sel.i ? 'B' : 'A'}</small>
-              <h3>{opSel.nome}</h3>
-              <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(opSel.fx || '') }} />
-              <div className="ae-acoes">
-                {escolhido(sel.lv) === sel.i
-                  ? <>{<button className="btn" disabled>Aprendida ✓</button>}{mestre && escolhido(sel.lv + 1) == null && <button className="btn" onClick={() => esquecer(sel.lv)}>Esquecer</button>}</>
-                  : escolhido(sel.lv) != null ? <button className="btn" disabled>Você escolheu a outra opção</button>
-                    : !livre(sel.lv) ? <button className="btn" disabled>Exige o nível anterior</button>
-                      : <button className="btn pri" disabled={saldo < sel.lv} onClick={() => comprar(sel.lv, sel.i)}>Aprender ({sel.lv} {sel.lv > 1 ? 'pontos' : 'ponto'})</button>}
-              </div>
-            </>
-          )}
-        </aside>
-      )}
+      {saldo < m + 1 && m < 5 && <p className="mute pequeno">Faltam pontos pra Maestria {m + 1}: você tem {saldo}.</p>}
     </div>
   )
 }

@@ -768,3 +768,73 @@ html.calmo .fase-cutin .cine-raiosv { animation: none; opacity: .7; }
 .env-alvo { display: block; margin-top: 12px; padding: 22px; border: 2px dashed var(--traco); color: var(--papel-2); text-align: center; cursor: pointer; }
 .env-alvo.sobre, .env-alvo:hover { border-color: var(--vermelho); }
 .env-log { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--cinza); }
+/* ===== Técnica livre: golpes e construtor (peças de quebra-cabeça) ===== */
+.golpes { margin-top: 12px; display: grid; gap: 8px; }
+.golpes-cab { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; font-size: 13px; }
+.golpes-cab b { color: var(--papel); }
+.grau-sel select { margin-left: 6px; background: var(--grafite-2); color: var(--papel); border: 1px solid var(--traco-forte); padding: 3px 6px; font: inherit; }
+.golpe-item { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 9px 12px; background: var(--grafite-2); border-left: 4px solid var(--cor, var(--vermelho)); clip-path: polygon(0 0, 100% 3%, 99% 100%, 1% 96%); }
+.golpe-item:hover, .golpe-item:focus-visible { background: #2a282e; }
+.golpe-item b { font: 400 16px/1.2 'Dela Gothic One', sans-serif; color: var(--papel); }
+.golpe-item .gi-custo { color: var(--energia); font-weight: 700; font-size: 13px; align-self: center; }
+.golpe-item small { grid-column: 1 / -1; color: var(--cinza); font-size: 12.5px; }
+.btn.montar { justify-self: start; border-radius: 0; clip-path: polygon(0 6%, 97% 0, 100% 90%, 3% 100%); background: var(--papel); color: var(--tinta); border: 0; font-family: 'Dela Gothic One', sans-serif; font-weight: 400; letter-spacing: .03em; }
+.construtor { width: min(720px, 100%); }
+.construtor .pequeno { font-size: 13.5px; }
+.tabua { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px 0; padding: 16px 14px 16px 4px; margin: 12px 0; background: #121115; border: 1px dashed var(--traco-forte); }
+.peca { --pc: var(--vermelho); --pt: var(--sobre-vermelho); position: relative; display: grid; align-content: center; gap: 2px; min-width: 112px; min-height: 62px; padding: 8px 20px 8px 22px; margin-left: 12px; background: var(--pc); color: var(--pt); font-size: 12px; line-height: 1.25; }
+/* encaixe: furo à esquerda (cor da tábua) e dente à direita (cor da peça) */
+.peca::before { content: ''; position: absolute; left: -1px; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--fundo-tabua, #121115); }
+.peca::after { content: ''; position: absolute; right: -9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--pc); z-index: 1; }
+.peca .pn { font: 400 14px/1.1 'Dela Gothic One', sans-serif; }
+.peca small { font-size: 11.5px; opacity: .85; }
+.peca select { margin-top: 3px; background: rgba(0,0,0,.18); color: inherit; border: 1px solid rgba(0,0,0,.3); font: 700 12.5px 'Zen Kaku Gothic New', sans-serif; padding: 2px 4px; }
+.peca .tira { all: unset; cursor: pointer; position: absolute; top: 2px; right: 6px; font-size: 15px; font-weight: 700; opacity: .7; z-index: 2; }
+.peca .tira:hover { opacity: 1; }
+.peca.ef { --pc: var(--vermelho); --pt: var(--sobre-vermelho); margin-left: 4px; }
+.peca.ef::before { display: none; }
+.p-longe { --pc: var(--energia); --pt: #04161d; }
+.p-varios { --pc: var(--zona); --pt: #04170f; }
+.p-dura { --pc: var(--regra); --pt: #1d1404; }
+.p-outro { --pc: var(--cond); --pt: var(--sobre-cond); }
+.p-forte { --pc: #ff8f4a; --pt: #1f0c02; }
+.peca.vazia { --pc: transparent; min-width: 112px; border: 2px dashed var(--traco-forte); background: transparent; }
+.peca.vazia::after { background: #121115; border: 2px dashed var(--traco-forte); border-left-color: transparent; }
+.bandeja { --fundo-tabua: var(--grafite); display: flex; flex-wrap: wrap; gap: 10px 0; }
+.peca.solta { all: unset; box-sizing: border-box; position: relative; display: grid; align-content: center; gap: 2px; min-width: 112px; min-height: 56px; padding: 8px 20px 8px 22px; margin-left: 12px; background: var(--pc); color: var(--pt); font-size: 12px; line-height: 1.25; cursor: pointer; transition: transform .12s; }
+.peca.solta:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
+.peca.solta:disabled { opacity: .3; cursor: not-allowed; }
+.peca.solta::before, .bandeja .peca::before { background: var(--grafite); }
+.aviso-m { color: var(--regra); font-size: 13px; margin: 8px 0 0; }
+.conta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.conta div { display: grid; background: var(--grafite-2); padding: 8px 10px; clip-path: polygon(0 0, 100% 4%, 98% 100%, 2% 96%); }
+.conta small { color: var(--cinza); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; }
+.conta b { font: 400 20px/1.2 'Dela Gothic One', sans-serif; color: var(--papel); }
+.conta span { font-size: 12px; color: var(--cinza); }
+.como { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
+.como textarea { background: var(--tinta); color: var(--papel); border: 1px solid var(--traco-forte); padding: 8px 10px; font: 400 14px/1.45 'Zen Kaku Gothic New', sans-serif; resize: vertical; }
+.acoes-c, .nomear { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.nomear input { flex: 1; min-width: 180px; min-height: 44px; background: var(--tinta); color: var(--papel); border: 2px solid var(--vermelho); padding: 6px 12px; font: 400 16px 'Dela Gothic One', sans-serif; }
+@media (max-width: 560px) {
+  .peca, .peca.solta, .peca.vazia { min-width: 0; flex: 1 1 calc(50% - 14px); }
+  .conta { grid-template-columns: 1fr 1fr; } .conta div:last-child { grid-column: 1 / -1; }
+}
+/* aba Técnica: escada da Maestria */
+.mae { max-width: 720px; margin: 0 auto; padding: 18px 16px 30px; }
+.mae-niveis { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+.mae-niveis li { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; background: var(--grafite); clip-path: polygon(0 0, 100% 3%, 99% 100%, 1% 96%); }
+.mae-niveis li:nth-child(even) { clip-path: polygon(1% 4%, 100% 0, 100% 96%, 0 100%); }
+.mae-lv { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid var(--traco-forte); font: 800 22px/1 'Shippori Mincho B1', serif; color: var(--cinza); transform: rotate(-6deg); }
+.mae-niveis li.on .mae-lv { border-color: var(--vermelho); color: var(--vermelho); }
+.mae-niveis li.prox .mae-lv { border-style: dashed; border-color: var(--papel); color: var(--papel); }
+.mae-niveis li.lock { opacity: .45; }
+.mae-tx { display: grid; gap: 2px; }
+.mae-tx b:first-child { font: 400 17px/1.1 'Dela Gothic One', sans-serif; color: var(--papel); }
+.mae-tx span { font-size: 13.5px; color: var(--papel-2); }
+.mae-tx small { font-size: 12.5px; color: var(--cinza); }
+.mae-ok { color: var(--vermelho); font-weight: 700; font-size: 13px; }
+@media (max-width: 520px) { .mae-niveis li { grid-template-columns: 40px 1fr; } .mae-niveis li > .btn, .mae-ok { grid-column: 2; justify-self: start; } }
+/* na tábua as peças encostam: o dente de uma entra no furo da próxima */
+.tabua .peca { margin-left: 0; }
+.tabua .peca.ef { margin-left: 4px; }
+.tabua .peca.vazia { margin-left: 4px; }

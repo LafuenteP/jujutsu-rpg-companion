@@ -80,9 +80,10 @@ export default function MinhaArvore() {
     return () => removeEventListener('message', ouvir)
   })
   useEffect(() => { if (aba === 'energia') enviarEnergia() }, [aba, p?.id])
+  // Técnica: Maestria 1 a 5 (começa no 1). Subir pro nível N custa N pontos. O mestre pode descer (devolve os pontos).
   const tecnica = {
-    comprar: (lv, op) => salvar((d) => (d.pontosTreino ?? 0) < lv ? d : { ...d, tecArvore: { ...(d.tecArvore || {}), [lv]: { op, custo: lv } }, pontosTreino: (d.pontosTreino ?? 0) - lv }),
-    esquecer: (lv) => salvar((d) => { const t = { ...(d.tecArvore || {}) }, c = t[lv]?.custo || 0; delete t[lv]; return { ...d, tecArvore: t, pontosTreino: (d.pontosTreino ?? 0) + c } }),
+    comprar: (lv) => salvar((d) => { const m = Math.max(1, d.maestria || 1); return lv !== m + 1 || (d.pontosTreino ?? 0) < lv ? d : { ...d, maestria: lv, pontosTreino: (d.pontosTreino ?? 0) - lv } }),
+    esquecer: () => salvar((d) => { const m = Math.max(1, d.maestria || 1); return m <= 1 ? d : { ...d, maestria: m - 1, pontosTreino: (d.pontosTreino ?? 0) + m } }),
   }
 
   return (

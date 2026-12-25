@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
 import { AJUSTE_PADRAO, estiloRetrato } from '../../lib/retrato'
+import { useSessao } from '../../lib/sessao'
+import BlocoGolpes from './Golpes'
 
 const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
 // condições que o jogador marca na mão. Sangrando acumula de 1 a 3 (Garra de Tigre).
@@ -35,6 +37,8 @@ export default function FichaCompleta({ p, salvar, estado }) {
   const d = p.dados || {}
   const r = d.roleta?.resumo || {}
   const estilos = useEstilos()
+  const { perfil } = useSessao()
+  const mestre = perfil?.papel === 'mestre'
   const pv = d.pvAtual ?? d.pv ?? 0, ea = d.eaAtual ?? d.ea ?? 0
   const muda = (k, max) => (v) => salvar({ [k]: Math.max(0, Math.min(max, v)) })
   const mudaPV = muda('pvAtual', d.pv || 0), mudaEA = muda('eaAtual', d.ea || 0)
@@ -96,9 +100,8 @@ export default function FichaCompleta({ p, salvar, estado }) {
           <article className="bloco tecnica" style={{ '--cor': RARIDADE[d.tecnica.r ?? 0] }}>
             <h3><i className="kj">{d.tecnica.kj}</i>{d.tecnica.nome}<small>{d.tecnica.raridade}</small></h3>
             <p data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.desc) }} />
-            {d.tecnica.nome !== 'Restrição Celestial' && (d.tecnica.uso
-              ? <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.uso) }} />
-              : <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(`**Exemplo de uso:** forma simples gasta **1 ação e 1 EA**; você rola o atributo da técnica + d6 contra a defesa do alvo. A forma forte gasta 2 ações e 2 EA. Os detalhes vêm depois, com o mestre.`) }} />)}
+            {d.tecnica.uso && d.tecnica.nome !== 'Restrição Celestial' && <p className="tec-uso" data-glossario="" dangerouslySetInnerHTML={{ __html: md(d.tecnica.uso) }} />}
+            {d.tecnica.nome !== 'Restrição Celestial' && <BlocoGolpes d={d} salvar={salvar} mestre={mestre} />}
           </article>
         )}
         <ExtrasArvore d={d} />

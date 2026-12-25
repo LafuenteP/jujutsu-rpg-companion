@@ -53,6 +53,25 @@ const BASICO_TXT = `
 <li><b>Vazão</b> é o máximo de EA que você gasta no seu turno.</li>
 <li>Maldições só sentem dano de energia amaldiçoada, mas todo feiticeiro já bate com um pouco dela, de graça.</li></ul></div>`
 
+// "Usando a técnica inata": técnica livre (vault: Sistema/Técnica Livre.md)
+const TECNICA_TXT = `
+<div class="zb b"><h3><i>術</i> Use do seu jeito</h3>
+<p>Sua técnica não tem lista de poderes. Você <b>descreve o que quer fazer e como a técnica faz isso</b>, e monta o golpe na ficha (<b>✦ Montar golpe</b>).</p>
+<p class="ex">Exemplo (técnica Giz): "desenho uma linha no chão entre nós e ela vira uma parede". É Efeito: Traço de zona.</p></div>
+<div class="zb b"><h3><i>片</i> Peças</h3>
+<ul><li>Todo golpe tem um <b>Efeito</b>: dano, condição, traço de zona, mover ou suporte.</li>
+<li>Peças extras: <b>Longe</b> (fora da sua zona), <b>Vários</b> (mais alvos ou a zona inteira), <b>Dura</b> (a cena toda), <b>Outro efeito</b>, <b>Mais forte</b> (+1d4).</li>
+<li><b>Cada peça custa 1 EA.</b> Com 3 peças ou mais, é técnica forte: <b>2 ações</b>.</li></ul></div>
+<div class="zb b"><h3><i>試</i> O teste</h3>
+<ul><li>Contra alguém: atributo da técnica + dado da técnica contra a defesa dele.</li>
+<li>Sem alvo, a dificuldade vem das peças: 1–2 peças <b>7</b>, 3 peças <b>10</b>, 4 <b>13</b>, 5 <b>16</b>.</li>
+<li>Explicou bem e combina com a técnica: <b>vantagem</b>. Forçado: o mestre pode cobrar <b>+1 peça</b> ou dizer "ainda não".</li></ul></div>
+<div class="zb b"><h3><i>極</i> Maestria</h3>
+<p>Vai de <b>1 a 5</b> e é o <b>máximo de peças</b> num golpe. Também sobe o dado da técnica (d6 → d8 no 3 → d10 no 5). Compra na <b>Minha árvore › Técnica</b>: subir pro nível N custa N Pontos de Treino.</p></div>
+<div class="zb b"><h3><i>名</i> Golpes nomeados</h3>
+<ul><li>Gostou de um golpe? Salve com um nome. Ele custa <b>1 EA a menos</b> (mínimo 1) e não precisa explicar de novo.</li>
+<li>Quantos você pode ter depende do seu <b>Grau</b>: 4º grau 2 · 3º 3 · 2º 4 · Semi-1º 5 · 1º 6 · Especial 8.</li></ul></div>`
+
 // "O que dá pra fazer no seu turno": lista de ações do vault (Combate.md, seção 3)
 const ACOES = [
   ['Atacar', 1, 'Corpo a corpo (mesma zona) ou à distância (zona vizinha; uma mais longe com −2). Dá pra atacar até 3 vezes no turno, sem penalidade.'],
@@ -108,6 +127,11 @@ export default function Guia() {
         <h2 className="sec-etq"><span className="etiqueta"><i className="kj">番</i> O que dá pra fazer no seu turno</span></h2>
         <p className="mute">Você tem <b>3 ações</b> por turno. Gaste como quiser:</p>
         <div data-glossario="" dangerouslySetInnerHTML={{ __html: ACOES_TXT }} />
+      </section>
+
+      <section className="guia-zonas" id="tecnica">
+        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">術</i> Usando a técnica inata</span></h2>
+        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: TECNICA_TXT }} />
       </section>
 
       <a className="card corte guia-arvore" href="/ferramentas/arvore.html">

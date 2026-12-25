@@ -428,6 +428,32 @@
         "raiva"
       ],
       "txt": "Do **Pugilista** (Troca Franca): cada golpe que te acerta dá **1 Raiva**, até 5. Descarregue num soco: **+1 de dano por Raiva**, e é o último soco do turno. **Acaba:** no fim da cena."
+    },
+    {
+      "nome": "Maestria",
+      "cat": "regra",
+      "formas": [
+        "maestria"
+      ],
+      "txt": "Domínio da sua técnica, de **1 a 5**: o **máximo de peças** num golpe. Sobe o dado da técnica (d6 → d8 no 3 → d10 no 5). Subir pro nível N custa N Pontos de Treino."
+    },
+    {
+      "nome": "Peça",
+      "cat": "regra",
+      "formas": [
+        "peças",
+        "peça"
+      ],
+      "txt": "Parte de um golpe da técnica: **Efeito** (sempre) + Longe, Vários, Dura, Outro efeito, Mais forte. **Cada peça = 1 EA**; 3 peças ou mais = **2 ações**."
+    },
+    {
+      "nome": "Golpe nomeado",
+      "cat": "regra",
+      "formas": [
+        "golpes nomeados",
+        "golpe nomeado"
+      ],
+      "txt": "Golpe da técnica salvo com nome: custa **1 EA a menos** (mínimo 1). Limite pelo **Grau**: 4º 2 · 3º 3 · 2º 4 · Semi-1º 5 · 1º 6 · Especial 8."
     }
   ]
 }
