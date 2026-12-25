@@ -1,3 +1,4 @@
+import { MIDIA } from '../lib/midia'
 import { calmo } from '../lib/movimento'
 // Cinematics da mesa (Black Flash, Expansão de Domínio...).
 // O mestre insere um "evento" e todo mundo logado na mesa recebe ao vivo e vê a cena.
@@ -8,7 +9,7 @@ import Dominio from './Dominio'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
-// vídeos do mestre: public/cinematicas/blackflash*.mp4; o build anota quando cada um fica preto (cinematicas.json)
+// vídeos do Black Flash: no Supabase Storage (midia/cinematicas), listados em public/cinematicas/cinematicas.json
 // cutin: tempo do personagem na tela; sai: a cena some rápido, mas a música vai abaixando devagar nesse tempo
 const DUR = { flash: 1100, raios: 3200, cutin: 5500, sai: 2600 }
 
@@ -17,7 +18,7 @@ let tocarLocal = null
 export const previaCinematica = (ev) => tocarLocal?.(ev)
 
 // Pós (cut-in): faixa vermelha cortando a tela, com os raios negros (green screen do mestre, já recortado) piscando no fundo
-const RAIOS_NEGROS = '/cinematicas/raios-negros.webm'
+const RAIOS_NEGROS = MIDIA + 'cinematicas/raios-negros.webm'
 
 export default function Cinematica() {
   const { perfil } = useSessao()

@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Coloque os GIFs nesta pasta (public/gifs) e escreva o nome do arquivo aqui. 'estilo' = fundo do estilo. Nome de habilidade = fundo quando ela é selecionada. Vazio = sem GIF (aparecem os raios).",
+  "_como_usar": "Os GIFs ficam na pasta 'gifs' do vault (não no repo). O Claude converte em vídeo e sobe pro Supabase Storage (midia/gifs/<nome>.previa.mp4). Aqui só vai o nome do arquivo. 'estilo' = fundo do estilo. Vazio = sem GIF.",
   "Boxe": {
     "estilo": "",
     "Afundar a Mão": "gifSocoPesado.gif",

@@ -38,4 +38,6 @@ for (const nome of existsSync(PASTA) ? readdirSync(PASTA).filter((n) => n.endsWi
   ;(lista[tipo] ||= []).push({ src, ...info })
   console.log(`cinematica: ${nome} → ${tipo}, fica preto em ${info.preto ?? '—'}s de ${info.dur}s`)
 }
+// vídeos que já estão no Storage (src com http) continuam na lista
+for (const [tipo, itens] of Object.entries(antigo || {})) for (const it of itens) if (/^https?:/.test(it.src) && !(lista[tipo] || []).some((x) => x.src === it.src)) (lista[tipo] ||= []).push(it)
 writeFileSync(SAIDA, JSON.stringify(lista, null, 2) + '\n')

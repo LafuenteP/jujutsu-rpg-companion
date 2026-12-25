@@ -1,3 +1,4 @@
+import { MIDIA } from '../../lib/midia'
 import { calmo } from '../../lib/movimento'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ATRIBUTOS, DADOS, PERICIAS, PASSOS_PERICIA, BONUS_SEM_LINHAGEM, MAX_PERICIA_CRIACAO, ARMAS_POR_ESTILO, md } from '../../data/regras'
@@ -163,7 +164,7 @@ const useGifs = () => {
 }
 const previa = (gifs, estilo, hab) => {
   const g = gifs[estilo] || {}, f = (hab && g[hab]) || (!hab && g.estilo)
-  return f ? '/gifs/_video/' + encodeURI(f.replace(/\.gif$/i, '')) + '.previa.mp4' : null
+  return f ? MIDIA + 'gifs/' + encodeURI(f.replace(/\.gif$/i, '')) + '.previa.mp4' : null
 }
 const movimento = !calmo()
 

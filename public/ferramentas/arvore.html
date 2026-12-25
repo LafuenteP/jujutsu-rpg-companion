@@ -173,6 +173,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md=t=>{t=String(t).replace(/^(\*\*)?([a-zà-ú])/,(m,b,c)=>(b||'')+c.toUpperCase()).replace(/\. ([a-zà-ú])/g,(m,c)=>'. '+c.toUpperCase());return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
 const PC=['var(--c0)','var(--c1)','var(--c2)'];
+// vídeos das habilidades ficam no Supabase Storage (bucket 'midia'), fora do repositório
+const MIDIA='https://gmnjedwhqjapfomuwlgq.supabase.co/storage/v1/object/public/midia/';
 const motion=!(window.jjCalmo?window.jjCalmo():false);
 const NS='http://www.w3.org/2000/svg';
 
@@ -308,8 +310,8 @@ function painel(){
   if(f!==videoAtual){videoAtual=f;
     if(!f)$('video').innerHTML=`<div class="ph kj">${st.kj}</div>`;
     else{const base=encodeURI(f.replace(/\.gif$/i,''));
-      $('video').innerHTML=`<video src="/gifs/_video/${base}.previa.mp4" ${motion?'autoplay':''} muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
-      const v=$('video').querySelector('video');v.addEventListener('error',()=>{v.outerHTML=`<img src="/gifs/${encodeURI(f)}" alt="">`},{once:true});}
+      $('video').innerHTML=`<video src="${MIDIA}gifs/${base}.previa.mp4" ${motion?'autoplay':''} muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>`;
+      const v=$('video').querySelector('video');v.addEventListener('error',()=>{v.remove()},{once:true});}
   }
 }
 

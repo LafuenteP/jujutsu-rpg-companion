@@ -5,3 +5,8 @@ dist
 vault/.obsidian/workspace*.json
 vault/.obsidian/cache
 public/gifs/_video
+
+# mídia do anime: fica no Supabase Storage (bucket midia), nunca no repo
+public/gifs/*.gif
+public/cinematicas/*.mp4
+public/cinematicas/*.webm
