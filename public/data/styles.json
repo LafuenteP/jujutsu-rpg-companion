@@ -35,7 +35,9 @@
       "name": "Último de Pé",
       "fx": "**uma vez por cena**, quando você cairia em **Morrendo**, fica com **1 PV** e sua **Raiva** vai pra **5**."
      }
-    ]
+    ],
+    "tag": "Contundente",
+    "quer": "aguentar pancada e bater cada vez mais forte"
    },
    {
     "icon": "🛡️",
@@ -67,7 +69,9 @@
       "name": "Olho Frio",
       "fx": "enquanto ninguém te acertou desde o seu último turno, sua **defesa no Counter** (a rolagem de Esquiva) ganha **+2**."
      }
-    ]
+    ],
+    "tag": "Punitivo",
+    "quer": "provocar o inimigo e castigar cada erro dele"
    },
    {
     "icon": "🌀",
@@ -99,7 +103,9 @@
       "name": "Liver Blow",
       "fx": "**2 ações**, **uma vez por turno**: um soco no fígado. Se acertar, o dano soma **os dois dados** (dado maior + dado menor) e **conta na sequência do Dempsey Roll**. O alvo fica **sem fôlego** até o fim do próximo turno dele: **Lento**, **perde 1 ação** e tem **desvantagem em todos os ataques**."
      }
-    ]
+    ],
+    "tag": "Implacável",
+    "quer": "colar no inimigo e não parar de bater"
    }
   ]
  },
@@ -124,7 +130,9 @@
       "name": "Zanshin",
       "fx": "quando o Ikken Hissatsu **acerta**, você escolhe: o alvo fica **No chão** ou é **empurrado pra uma zona vizinha**. Quando **erra**, você ganha **+2 na próxima defesa** (você nunca baixa a guarda)."
      }
-    ]
+    ],
+    "tag": "Decisivo",
+    "quer": "decidir a luta num golpe só"
    },
    {
     "icon": "🪨",
@@ -141,7 +149,9 @@
       "name": "Osu!",
       "fx": "Passiva. enquanto estiver **Ferido**, a redução do Corpo Condicionado sobe pra **−2**, e seus socos e chutes ganham **+1 de dano**."
      }
-    ]
+    ],
+    "tag": "Resistente",
+    "quer": "apanhar, aguentar e devolver"
    },
    {
     "icon": "☯️",
@@ -158,7 +168,9 @@
       "name": "Tensho",
       "fx": "quando você **Apara com sucesso**, seu próximo ataque contra esse inimigo (até o fim do seu próximo turno) é um **golpe reforçado de graça**: +1d4 de dano e Dado Negro, **sem gastar EA**."
      }
-    ]
+    ],
+    "tag": "Equilibrado",
+    "quer": "defender curto e contra-atacar com energia"
    }
   ]
  },
@@ -183,7 +195,9 @@
       "name": "Uchi Mata",
       "fx": "quando você derruba um alvo, pode **jogá-lo contra outro inimigo** na mesma zona: **os dois ficam No chão** e os dois sofrem o **dado menor** da sua rolagem como dano."
      }
-    ]
+    ],
+    "tag": "Oportunista",
+    "quer": "derrubar usando a força do próprio inimigo"
    },
    {
     "icon": "🔒",
@@ -200,7 +214,9 @@
       "name": "Shime-waza (estrangulamento)",
       "fx": "no começo do seu turno, um alvo **Agarrado** por você perde **1d4 PV**. Se ele estiver **Ferido**, também fica **Atordoado**."
      }
-    ]
+    ],
+    "tag": "Sufocante",
+    "quer": "prender o inimigo e não deixar escapar"
    },
    {
     "icon": "🔄",
@@ -217,7 +233,9 @@
       "name": "Kaeshi",
       "fx": "quando você **Apara com sucesso**, o atacante também **sofre o dano do próprio golpe**: o **dado menor** do ataque dele (sem somar nada)."
      }
-    ]
+    ],
+    "tag": "Paciente",
+    "quer": "esperar o golpe e devolver na hora certa"
    }
   ]
  },
@@ -242,7 +260,9 @@
       "name": "Oshidashi",
       "fx": "quando você empurra um alvo, pode **ir junto** (Andar sem gastar ação). Vale a regra de **Empurrão** (mover, prensar na parede ou jogar pela borda)"
      }
-    ]
+    ],
+    "tag": "Avassalador",
+    "quer": "empurrar todo mundo pra fora do caminho"
    },
    {
     "icon": "🎗️",
@@ -259,7 +279,9 @@
       "name": "Dois Braços",
       "fx": "você pode manter **dois inimigos Agarrados ao mesmo tempo**, um em cada braço."
      }
-    ]
+    ],
+    "tag": "Tenaz",
+    "quer": "agarrar e não soltar mais"
    },
    {
     "icon": "🏔️",
@@ -276,7 +298,9 @@
       "name": "Montanha",
       "fx": "se você **não andou** no seu turno, até o seu próximo turno ninguém te **derruba, empurra nem agarra**, e os aliados na sua zona ganham **+1 nas defesas contra ataques à distância**."
      }
-    ]
+    ],
+    "tag": "Protetor",
+    "quer": "ser a muralha que protege o grupo"
    }
   ]
  },
@@ -301,7 +325,9 @@
       "name": "Salto do Tigre",
       "fx": "se você estiver numa zona com **Borda alta** ou **Paredes**, pode usar o impulso pra **saltar na zona vizinha e atacar desarmado** com **1 ação só**. Esse ataque tem **vantagem**. Uma vez por turno"
      }
-    ]
+    ],
+    "tag": "Feroz",
+    "quer": "rasgar com força bruta"
    },
    {
     "icon": "🦗",
@@ -318,7 +344,9 @@
       "name": "Pontos Fracos",
       "fx": "seus ataques contra um alvo **Agarrado** por você têm **vantagem**."
      }
-    ]
+    ],
+    "tag": "Preciso",
+    "quer": "travar o inimigo e bater onde ele não se defende"
    },
    {
     "icon": "🍶",
@@ -335,7 +363,9 @@
       "name": "Imprevisível",
       "fx": "no começo do seu turno, role **1d4**. Com 1 ou 2, você ganha **+1 nos ataques**. Com 3 ou 4, ganha **+1 nas defesas**. Dura até o seu próximo turno."
      }
-    ]
+    ],
+    "tag": "Imprevisível",
+    "quer": "ser impossível de ler"
    }
   ]
  },
@@ -360,7 +390,9 @@
       "name": "Giro de 360",
       "fx": "ataque de **2 ações** contra **todos os inimigos na sua zona**. Você rola uma vez, e cada um defende. Dano: **dado menor + metade da Agilidade**."
      }
-    ]
+    ],
+    "tag": "Esquivo",
+    "quer": "bater e sair antes de ser pego"
    },
    {
     "icon": "⚡",
@@ -377,7 +409,9 @@
       "name": "Chute Duplo",
       "fx": "uma vez por turno, quando um chute seu acerta, você pode **chutar outro inimigo da mesma zona sem gastar ação**, com **desvantagem**."
      }
-    ]
+    ],
+    "tag": "Rápido",
+    "quer": "agir antes de todo mundo"
    },
    {
     "icon": "🦵",
@@ -394,7 +428,9 @@
       "name": "Muralha de Chutes",
       "fx": "uma vez por rodada, quando um inimigo **Afastado** de você gasta a ação pra **Encurtar**, você **chuta ele de graça** no caminho."
      }
-    ]
+    ],
+    "tag": "Inalcançável",
+    "quer": "manter os inimigos longe com os pés"
    }
   ]
  },
@@ -419,7 +455,9 @@
       "name": "Nōtō (embainhar)",
       "fx": "embainhar a lâmina **não gasta ação** (normalmente custa 1 ação, como Interagir), e o ataque do Saque Relâmpago que acerta deixa o alvo **Sangrando**."
      }
-    ]
+    ],
+    "tag": "Letal",
+    "quer": "acabar a luta no primeiro corte"
    },
    {
     "icon": "🗡️",
@@ -436,7 +474,9 @@
       "name": "Desarmar",
       "fx": "quando seu ataque com lâmina acerta, você pode, **no lugar do dano**, fazer a arma do alvo **cair** na zona. Pegar de volta custa 1 ação (Interagir)."
      }
-    ]
+    ],
+    "tag": "Técnico",
+    "quer": "vencer pela postura e pela técnica"
    },
    {
     "icon": "⚔️",
@@ -453,7 +493,9 @@
       "name": "Guarda Cruzada",
       "fx": "com duas lâminas, sua **Guarda** dá **+3** nas defesas (no lugar de +2), e você pode **Aparar ataques à distância**."
      }
-    ]
+    ],
+    "tag": "Versátil",
+    "quer": "atacar e defender ao mesmo tempo"
    }
   ]
  },
@@ -478,7 +520,9 @@
       "name": "Empalar",
       "fx": "quando seu ataque com a haste acerta um alvo que está **Afastado** de você, ele também fica **Sangrando**."
      }
-    ]
+    ],
+    "tag": "Dominante",
+    "quer": "controlar a distância e ninguém chegar perto"
    },
    {
     "icon": "🪵",
@@ -495,7 +539,9 @@
       "name": "Golpe nas Juntas",
       "fx": "quando você acerta um alvo **No chão**, ele também fica **Lento**."
      }
-    ]
+    ],
+    "tag": "Controlador",
+    "quer": "derrubar e travar os inimigos"
    },
    {
     "icon": "🌙",
@@ -512,7 +558,9 @@
       "name": "Corte Baixo",
       "fx": "quando seu ataque com a naginata acerta, você pode cortar as pernas: o alvo fica **Lento**."
      }
-    ]
+    ],
+    "tag": "Varredor",
+    "quer": "pegar vários inimigos de uma vez"
    }
   ]
  },
@@ -537,7 +585,9 @@
       "name": "Kunai no Olho",
       "fx": "quando seu arremesso acerta um alvo **Ferido**, ele fica **Cego** até o fim do seu próximo turno."
      }
-    ]
+    ],
+    "tag": "Furtivo",
+    "quer": "atacar de onde ninguém vê"
    },
    {
     "icon": "🎯",
@@ -554,7 +604,9 @@
       "name": "Fogo de Supressão",
       "fx": "1 ação. Escolha um inimigo que você consegue ver. Até o seu próximo turno, se ele **Andar** ou **Encurtar**, você faz um **arremesso de graça** contra ele."
      }
-    ]
+    ],
+    "tag": "Tático",
+    "quer": "preparar a luta pros aliados"
    },
    {
     "icon": "呪",
@@ -571,7 +623,9 @@
       "name": "Detonar",
       "fx": "uma vez por turno, quando um arremesso reforçado acerta, gaste **+1 EA** pra ele explodir: o alvo fica **Surdo** até o fim do seu próximo turno e é **empurrado** (regra de Empurrão: mover, prensar ou jogar pela borda)"
      }
-    ]
+    ],
+    "tag": "Explosivo",
+    "quer": "carregar os arremessos com energia"
    }
   ]
  }

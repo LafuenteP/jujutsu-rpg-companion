@@ -156,6 +156,18 @@ body.ficha .pts{display:none}
 #hvprev.aberto b{opacity:1;transform:none}
 html.calmo #hvprev,html.calmo #hvprev *{transition:none!important}
 html.calmo .nd .hv{animation-duration:.01s}
+
+/* raiz do estilo: cartões dos 3 caminhos */
+.cams{display:grid;gap:8px;margin:10px 0 12px}
+.cam{all:unset;box-sizing:border-box;display:grid;gap:3px;padding:10px 12px 10px 14px;border:1px solid rgba(236,230,218,.14);border-left:4px solid var(--k);background:rgba(255,255,255,.03);cursor:pointer;transition:background .15s,transform .15s}
+.cam:hover,.cam:focus-visible{background:rgba(255,255,255,.07);transform:translateX(3px)}
+.cam .tg{justify-self:start;font:700 10.5px "Zen Kaku Gothic New",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#0e0d10;background:var(--k);padding:1px 6px}
+.cam b{font:400 17px "Dela Gothic One",sans-serif;color:var(--ink)}
+.cam .qr{font-size:14px;color:var(--ink)}.cam .qr em{font-style:normal;color:var(--k);font-weight:700}
+.cam .ds{font-size:12.5px;color:rgba(236,230,218,.6)}
+.cam .fx{font-size:12px;color:var(--k);font-weight:700}
+.leg-d summary{cursor:pointer;color:rgba(236,230,218,.7);font-size:13px;margin-bottom:6px}
+#painel.raiz .video{display:none!important}
 </style>
 <script src="/ferramentas/movimento.js"></script>
 </head>
@@ -309,9 +321,14 @@ function painel(){
   const i=S.zoom,st=D[i];
   $('pkj').textContent=st.kj;$('pnome').textContent=st.name;$('pconc').textContent=st.concept||'';
   const sel=S.sel&&S.sel[0]===i?S.sel:null;
-  if(!sel){$('hab').innerHTML=`<p class="vazio">${esc(st.per?`Perícia: ${st.per}. `:'')}Três caminhos, cinco níveis. Toque numa bolinha pra ver a habilidade${FICHA?' e aprender':''}.</p>
-    <ul class="leg"><li><i class="d"></i>tracejada: dá pra aprender agora</li><li><i class="c"></i>cheia: já aprendida</li><li><i class="a"></i>apagada: precisa do nível anterior</li><li><i class="q">?</i>o mestre revela depois</li></ul>
-    <p class="vazio">O número é o <b>nível</b>. Aprender custa <b>o nível em Pontos de Treino</b> (o nível 1 de um estilo novo custa 3). Você ganha até 3 pontos no fim de cada sessão.</p>`;$('hab').style.removeProperty('--k')}
+  if(!sel){ // raiz do estilo: resumo e "qual caminho combina com você"
+    const cards=st.paths.map((pt,p)=>{const feitos=[1,2,3,4,5].filter(l=>has(i,p,l)).length;
+      return `<button class="cam" data-cam="${p}" style="--k:${PC[p]}"><span class="tg">${esc(pt.tag||'')}</span><b>${esc(pt.name.replace(/\s*\(.*\)/,''))}</b>
+        ${pt.quer?`<span class="qr">Pra quem quer <em>${esc(pt.quer)}</em>.</span>`:''}<span class="ds">${esc(pt.desc||'')}</span>${feitos?`<span class="fx">${feitos}/5 aprendidos</span>`:''}</button>`}).join('');
+    $('hab').innerHTML=`<p class="vazio">${esc(st.per?`Perícia: ${st.per}. `:'')}Três caminhos, cinco níveis cada. Escolha pelo jeito que você quer lutar:</p>
+    <div class="cams">${cards}</div>
+    <details class="leg-d"><summary>Como funciona</summary><ul class="leg"><li><i class="d"></i>tracejada: dá pra aprender agora</li><li><i class="c"></i>cheia: já aprendida</li><li><i class="a"></i>apagada: precisa do nível anterior</li><li><i class="q">?</i>o mestre revela depois</li></ul>
+    <p class="vazio">O número é o <b>nível</b>. Aprender custa <b>o nível em Pontos de Treino</b> (o nível 1 de um estilo novo custa 3). Você ganha até 3 pontos no fim de cada sessão.</p></details>`;$('hab').style.removeProperty('--k')}
   else{const [,p,l]=sel,n=node(i,p,l),pt=st.paths[p];$('hab').style.setProperty('--k',PC[p]);
     if(!n)$('hab').innerHTML=`<div class="pth">${esc(pt.name)}</div><h2>Nível ${l}</h2><p class="vazio">O mestre revela este nível mais tarde, conforme a campanha avança.</p>`;
     else{let bt;
@@ -324,8 +341,9 @@ function painel(){
         <p>${md(n.fx)}</p><div class="act">${bt}</div>`;}
   }
   // vídeo do quadradinho: versão colorida e pequena
-  const f=arq(i,sel);
+  const f=sel?arq(i,sel):null; // na raiz do estilo não tem prévia: o painel mostra o resumo
   $('painel').classList.toggle('temvideo',!!f);
+  $('painel').classList.toggle('raiz',!sel);
   if(f!==videoAtual){videoAtual=f;
     if(!f)$('video').innerHTML=`<div class="ph kj">${st.kj}</div>`;
     else{const base=encodeURI(f.replace(/\.gif$/i,''));
@@ -433,7 +451,7 @@ addEventListener('click',e=>{if(e.target.closest('.ui'))return;clicar(e)});
 $('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clicar(e)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
 $('voltar').addEventListener('click',sair);
-$('hab').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
+$('hab').addEventListener('click',e=>{const cm=e.target.closest('[data-cam]');if(cm){S.sel=[S.zoom,+cm.dataset.cam,1];tudo();return}const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const [i,p,l]=S.sel,k=`${i}|${p}|${l}`;
   if(b.dataset.a==='apr'&&pode(i,p,l)){const c=custo(i,p,l);S.learn[k]=c;S.pts-=c}
   if(b.dataset.a==='esq'&&has(i,p,l)){ // esquece este e os de cima do mesmo caminho, devolvendo os pontos
     for(let m=l;m<=5;m++){const kk=`${i}|${p}|${m}`;if(S.learn[kk]&&!S.fixos[kk]){S.pts+=+S.learn[kk]||m;delete S.learn[kk]}}}
