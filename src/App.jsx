@@ -6,6 +6,7 @@ import Feiticeiros from './pages/Feiticeiros'
 import Ficha from './pages/Ficha'
 import Guia from './pages/Guia'
 import Cinematica from './components/Cinematica'
+import Fundo from './components/Fundo'
 import Mesa from './pages/Mesa'
 import Cena from './pages/Cena'
 import MinhaArvore from './pages/ficha/MinhaArvore'
@@ -21,6 +22,7 @@ function Protegida({ children, mestre }) {
 export default function App() {
   return (
     <>
+      <Fundo />
       <Cinematica />
       <Routes>
       <Route path="/" element={<Home />} />

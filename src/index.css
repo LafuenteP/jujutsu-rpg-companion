@@ -1,6 +1,10 @@
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--tinta); color: var(--fg); font-family: 'Zen Kaku Gothic New', system-ui, sans-serif; min-height: 100vh; }
+body { margin: 0; background:
+  radial-gradient(120% 60% at 85% 0%, rgba(229,38,47,.10), transparent 60%) fixed,
+  radial-gradient(90% 50% at 0% 100%, rgba(229,38,47,.06), transparent 60%) fixed,
+  radial-gradient(rgba(236,230,218,.05) 1.1px, transparent 1.5px) 0 0 / 7px 7px,
+  var(--tinta); color: var(--fg); font-family: 'Zen Kaku Gothic New', system-ui, sans-serif; min-height: 100vh; }
 /* textura de mangá: grão de papel no fundo todo + retícula no canto de cima (tudo parado, sem custo por quadro) */
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .85 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -838,3 +842,23 @@ html.calmo .fase-cutin .cine-raiosv { animation: none; opacity: .7; }
 .tabua .peca { margin-left: 0; }
 .tabua .peca.ef { margin-left: 4px; }
 .tabua .peca.vazia { margin-left: 4px; }
+
+/* ===== Fundo de mangá (igual ao da roleta): kanji vazados, retícula e onomatopeias ===== */
+.fundo-manga { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.fm-k { position: absolute; font: 800 170px/1 'Shippori Mincho B1', serif; color: transparent; -webkit-text-stroke: 1.5px rgba(236,230,218,.08); }
+.fk1 { top: 4vh; left: -36px; transform: rotate(-12deg); }
+.fk2 { top: 14vh; right: -28px; font-size: 210px; transform: rotate(9deg); -webkit-text-stroke-color: rgba(229,38,47,.15); }
+.fk3 { bottom: 8vh; left: -20px; font-size: 200px; transform: rotate(6deg); }
+.fk4 { bottom: -10px; right: 3vw; font-size: 140px; transform: rotate(-10deg); -webkit-text-stroke-color: rgba(229,38,47,.12); }
+.fm-r { position: absolute; background: radial-gradient(rgba(236,230,218,.15) 1.4px, transparent 1.8px) 0 0 / 9px 9px; opacity: .55; }
+.fr1 { top: 0; right: 9%; width: 230px; height: 170px; clip-path: polygon(18% 0, 100% 0, 100% 82%, 0 100%); }
+.fr2 { top: 46%; left: 0; width: 150px; height: 230px; clip-path: polygon(0 0, 100% 12%, 70% 100%, 0 88%); }
+.fr3 { bottom: 0; right: 24%; width: 260px; height: 110px; clip-path: polygon(10% 30%, 100% 0, 92% 100%, 0 100%); }
+.fm-o { position: absolute; font: 400 34px/1 'Dela Gothic One', sans-serif; letter-spacing: .04em; color: rgba(229,38,47,.22); }
+.fo1 { top: 34vh; right: 4vw; transform: rotate(14deg); }
+.fo2 { top: 66vh; left: 3vw; transform: rotate(-10deg); color: rgba(236,230,218,.10); }
+@media (max-width: 700px) {
+  .fm-k { font-size: 110px; } .fk2 { font-size: 130px; } .fk3 { font-size: 130px; } .fk4 { font-size: 100px; }
+  .fm-o { font-size: 22px; } .fr1, .fr3 { width: 140px; } .fo1 { top: 22vh; }
+  .fundo-manga { opacity: .7; }
+}
