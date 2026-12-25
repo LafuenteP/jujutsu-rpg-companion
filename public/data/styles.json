@@ -90,9 +90,9 @@
       "fx": "numa zona com **Paredes** ou **Borda alta**, seus socos que acertam somam **+1d4 de dano**: você prensa o alvo contra a parede, sem precisar empurrar."
      },
      {
-      "lv": 4,
+      "lv": 5,
       "name": "Liver Blow",
-      "fx": "**uma vez por turno**, quando um soco seu acerta, o alvo perde o fôlego: fica **Lento** até o fim do turno dele e tem **desvantagem no próximo ataque** dele."
+      "fx": "**2 ações**, **uma vez por cena**: um soco no fígado. Se acertar, o dano soma **os dois dados** (dado maior + dado menor) e **conta na sequência do Dempsey Roll**. O alvo fica **sem fôlego** até o fim do próximo turno dele: **Lento**, **perde 1 ação** e tem **desvantagem em todos os ataques**."
      }
     ]
    }
