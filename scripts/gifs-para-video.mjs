@@ -28,11 +28,26 @@ const filtro = [
 // versão colorida e pequena, para o quadradinho do painel
 const filtroPrevia = "scale='trunc(min(480,iw)/2)*2':-2:flags=lanczos,format=yuv420p"
 
-const converter = (entrada, saida, vf) => execFileSync(ffmpeg, [
-  '-y', '-loglevel', 'error', '-i', entrada, '-an',
-  '-vf', vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28',
-  '-movflags', '+faststart', saida,
-])
+const converter = (entrada, saida, vf) =>
+  execFileSync(ffmpeg, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-i',
+    entrada,
+    '-an',
+    '-vf',
+    vf,
+    '-c:v',
+    'libx264',
+    '-preset',
+    'veryfast',
+    '-crf',
+    '28',
+    '-movflags',
+    '+faststart',
+    saida,
+  ])
 
 mkdirSync(DESTINO, { recursive: true })
 const gifs = existsSync(ORIGEM) ? readdirSync(ORIGEM).filter((f) => f.toLowerCase().endsWith('.gif')) : []

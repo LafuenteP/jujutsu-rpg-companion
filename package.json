@@ -10,7 +10,9 @@
     "prebuild": "npm run gifs && npm run cinematicas",
     "build": "vite build",
     "preview": "vite preview",
-    "cinematicas": "node scripts/cinematicas.mjs"
+    "cinematicas": "node scripts/cinematicas.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
     "ffmpeg-static": "^5.3.0",
+    "prettier": "^3.10.3",
     "vite": "^5.4.11",
     "vite-plugin-pwa": "^2.0.0"
   }

@@ -1,371 +1,1288 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Árvore de Energia Amaldiçoada</title>
-<link rel="icon" type="image/png" href="/favicon.png"><meta name="theme-color" content="#07060a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- mesmo visual da árvore de estilos (arvore.html): CSS copiado de lá -->
-<style>
-:root{--bg:#0e0d10;--ink:#ece6da;--mute:#9a948c;--line:#2c2a30;--gold:#e5262f;--papel:#ece6da;--c0:#19c9e6;--c1:#ff7a1a;--c2:#d84bff}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif}
-.kj{font-family:"Shippori Mincho B1",serif;font-weight:800}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Árvore de Energia Amaldiçoada</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#07060a" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- mesmo visual da árvore de estilos (arvore.html): CSS copiado de lá -->
+    <style>
+      :root {
+        --bg: #0e0d10;
+        --ink: #ece6da;
+        --mute: #9a948c;
+        --line: #2c2a30;
+        --gold: #e5262f;
+        --papel: #ece6da;
+        --c0: #19c9e6;
+        --c1: #ff7a1a;
+        --c2: #d84bff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 'Zen Kaku Gothic New',
+          system-ui,
+          sans-serif;
+      }
+      .kj {
+        font-family: 'Shippori Mincho B1', serif;
+        font-weight: 800;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 3px;
+      }
 
-/* palco: SVG do tamanho da tela; a câmera é um <g> movido por transform (GPU) */
-/* câmera: uma camada HTML (vai pra GPU). O SVG não é redesenhado durante o zoom. */
-body{background:var(--bg)}
-/* textura de mangá (parada): retícula em volta do 呪 */
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(rgba(236,230,218,.07) 1.1px,transparent 1.5px) 0 0/8px 8px;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 55%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 55%)}
-#mundo{position:fixed;left:0;top:0;width:2000px;height:2000px;transform-origin:0 0}
-#mundo.anda{transition:transform .9s cubic-bezier(.65,0,.25,1);will-change:transform}
-#mundo svg{position:absolute;inset:0;width:2000px;height:2000px;overflow:visible}
-#aneisA,#aneisB{pointer-events:none;will-change:transform}
-#aneisA{animation:gira 120s linear infinite}
-#aneisB{animation:gira 180s linear infinite reverse}
-.anel{fill:none;stroke:rgba(236,230,218,.18);stroke-width:1.5}
-.anel.f{stroke:rgba(236,230,218,.09)}
-.anel.d{stroke-dasharray:3 10;stroke:rgba(236,230,218,.35)}
-@keyframes gira{to{transform:rotate(360deg)}}
-.raio{stroke:rgba(236,230,218,.16);stroke-width:1.5}
-.ln{stroke:rgba(255,255,255,.1);stroke-width:2;fill:none}
-.zoom .est.ativo .ln{stroke:rgba(255,255,255,.2)}
-.ln.on,.zoom .est.ativo .ln.on{stroke:var(--k);stroke-width:4}
-.lg{stroke:var(--k);stroke-width:14;opacity:.25;stroke-linecap:round}
+      /* palco: SVG do tamanho da tela; a câmera é um <g> movido por transform (GPU) */
+      /* câmera: uma camada HTML (vai pra GPU). O SVG não é redesenhado durante o zoom. */
+      body {
+        background: var(--bg);
+      }
+      /* textura de mangá (parada): retícula em volta do 呪 */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: radial-gradient(rgba(236, 230, 218, 0.07) 1.1px, transparent 1.5px) 0 0/8px 8px;
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, transparent 55%);
+        mask-image: radial-gradient(circle at 50% 50%, #000 0, transparent 55%);
+      }
+      #mundo {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 2000px;
+        height: 2000px;
+        transform-origin: 0 0;
+      }
+      #mundo.anda {
+        transition: transform 0.9s cubic-bezier(0.65, 0, 0.25, 1);
+        will-change: transform;
+      }
+      #mundo svg {
+        position: absolute;
+        inset: 0;
+        width: 2000px;
+        height: 2000px;
+        overflow: visible;
+      }
+      #aneisA,
+      #aneisB {
+        pointer-events: none;
+        will-change: transform;
+      }
+      #aneisA {
+        animation: gira 120s linear infinite;
+      }
+      #aneisB {
+        animation: gira 180s linear infinite reverse;
+      }
+      .anel {
+        fill: none;
+        stroke: rgba(236, 230, 218, 0.18);
+        stroke-width: 1.5;
+      }
+      .anel.f {
+        stroke: rgba(236, 230, 218, 0.09);
+      }
+      .anel.d {
+        stroke-dasharray: 3 10;
+        stroke: rgba(236, 230, 218, 0.35);
+      }
+      @keyframes gira {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .raio {
+        stroke: rgba(236, 230, 218, 0.16);
+        stroke-width: 1.5;
+      }
+      .ln {
+        stroke: rgba(255, 255, 255, 0.1);
+        stroke-width: 2;
+        fill: none;
+      }
+      .zoom .est.ativo .ln {
+        stroke: rgba(255, 255, 255, 0.2);
+      }
+      .ln.on,
+      .zoom .est.ativo .ln.on {
+        stroke: var(--k);
+        stroke-width: 4;
+      }
+      .lg {
+        stroke: var(--k);
+        stroke-width: 14;
+        opacity: 0.25;
+        stroke-linecap: round;
+      }
 
-.est{cursor:pointer}
-.zoom .est{opacity:.12}
-.zoom .est.ativo{opacity:1}
-.hub circle.b{fill:#18171b;stroke:rgba(229,38,47,.45);stroke-width:2}
-.hub circle.g{fill:var(--gold);opacity:0}
-.hub text{fill:rgba(255,255,255,.45);font-size:44px;text-anchor:middle;dominant-baseline:central}
-/* estilo com algo aprendido: aceso */
-.est.tem .hub circle.b,.est.ativo .hub circle.b{stroke:var(--gold);stroke-width:2.5}
-.est.tem .hub circle.g{opacity:.16}
-.est.tem .hub text,.est.ativo .hub text{fill:#fff}
-.hub .nm{opacity:.55}.est.tem .hub .nm{opacity:1}
-.hub .nm{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:21px;fill:var(--ink);paint-order:stroke;stroke:#0e0d10;stroke-width:7px;stroke-linejoin:round}
-.zoom .hub .nm{display:none}
+      .est {
+        cursor: pointer;
+      }
+      .zoom .est {
+        opacity: 0.12;
+      }
+      .zoom .est.ativo {
+        opacity: 1;
+      }
+      .hub circle.b {
+        fill: #18171b;
+        stroke: rgba(229, 38, 47, 0.45);
+        stroke-width: 2;
+      }
+      .hub circle.g {
+        fill: var(--gold);
+        opacity: 0;
+      }
+      .hub text {
+        fill: rgba(255, 255, 255, 0.45);
+        font-size: 44px;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+      /* estilo com algo aprendido: aceso */
+      .est.tem .hub circle.b,
+      .est.ativo .hub circle.b {
+        stroke: var(--gold);
+        stroke-width: 2.5;
+      }
+      .est.tem .hub circle.g {
+        opacity: 0.16;
+      }
+      .est.tem .hub text,
+      .est.ativo .hub text {
+        fill: #fff;
+      }
+      .hub .nm {
+        opacity: 0.55;
+      }
+      .est.tem .hub .nm {
+        opacity: 1;
+      }
+      .hub .nm {
+        font-family: 'Dela Gothic One', sans-serif;
+        font-weight: 400;
+        font-size: 21px;
+        fill: var(--ink);
+        paint-order: stroke;
+        stroke: #0e0d10;
+        stroke-width: 7px;
+        stroke-linejoin: round;
+      }
+      .zoom .hub .nm {
+        display: none;
+      }
 
-.nd{cursor:pointer}
-/* cor só pro que importa: aprendido (forte) e disponível (discreto, só no zoom) */
-.nd circle.o{fill:#141316;stroke:rgba(255,255,255,.16);stroke-width:2}
-.nd text.n{opacity:.4}
-.nd.lock circle.o{stroke:rgba(255,255,255,.1)}
-.zoom .est.ativo .nd circle.o{stroke:rgba(255,255,255,.3)}
-.zoom .est.ativo .nd text.n{opacity:.7}
-.zoom .est.ativo .nd.disp circle.o{stroke:var(--k);stroke-width:2.5;stroke-dasharray:5 4}
-.zoom .est.ativo .nd.disp text.n{opacity:1}
-.nd.on circle.o{fill:var(--k);stroke:#fff;stroke-width:3;stroke-dasharray:none}
-.nd.on text.n{opacity:1}
-.nd circle.g{fill:var(--k);opacity:.28}
-.nd text.n{fill:#fff;font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.nd.on text.n{fill:#141316}
-.nd .sel{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-dasharray:6 5}
-.nd .lb{fill:var(--ink);font-size:13px;font-weight:700;text-anchor:middle;display:none;pointer-events:none;paint-order:stroke;stroke:#0e0d10;stroke-width:4px;stroke-linejoin:round}
-.pronto .est.ativo .nd .lb{display:inline}
-.pl{font-family:"Dela Gothic One",sans-serif;font-size:16px;fill:var(--k);text-anchor:middle;display:none}
-.pronto .est.ativo .pl{display:inline}
+      .nd {
+        cursor: pointer;
+      }
+      /* cor só pro que importa: aprendido (forte) e disponível (discreto, só no zoom) */
+      .nd circle.o {
+        fill: #141316;
+        stroke: rgba(255, 255, 255, 0.16);
+        stroke-width: 2;
+      }
+      .nd text.n {
+        opacity: 0.4;
+      }
+      .nd.lock circle.o {
+        stroke: rgba(255, 255, 255, 0.1);
+      }
+      .zoom .est.ativo .nd circle.o {
+        stroke: rgba(255, 255, 255, 0.3);
+      }
+      .zoom .est.ativo .nd text.n {
+        opacity: 0.7;
+      }
+      .zoom .est.ativo .nd.disp circle.o {
+        stroke: var(--k);
+        stroke-width: 2.5;
+        stroke-dasharray: 5 4;
+      }
+      .zoom .est.ativo .nd.disp text.n {
+        opacity: 1;
+      }
+      .nd.on circle.o {
+        fill: var(--k);
+        stroke: #fff;
+        stroke-width: 3;
+        stroke-dasharray: none;
+      }
+      .nd.on text.n {
+        opacity: 1;
+      }
+      .nd circle.g {
+        fill: var(--k);
+        opacity: 0.28;
+      }
+      .nd text.n {
+        fill: #fff;
+        font-family: 'Shippori Mincho B1', serif;
+        font-weight: 800;
+        font-size: 20px;
+        text-anchor: middle;
+        dominant-baseline: central;
+        pointer-events: none;
+      }
+      .nd.on text.n {
+        fill: #141316;
+      }
+      .nd .sel {
+        fill: none;
+        stroke: var(--gold);
+        stroke-width: 2.5;
+        stroke-dasharray: 6 5;
+      }
+      .nd .lb {
+        fill: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+        text-anchor: middle;
+        display: none;
+        pointer-events: none;
+        paint-order: stroke;
+        stroke: #0e0d10;
+        stroke-width: 4px;
+        stroke-linejoin: round;
+      }
+      .pronto .est.ativo .nd .lb {
+        display: inline;
+      }
+      .pl {
+        font-family: 'Dela Gothic One', sans-serif;
+        font-size: 16px;
+        fill: var(--k);
+        text-anchor: middle;
+        display: none;
+      }
+      .pronto .est.ativo .pl {
+        display: inline;
+      }
 
-.centro circle.b{fill:#141316;stroke:var(--gold);stroke-width:3}
-.centro text{fill:var(--gold);font-size:96px;text-anchor:middle;dominant-baseline:central}
+      .centro circle.b {
+        fill: #141316;
+        stroke: var(--gold);
+        stroke-width: 3;
+      }
+      .centro text {
+        fill: var(--gold);
+        font-size: 96px;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
 
-/* interface por cima */
-.ui{position:fixed;z-index:2}
-.topo{top:14px;left:14px;display:flex;gap:8px}
-.bt{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:4px;background:rgba(14,13,16,.92);border:1px solid #3d3a42;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);min-height:40px}
-.bt:hover{border-color:var(--gold)}
-#voltar{display:none}
-.zoom #voltar{display:inline-flex}
-.video{display:none!important}
-.nd .rq{fill:#f0b44c;font:700 12px "Zen Kaku Gothic New",sans-serif;text-anchor:middle;pointer-events:none;display:none}.pronto .est.ativo .nd .rq{display:inline}
-#hab .meta a.sem{color:inherit;text-decoration:none}
-#hab .req{color:#f0b44c;font-size:13px}
-.pts{top:14px;right:14px;background:rgba(14,13,16,.92);border:1px solid #3d3a42;border-radius:4px;padding:8px 12px;display:flex;align-items:center;gap:10px}
-.pts b{font-family:"Shippori Mincho B1",serif;font-size:28px;line-height:1;color:#fff;min-width:22px;text-align:center}
-.pts span{font-size:12px;color:var(--mute);line-height:1.2}
-.pts button{width:32px;height:32px;border-radius:4px;border:1px solid #3d3a42;background:#211f24}
-.dica{bottom:18px;left:50%;transform:translateX(-50%);color:var(--mute);font-size:14px;transition:opacity .4s;pointer-events:none;white-space:nowrap}
-.zoom .dica{opacity:0}
+      /* interface por cima */
+      .ui {
+        position: fixed;
+        z-index: 2;
+      }
+      .topo {
+        top: 14px;
+        left: 14px;
+        display: flex;
+        gap: 8px;
+      }
+      .bt {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 14px;
+        border-radius: 4px;
+        background: rgba(14, 13, 16, 0.92);
+        border: 1px solid #3d3a42;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        color: var(--ink);
+        min-height: 40px;
+      }
+      .bt:hover {
+        border-color: var(--gold);
+      }
+      #voltar {
+        display: none;
+      }
+      .zoom #voltar {
+        display: inline-flex;
+      }
+      .video {
+        display: none !important;
+      }
+      .nd .rq {
+        fill: #f0b44c;
+        font:
+          700 12px 'Zen Kaku Gothic New',
+          sans-serif;
+        text-anchor: middle;
+        pointer-events: none;
+        display: none;
+      }
+      .pronto .est.ativo .nd .rq {
+        display: inline;
+      }
+      #hab .meta a.sem {
+        color: inherit;
+        text-decoration: none;
+      }
+      #hab .req {
+        color: #f0b44c;
+        font-size: 13px;
+      }
+      .pts {
+        top: 14px;
+        right: 14px;
+        background: rgba(14, 13, 16, 0.92);
+        border: 1px solid #3d3a42;
+        border-radius: 4px;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pts b {
+        font-family: 'Shippori Mincho B1', serif;
+        font-size: 28px;
+        line-height: 1;
+        color: #fff;
+        min-width: 22px;
+        text-align: center;
+      }
+      .pts span {
+        font-size: 12px;
+        color: var(--mute);
+        line-height: 1.2;
+      }
+      .pts button {
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        border: 1px solid #3d3a42;
+        background: #211f24;
+      }
+      .dica {
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--mute);
+        font-size: 14px;
+        transition: opacity 0.4s;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .zoom .dica {
+        opacity: 0;
+      }
 
-/* painel da esquerda (como no Nioh) */
-#painel{top:70px;left:14px;bottom:14px;width:360px;display:flex;flex-direction:column;gap:10px;transform:translateX(-120%);transition:transform .6s cubic-bezier(.65,0,.25,1) .15s}
-.zoom #painel{transform:none}
-.cx{background:rgba(24,23,27,.94);border:1px solid #3d3a42;border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);padding:14px 16px}
-.cab{display:flex;gap:12px;align-items:center}
-.cab .kj{font-size:36px;color:var(--gold);line-height:1;width:54px;height:54px;display:grid;place-items:center;border:3px solid var(--gold);border-radius:0;transform:rotate(-6deg)}
-.cab h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:22px;margin:0;line-height:1.1;color:var(--ink);text-shadow:.05em .04em 0 var(--gold)}
-.cab p{margin:2px 0 0;color:var(--mute);font-size:13px}
-#hab{flex:1;overflow:auto;min-height:0}
-#hab .pth{font-size:12px;font-weight:700;color:var(--k,var(--mute));text-transform:uppercase;letter-spacing:.06em}
-#hab h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;margin:2px 0 8px;line-height:1.15}
-#hab .meta{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;border-block:1px solid var(--line);padding:6px 0;margin-bottom:10px;color:var(--mute)}
-#hab .meta b{color:var(--ink);text-align:right}
-#hab p{margin:0 0 12px}
-#hab .act{display:flex;gap:8px;flex-wrap:wrap}
-#hab .act button{min-height:40px;padding:8px 14px;border-radius:4px;border:1px solid #3d3a42;background:#211f24;font-weight:700}
-#hab .act button.go{background:var(--gold);border-color:var(--gold);color:#1a0507;box-shadow:3px 3px 0 var(--papel)}
-#hab .act button:disabled{opacity:.45;cursor:default}
-#hab .vazio{color:var(--mute)}
-.video{position:relative;aspect-ratio:16/10;border-radius:0;overflow:hidden;background:#111013;border:1px solid #3d3a42;flex:none}
-.video video,.video img{width:100%;height:100%;object-fit:cover;display:block}
-.video .ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.07);font-size:120px}
+      /* painel da esquerda (como no Nioh) */
+      #painel {
+        top: 70px;
+        left: 14px;
+        bottom: 14px;
+        width: 360px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transform: translateX(-120%);
+        transition: transform 0.6s cubic-bezier(0.65, 0, 0.25, 1) 0.15s;
+      }
+      .zoom #painel {
+        transform: none;
+      }
+      .cx {
+        background: rgba(24, 23, 27, 0.94);
+        border: 1px solid #3d3a42;
+        border-radius: 0;
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
+        padding: 14px 16px;
+      }
+      .cab {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .cab .kj {
+        font-size: 36px;
+        color: var(--gold);
+        line-height: 1;
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border: 3px solid var(--gold);
+        border-radius: 0;
+        transform: rotate(-6deg);
+      }
+      .cab h1 {
+        font-family: 'Dela Gothic One', sans-serif;
+        font-weight: 400;
+        font-size: 22px;
+        margin: 0;
+        line-height: 1.1;
+        color: var(--ink);
+        text-shadow: 0.05em 0.04em 0 var(--gold);
+      }
+      .cab p {
+        margin: 2px 0 0;
+        color: var(--mute);
+        font-size: 13px;
+      }
+      #hab {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+      }
+      #hab .pth {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--k, var(--mute));
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      #hab h2 {
+        font-family: 'Dela Gothic One', sans-serif;
+        font-weight: 400;
+        font-size: 20px;
+        margin: 2px 0 8px;
+        line-height: 1.15;
+      }
+      #hab .meta {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 10px;
+        font-size: 13px;
+        border-block: 1px solid var(--line);
+        padding: 6px 0;
+        margin-bottom: 10px;
+        color: var(--mute);
+      }
+      #hab .meta b {
+        color: var(--ink);
+        text-align: right;
+      }
+      #hab p {
+        margin: 0 0 12px;
+      }
+      #hab .act {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      #hab .act button {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 4px;
+        border: 1px solid #3d3a42;
+        background: #211f24;
+        font-weight: 700;
+      }
+      #hab .act button.go {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #1a0507;
+        box-shadow: 3px 3px 0 var(--papel);
+      }
+      #hab .act button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      #hab .vazio {
+        color: var(--mute);
+      }
+      .video {
+        position: relative;
+        aspect-ratio: 16/10;
+        border-radius: 0;
+        overflow: hidden;
+        background: #111013;
+        border: 1px solid #3d3a42;
+        flex: none;
+      }
+      .video video,
+      .video img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .video .ph {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: rgba(255, 255, 255, 0.07);
+        font-size: 120px;
+      }
 
-#gaveta{display:none}
-@media (max-width:760px){
-  /* gaveta: recolhida mostra só o estilo (e o vídeo); abre ao tocar num nó */
-  #painel{top:auto;left:8px;right:8px;bottom:8px;width:auto;transform:translateY(130%);display:grid;grid-template-columns:1fr 112px;gap:8px}
-  .cx{padding:10px 12px}
-  .cab{position:relative;min-height:72px;padding-right:44px}
-  .cab .kj{font-size:28px;width:40px;height:40px;flex:none}
-  .cab h1{font-size:17px}.cab p{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  #gaveta{display:grid;place-items:center;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:4px;border:1px solid #3d3a42;background:#211f24;font-size:16px}
-  .video{grid-column:2;grid-row:1;aspect-ratio:auto;height:100%;min-height:72px}
-  #painel:not(.temvideo) .video{display:none}
-  #painel:not(.temvideo) .cab{grid-column:1/-1}
-  #hab{grid-column:1/-1;display:none;max-height:46vh}
-  #painel.aberto #hab{display:block}
-  .dica{bottom:12px}
-  .pts{padding:6px 8px;gap:6px}.pts span{display:none}.pts b{font-size:22px}
-  .zoom #inicio{display:none}
-  .nd .lb{font-size:19px}.nd text.n{font-size:24px}.pl{font-size:22px}
-}
-/* modo ficha: o app cuida do voltar e dos pontos */
-body.ficha #inicio,body.ficha #menos,body.ficha #mais{display:none}
-#hab .novo{display:block;margin-top:6px;color:#f0b44c;font-size:12.5px}
-html.calmo #mundo.anda, html.calmo #painel { transition:none } html.calmo #aneisA, html.calmo #aneisB { animation:none }
-.nd text.q{opacity:.35;font-size:16px}
-.nd text.cs{fill:var(--k);font:700 13px "Zen Kaku Gothic New",sans-serif;text-anchor:middle;pointer-events:none;opacity:0}
-.zoom .est.ativo .nd text.cs{opacity:1}
-.leg{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;font-size:13px;color:var(--mute)}
-.leg li{display:flex;align-items:center;gap:8px}
-.leg i{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 sans-serif;font-style:normal}
-.leg i.d{border:2px dashed #e5262f}.leg i.c{background:#e5262f;border:2px solid #fff}.leg i.a{border:2px solid rgba(255,255,255,.2)}.leg i.q{border:2px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4)}
-body.ficha .pts{display:none}
-</style>
-<script src="/ferramentas/movimento.js"></script>
-</head>
-<body>
-<div id="mundo">
-  <svg id="aneisA" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
-  <svg id="aneisB" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
-  <svg id="mapa" viewBox="-1000 -1000 2000 2000" role="application" aria-label="Árvore de Energia Amaldiçoada"><g id="cam"></g></svg>
-</div>
-<nav class="ui topo">
-  <a class="bt" href="/" id="inicio">← Início</a>
-  <button class="bt" id="voltar" aria-label="Voltar para os três ramos">← Ramos</button>
-</nav>
-<div class="ui pts" aria-label="Pontos de Treino">
-  <button id="menos" aria-label="Tirar um ponto">−</button><b id="pn">3</b><button id="mais" aria-label="Dar um ponto">+</button><span>Pontos de<br>Treino</span>
-</div>
-<div class="ui dica" id="dica">Toque num ramo pra ver de perto</div>
-<aside class="ui" id="painel" aria-live="polite">
-  <div class="cx cab"><div class="kj" id="pkj"></div><div><h1 id="pnome"></h1><p id="pconc"></p></div><button id="gaveta" aria-expanded="false" aria-controls="hab" aria-label="Mostrar detalhes">▴</button></div>
-  <div class="cx" id="hab" data-glossario></div>
-  <div class="video" id="video"></div>
-</aside>
-<script>
-(()=>{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const md=t=>{t=String(t).replace(/^(\*\*)?([a-zà-ú])/,(m,b,c)=>(b||'')+c.toUpperCase()).replace(/\. ([a-zà-ú])/g,(m,c)=>'. '+c.toUpperCase());return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')};
-const motion=!(window.jjCalmo?window.jjCalmo():false);
+      #gaveta {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        /* gaveta: recolhida mostra só o estilo (e o vídeo); abre ao tocar num nó */
+        #painel {
+          top: auto;
+          left: 8px;
+          right: 8px;
+          bottom: 8px;
+          width: auto;
+          transform: translateY(130%);
+          display: grid;
+          grid-template-columns: 1fr 112px;
+          gap: 8px;
+        }
+        .cx {
+          padding: 10px 12px;
+        }
+        .cab {
+          position: relative;
+          min-height: 72px;
+          padding-right: 44px;
+        }
+        .cab .kj {
+          font-size: 28px;
+          width: 40px;
+          height: 40px;
+          flex: none;
+        }
+        .cab h1 {
+          font-size: 17px;
+        }
+        .cab p {
+          font-size: 12px;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        #gaveta {
+          display: grid;
+          place-items: center;
+          position: absolute;
+          right: 6px;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 36px;
+          height: 36px;
+          border-radius: 4px;
+          border: 1px solid #3d3a42;
+          background: #211f24;
+          font-size: 16px;
+        }
+        .video {
+          grid-column: 2;
+          grid-row: 1;
+          aspect-ratio: auto;
+          height: 100%;
+          min-height: 72px;
+        }
+        #painel:not(.temvideo) .video {
+          display: none;
+        }
+        #painel:not(.temvideo) .cab {
+          grid-column: 1/-1;
+        }
+        #hab {
+          grid-column: 1/-1;
+          display: none;
+          max-height: 46vh;
+        }
+        #painel.aberto #hab {
+          display: block;
+        }
+        .dica {
+          bottom: 12px;
+        }
+        .pts {
+          padding: 6px 8px;
+          gap: 6px;
+        }
+        .pts span {
+          display: none;
+        }
+        .pts b {
+          font-size: 22px;
+        }
+        .zoom #inicio {
+          display: none;
+        }
+        .nd .lb {
+          font-size: 19px;
+        }
+        .nd text.n {
+          font-size: 24px;
+        }
+        .pl {
+          font-size: 22px;
+        }
+      }
+      /* modo ficha: o app cuida do voltar e dos pontos */
+      body.ficha #inicio,
+      body.ficha #menos,
+      body.ficha #mais {
+        display: none;
+      }
+      #hab .novo {
+        display: block;
+        margin-top: 6px;
+        color: #f0b44c;
+        font-size: 12.5px;
+      }
+      html.calmo #mundo.anda,
+      html.calmo #painel {
+        transition: none;
+      }
+      html.calmo #aneisA,
+      html.calmo #aneisB {
+        animation: none;
+      }
+      .nd text.q {
+        opacity: 0.35;
+        font-size: 16px;
+      }
+      .nd text.cs {
+        fill: var(--k);
+        font:
+          700 13px 'Zen Kaku Gothic New',
+          sans-serif;
+        text-anchor: middle;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .zoom .est.ativo .nd text.cs {
+        opacity: 1;
+      }
+      .leg {
+        list-style: none;
+        margin: 8px 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--mute);
+      }
+      .leg li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .leg i {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 800 11px/1 sans-serif;
+        font-style: normal;
+      }
+      .leg i.d {
+        border: 2px dashed #e5262f;
+      }
+      .leg i.c {
+        background: #e5262f;
+        border: 2px solid #fff;
+      }
+      .leg i.a {
+        border: 2px solid rgba(255, 255, 255, 0.2);
+      }
+      .leg i.q {
+        border: 2px solid rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.4);
+      }
+      body.ficha .pts {
+        display: none;
+      }
+    </style>
+    <script src="/ferramentas/movimento.js"></script>
+  </head>
+  <body>
+    <div id="mundo">
+      <svg id="aneisA" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
+      <svg id="aneisB" viewBox="-1000 -1000 2000 2000" aria-hidden="true"></svg>
+      <svg
+        id="mapa"
+        viewBox="-1000 -1000 2000 2000"
+        role="application"
+        aria-label="Árvore de Energia Amaldiçoada"
+      >
+        <g id="cam"></g>
+      </svg>
+    </div>
+    <nav class="ui topo">
+      <a class="bt" href="/" id="inicio">← Início</a>
+      <button class="bt" id="voltar" aria-label="Voltar para os três ramos">← Ramos</button>
+    </nav>
+    <div class="ui pts" aria-label="Pontos de Treino">
+      <button id="menos" aria-label="Tirar um ponto">−</button><b id="pn">3</b
+      ><button id="mais" aria-label="Dar um ponto">+</button><span>Pontos de<br />Treino</span>
+    </div>
+    <div class="ui dica" id="dica">Toque num ramo pra ver de perto</div>
+    <aside class="ui" id="painel" aria-live="polite">
+      <div class="cx cab">
+        <div class="kj" id="pkj"></div>
+        <div>
+          <h1 id="pnome"></h1>
+          <p id="pconc"></p>
+        </div>
+        <button id="gaveta" aria-expanded="false" aria-controls="hab" aria-label="Mostrar detalhes">▴</button>
+      </div>
+      <div class="cx" id="hab" data-glossario></div>
+      <div class="video" id="video"></div>
+    </aside>
+    <script>
+      ;(() => {
+        const $ = (id) => document.getElementById(id)
+        const esc = (s) =>
+          String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+        const md = (t) => {
+          t = String(t)
+            .replace(/^(\*\*)?([a-zà-ú])/, (m, b, c) => (b || '') + c.toUpperCase())
+            .replace(/\. ([a-zà-ú])/g, (m, c) => '. ' + c.toUpperCase())
+          return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+        }
+        const motion = !(window.jjCalmo ? window.jjCalmo() : false)
 
-// ?ficha = aberta dentro do app (Minha árvore): pontos e compras vêm da ficha
-const FICHA=new URLSearchParams(location.search).has('ficha');
-if(FICHA)document.body.classList.add('ficha');
-let RZ=[],NOS={},S={zoom:null,sel:null,pts:3,tem:{},mestre:false};
-if(!FICHA)try{Object.assign(S,JSON.parse(localStorage.getItem('jj-energia-teste')||'{}'),{zoom:null,sel:null})}catch(e){}
-const salvar=()=>{
-  if(FICHA){parent.postMessage({tipo:'jj-energia',tem:S.tem,pts:S.pts},location.origin);return}
-  try{localStorage.setItem('jj-energia-teste',JSON.stringify({pts:S.pts,tem:S.tem}))}catch(e){}};
+        // ?ficha = aberta dentro do app (Minha árvore): pontos e compras vêm da ficha
+        const FICHA = new URLSearchParams(location.search).has('ficha')
+        if (FICHA) document.body.classList.add('ficha')
+        let RZ = [],
+          NOS = {},
+          S = { zoom: null, sel: null, pts: 3, tem: {}, mestre: false }
+        if (!FICHA)
+          try {
+            Object.assign(S, JSON.parse(localStorage.getItem('jj-energia-teste') || '{}'), {
+              zoom: null,
+              sel: null,
+            })
+          } catch (e) {}
+        const salvar = () => {
+          if (FICHA) {
+            parent.postMessage({ tipo: 'jj-energia', tem: S.tem, pts: S.pts }, location.origin)
+            return
+          }
+          try {
+            localStorage.setItem('jj-energia-teste', JSON.stringify({ pts: S.pts, tem: S.tem }))
+          } catch (e) {}
+        }
 
-/* ---------- geometria (centro em 0,0): 3 ramos; cada nó tem 2 filhos, altura 3 ---------- */
-const R_HUB=250,PASSO=130,LADO=[0,0,100,50];
-const ANG={rev:150,ref:-90,mol:30};
-const rad=g=>g*Math.PI/180;
-const ang=r=>ANG[RZ[r].id]??(-90+r*120);
-const em=(r,d,o)=>{const a=rad(ang(r)),u=[Math.cos(a),Math.sin(a)];return[u[0]*d-u[1]*o,u[1]*d+u[0]*o]};
-const hub=r=>em(r,R_HUB,0);
-const quebra=(t,x)=>{t=esc(t);if(t.length<=13)return t;const m=t.length/2;let c=-1,d=1e9;t.replace(/ /g,(_,j)=>{if(Math.abs(j-m)<d){d=Math.abs(j-m);c=j}});
-  return c<0?t:`<tspan x="${x}">${t.slice(0,c)}</tspan><tspan x="${x}" dy="1.15em">${t.slice(c+1)}</tspan>`};
-const has=id=>!!S.tem[id];
-const livre=n=>!n.pai||has(n.pai);
-const pts=n=>`${n} ${n>1?'pontos':'ponto'}`;
-const pode=n=>!has(n.id)&&livre(n)&&S.pts>=n.nivel&&(!n.requer||S.mestre||!FICHA);
-function montar(d){RZ=d.raizes;NOS={};
-  RZ.forEach((rz,r)=>{const anda=(no,nivel,pai,o)=>{NOS[no.id]={...no,nivel,pai,r,o,pos:em(r,R_HUB+nivel*PASSO,o)};
-    (no.filhos||[]).forEach((f,j)=>anda(f,nivel+1,no.id,o+(j?1:-1)*LADO[nivel+1]))};anda(rz.no,1,null,0)})}
+        /* ---------- geometria (centro em 0,0): 3 ramos; cada nó tem 2 filhos, altura 3 ---------- */
+        const R_HUB = 250,
+          PASSO = 130,
+          LADO = [0, 0, 100, 50]
+        const ANG = { rev: 150, ref: -90, mol: 30 }
+        const rad = (g) => (g * Math.PI) / 180
+        const ang = (r) => ANG[RZ[r].id] ?? -90 + r * 120
+        const em = (r, d, o) => {
+          const a = rad(ang(r)),
+            u = [Math.cos(a), Math.sin(a)]
+          return [u[0] * d - u[1] * o, u[1] * d + u[0] * o]
+        }
+        const hub = (r) => em(r, R_HUB, 0)
+        const quebra = (t, x) => {
+          t = esc(t)
+          if (t.length <= 13) return t
+          const m = t.length / 2
+          let c = -1,
+            d = 1e9
+          t.replace(/ /g, (_, j) => {
+            if (Math.abs(j - m) < d) {
+              d = Math.abs(j - m)
+              c = j
+            }
+          })
+          return c < 0
+            ? t
+            : `<tspan x="${x}">${t.slice(0, c)}</tspan><tspan x="${x}" dy="1.15em">${t.slice(c + 1)}</tspan>`
+        }
+        const has = (id) => !!S.tem[id]
+        const livre = (n) => !n.pai || has(n.pai)
+        const pts = (n) => `${n} ${n > 1 ? 'pontos' : 'ponto'}`
+        const pode = (n) => !has(n.id) && livre(n) && S.pts >= n.nivel && (!n.requer || S.mestre || !FICHA)
+        function montar(d) {
+          RZ = d.raizes
+          NOS = {}
+          RZ.forEach((rz, r) => {
+            const anda = (no, nivel, pai, o) => {
+              NOS[no.id] = { ...no, nivel, pai, r, o, pos: em(r, R_HUB + nivel * PASSO, o) }
+              ;(no.filhos || []).forEach((f, j) =>
+                anda(f, nivel + 1, no.id, o + (j ? 1 : -1) * LADO[nivel + 1]),
+              )
+            }
+            anda(rz.no, 1, null, 0)
+          })
+        }
 
-/* ---------- desenho ---------- */
-function desenhar(){
-  let h='';const gg=giro(),dv=(x,y)=>gg?` transform="rotate(${(-gg).toFixed(2)} ${x.toFixed(1)} ${y.toFixed(1)})"`:'';
-  h+=`<circle class="anel" r="${R_HUB+3*PASSO+90}"/>`;
-  RZ.forEach((rz,r)=>{const [hx,hy]=hub(r),[ax,ay]=em(r,150,0);h+=`<line class="raio" x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}"/>`});
-  RZ.forEach((rz,r)=>{
-    const [hx,hy]=hub(r),ativo=S.zoom===r,k=rz.cor;
-    const tem=Object.values(NOS).some(n=>n.r===r&&has(n.id));
-    const meus=Object.values(NOS).filter(n=>n.r===r);
-    h+=`<g class="est ${ativo?'ativo':''} ${tem?'tem':''}" data-i="${r}">`;
-    meus.forEach(n=>{const A=n.pai?NOS[n.pai].pos:[hx,hy],B=n.pos,on=has(n.id),da=n.pai||'h'+r;
-      if(on)h+=`<line class="lg" data-a="${da}" data-b="${n.id}" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`;
-      h+=`<line class="ln ${on?'on':''}" data-a="${da}" data-b="${n.id}" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`});
-    meus.forEach(n=>{const [x,y]=n.pos,on=has(n.id),sel=S.sel===n.id,r0=24,disp=!on&&livre(n);
-      h+=`<g data-id="${n.id}" class="nd ${on?'on':''} ${disp?'disp':''}" style="--k:${k}" data-i="${r}" tabindex="${ativo?0:-1}" role="button" aria-label="${esc(n.nome)}, nível ${n.nivel}">
-        ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r0+10}"/>`:''}
-        ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r0+9}"/>`:''}
+        /* ---------- desenho ---------- */
+        function desenhar() {
+          let h = ''
+          const gg = giro(),
+            dv = (x, y) =>
+              gg ? ` transform="rotate(${(-gg).toFixed(2)} ${x.toFixed(1)} ${y.toFixed(1)})"` : ''
+          h += `<circle class="anel" r="${R_HUB + 3 * PASSO + 90}"/>`
+          RZ.forEach((rz, r) => {
+            const [hx, hy] = hub(r),
+              [ax, ay] = em(r, 150, 0)
+            h += `<line class="raio" x1="${ax}" y1="${ay}" x2="${hx}" y2="${hy}"/>`
+          })
+          RZ.forEach((rz, r) => {
+            const [hx, hy] = hub(r),
+              ativo = S.zoom === r,
+              k = rz.cor
+            const tem = Object.values(NOS).some((n) => n.r === r && has(n.id))
+            const meus = Object.values(NOS).filter((n) => n.r === r)
+            h += `<g class="est ${ativo ? 'ativo' : ''} ${tem ? 'tem' : ''}" data-i="${r}">`
+            meus.forEach((n) => {
+              const A = n.pai ? NOS[n.pai].pos : [hx, hy],
+                B = n.pos,
+                on = has(n.id),
+                da = n.pai || 'h' + r
+              if (on)
+                h += `<line class="lg" data-a="${da}" data-b="${n.id}" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`
+              h += `<line class="ln ${on ? 'on' : ''}" data-a="${da}" data-b="${n.id}" style="--k:${k}" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`
+            })
+            meus.forEach((n) => {
+              const [x, y] = n.pos,
+                on = has(n.id),
+                sel = S.sel === n.id,
+                r0 = 24,
+                disp = !on && livre(n)
+              h += `<g data-id="${n.id}" class="nd ${on ? 'on' : ''} ${disp ? 'disp' : ''}" style="--k:${k}" data-i="${r}" tabindex="${ativo ? 0 : -1}" role="button" aria-label="${esc(n.nome)}, nível ${n.nivel}">
+        ${on ? `<circle class="g" cx="${x}" cy="${y}" r="${r0 + 10}"/>` : ''}
+        ${sel ? `<circle class="sel" cx="${x}" cy="${y}" r="${r0 + 9}"/>` : ''}
         <circle class="o" cx="${x}" cy="${y}" r="${r0}"/>
-        <text class="n" x="${x}" y="${y}"${ativo?dv(x,y):''}>${n.nivel}</text>
-        <text class="lb" x="${x}" y="${y+r0+18}"${ativo?dv(x,y):''}>${quebra(n.nome,x)}</text>
-        ${FICHA&&disp?`<text class="cs" x="${x}" y="${y-r0-10}"${ativo?dv(x,y):''}>${n.requer&&!S.mestre?'mestre libera':pts(n.nivel)}</text>`:''}
-      </g>`});
-    const [nx,ny]=em(r,R_HUB-88,0);
-    h+=`<g class="hub" data-i="${r}" tabindex="${S.zoom===null?0:-1}" role="button" aria-label="${esc(rz.nome)}">
+        <text class="n" x="${x}" y="${y}"${ativo ? dv(x, y) : ''}>${n.nivel}</text>
+        <text class="lb" x="${x}" y="${y + r0 + 18}"${ativo ? dv(x, y) : ''}>${quebra(n.nome, x)}</text>
+        ${FICHA && disp ? `<text class="cs" x="${x}" y="${y - r0 - 10}"${ativo ? dv(x, y) : ''}>${n.requer && !S.mestre ? 'mestre libera' : pts(n.nivel)}</text>` : ''}
+      </g>`
+            })
+            const [nx, ny] = em(r, R_HUB - 88, 0)
+            h += `<g class="hub" data-i="${r}" tabindex="${S.zoom === null ? 0 : -1}" role="button" aria-label="${esc(rz.nome)}">
       <circle class="g" cx="${hx}" cy="${hy}" r="62"/><circle class="b" cx="${hx}" cy="${hy}" r="46"/>
-      <text class="kj" x="${hx}" y="${hy}"${ativo?dv(hx,hy):''}>${rz.kj}</text>
-      <text class="nm" x="${nx}" y="${ny+7}" text-anchor="middle">${esc(rz.nome)}</text></g></g>`;
-  });
-  h+=`<g class="centro"><circle class="b" r="96"/><circle class="anel" r="112"/><text class="kj" y="4">呪</text></g>`;
-  $('cam').innerHTML=h;
-  onda.nos={};onda.linhas={};offs={};
-  $('cam').querySelectorAll('.nd[data-id]').forEach(el=>{onda.nos[el.dataset.id]=el});
-  $('cam').querySelectorAll('line[data-a]').forEach(el=>{const L={el,a:el.dataset.a,b:el.dataset.b};(onda.linhas[L.a]??=[]).push(L);(onda.linhas[L.b]??=[]).push(L)});
-  if(!$('aneisA').childElementCount){
-    $('aneisA').innerHTML=`<circle class="anel d" r="165"/><circle class="anel d" r="${R_HUB+3*PASSO+140}"/>`;
-    $('aneisB').innerHTML=`<circle class="anel f" r="${R_HUB}"/><circle class="anel f" r="${R_HUB+2*PASSO}"/>`;}
-  document.body.classList.toggle('zoom',S.zoom!==null);
-  if(S.zoom===null)document.body.classList.remove('pronto');
-  $('pn').textContent=S.pts;
-}
+      <text class="kj" x="${hx}" y="${hy}"${ativo ? dv(hx, hy) : ''}>${rz.kj}</text>
+      <text class="nm" x="${nx}" y="${ny + 7}" text-anchor="middle">${esc(rz.nome)}</text></g></g>`
+          })
+          h += `<g class="centro"><circle class="b" r="96"/><circle class="anel" r="112"/><text class="kj" y="4">呪</text></g>`
+          $('cam').innerHTML = h
+          onda.nos = {}
+          onda.linhas = {}
+          offs = {}
+          $('cam')
+            .querySelectorAll('.nd[data-id]')
+            .forEach((el) => {
+              onda.nos[el.dataset.id] = el
+            })
+          $('cam')
+            .querySelectorAll('line[data-a]')
+            .forEach((el) => {
+              const L = { el, a: el.dataset.a, b: el.dataset.b }
+              ;(onda.linhas[L.a] ??= []).push(L)
+              ;(onda.linhas[L.b] ??= []).push(L)
+            })
+          if (!$('aneisA').childElementCount) {
+            $('aneisA').innerHTML =
+              `<circle class="anel d" r="165"/><circle class="anel d" r="${R_HUB + 3 * PASSO + 140}"/>`
+            $('aneisB').innerHTML =
+              `<circle class="anel f" r="${R_HUB}"/><circle class="anel f" r="${R_HUB + 2 * PASSO}"/>`
+          }
+          document.body.classList.toggle('zoom', S.zoom !== null)
+          if (S.zoom === null) document.body.classList.remove('pronto')
+          $('pn').textContent = S.pts
+        }
 
-/* ---------- câmera (igual à dos estilos) ---------- */
-const celular=()=>innerWidth<=760;
-const norm=a=>((a%360)+540)%360-180;
-const giro=()=>celular()&&S.zoom!==null?norm(90-ang(S.zoom)):0;
-const gira=(x,y,g)=>{const c=Math.cos(rad(g)),s=Math.sin(rad(g));return[x*c-y*s,x*s+y*c]};
-function camera(){
-  const W=innerWidth,H=innerHeight,cel=celular(),g=giro();
-  let k,tx,ty;
-  if(S.zoom===null){k=Math.min(W,H)/(2*(cel?R_HUB+2*PASSO+90:R_HUB+3*PASSO+70));tx=W/2;ty=H/2}
-  else{
-    const pts=[hub(S.zoom)];Object.values(NOS).forEach(n=>{if(n.r===S.zoom){pts.push(n.pos);pts.push(em(n.r,R_HUB+n.nivel*PASSO+40,n.o))}});
-    pts.forEach((q,j)=>{pts[j]=gira(q[0],q[1],g)});
-    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;pts.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
-    const pad=cel?70:95;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
-    const ax=cel?0:390,ay=cel?58:60,aw=W-ax-(cel?0:20),ah=(cel?H-96:H)-ay-6;
-    k=Math.min(aw/(x1-x0),ah/(y1-y0),2.4);
-    tx=ax+aw/2-k*(x0+x1)/2;ty=ay+ah/2-k*(y0+y1)/2;
-  }
-  const [rx,ry]=gira(1000,1000,g),ox=tx-k*rx,oy=ty-k*ry;
-  cam={k,ox,oy,g};
-  const m=$('mundo'),t=`translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) rotate(${g.toFixed(2)}deg) scale(${k.toFixed(4)})`;
-  if(m.style.transform===t){if(S.zoom!==null)document.body.classList.add('pronto');return}
-  if(!animar){m.classList.remove('anda');m.style.transform=t;if(S.zoom!==null)document.body.classList.add('pronto');return}
-  m.classList.add('anda');m.style.transform=t;
-}
-let animar=false;
-$('mundo').addEventListener('transitionend',e=>{if(e.target!==$('mundo'))return;$('mundo').classList.remove('anda');if(S.zoom!==null)document.body.classList.add('pronto')});
+        /* ---------- câmera (igual à dos estilos) ---------- */
+        const celular = () => innerWidth <= 760
+        const norm = (a) => (((a % 360) + 540) % 360) - 180
+        const giro = () => (celular() && S.zoom !== null ? norm(90 - ang(S.zoom)) : 0)
+        const gira = (x, y, g) => {
+          const c = Math.cos(rad(g)),
+            s = Math.sin(rad(g))
+          return [x * c - y * s, x * s + y * c]
+        }
+        function camera() {
+          const W = innerWidth,
+            H = innerHeight,
+            cel = celular(),
+            g = giro()
+          let k, tx, ty
+          if (S.zoom === null) {
+            k = Math.min(W, H) / (2 * (cel ? R_HUB + 2 * PASSO + 90 : R_HUB + 3 * PASSO + 70))
+            tx = W / 2
+            ty = H / 2
+          } else {
+            const pts = [hub(S.zoom)]
+            Object.values(NOS).forEach((n) => {
+              if (n.r === S.zoom) {
+                pts.push(n.pos)
+                pts.push(em(n.r, R_HUB + n.nivel * PASSO + 40, n.o))
+              }
+            })
+            pts.forEach((q, j) => {
+              pts[j] = gira(q[0], q[1], g)
+            })
+            let x0 = Infinity,
+              y0 = Infinity,
+              x1 = -Infinity,
+              y1 = -Infinity
+            pts.forEach(([x, y]) => {
+              x0 = Math.min(x0, x)
+              y0 = Math.min(y0, y)
+              x1 = Math.max(x1, x)
+              y1 = Math.max(y1, y)
+            })
+            const pad = cel ? 70 : 95
+            x0 -= pad
+            y0 -= pad
+            x1 += pad
+            y1 += pad
+            const ax = cel ? 0 : 390,
+              ay = cel ? 58 : 60,
+              aw = W - ax - (cel ? 0 : 20),
+              ah = (cel ? H - 96 : H) - ay - 6
+            k = Math.min(aw / (x1 - x0), ah / (y1 - y0), 2.4)
+            tx = ax + aw / 2 - (k * (x0 + x1)) / 2
+            ty = ay + ah / 2 - (k * (y0 + y1)) / 2
+          }
+          const [rx, ry] = gira(1000, 1000, g),
+            ox = tx - k * rx,
+            oy = ty - k * ry
+          cam = { k, ox, oy, g }
+          const m = $('mundo'),
+            t = `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) rotate(${g.toFixed(2)}deg) scale(${k.toFixed(4)})`
+          if (m.style.transform === t) {
+            if (S.zoom !== null) document.body.classList.add('pronto')
+            return
+          }
+          if (!animar) {
+            m.classList.remove('anda')
+            m.style.transform = t
+            if (S.zoom !== null) document.body.classList.add('pronto')
+            return
+          }
+          m.classList.add('anda')
+          m.style.transform = t
+        }
+        let animar = false
+        $('mundo').addEventListener('transitionend', (e) => {
+          if (e.target !== $('mundo')) return
+          $('mundo').classList.remove('anda')
+          if (S.zoom !== null) document.body.classList.add('pronto')
+        })
 
-/* ---------- painel ---------- */
-function painel(){
-  if(S.zoom===null)return;
-  const r=S.zoom,rz=RZ[r];
-  $('pkj').textContent=rz.kj;$('pnome').textContent=rz.nome;$('pconc').textContent=rz.tema||'';
-  const n=S.sel&&NOS[S.sel]?.r===r?NOS[S.sel]:null;
-  if(!n){$('hab').innerHTML=`<p class="vazio">Controle de energia que todo feiticeiro já tem. Cada bolinha tem 2 caminhos pra seguir. Toque numa bolinha pra ver a habilidade${FICHA?' e aprender':''}.</p>
+        /* ---------- painel ---------- */
+        function painel() {
+          if (S.zoom === null) return
+          const r = S.zoom,
+            rz = RZ[r]
+          $('pkj').textContent = rz.kj
+          $('pnome').textContent = rz.nome
+          $('pconc').textContent = rz.tema || ''
+          const n = S.sel && NOS[S.sel]?.r === r ? NOS[S.sel] : null
+          if (!n) {
+            $('hab').innerHTML =
+              `<p class="vazio">Controle de energia que todo feiticeiro já tem. Cada bolinha tem 2 caminhos pra seguir. Toque numa bolinha pra ver a habilidade${FICHA ? ' e aprender' : ''}.</p>
     <ul class="leg"><li><i class="d"></i>tracejada: dá pra aprender agora</li><li><i class="c"></i>cheia: já aprendida</li><li><i class="a"></i>apagada: precisa da anterior</li></ul>
-    <p class="vazio">O número é o <b>nível</b>. Aprender custa <b>o nível em Pontos de Treino</b> (1, 2 ou 3).</p>`;$('hab').style.removeProperty('--k');return}
-  $('hab').style.setProperty('--k',rz.cor);
-  let bt;
-  const podeEsq=!FICHA||S.mestre;
-  if(has(n.id))bt=`<button disabled>Aprendida ✓</button>${podeEsq?'<button data-a="esq">Esquecer</button>':''}`;
-  else if(!livre(n))bt=`<button disabled>Exige ${esc(NOS[n.pai].nome)}</button>`;
-  else if(n.requer&&FICHA&&!S.mestre)bt=`<button disabled>O mestre libera</button>`;
-  else bt=`<button class="go" data-a="apr" ${pode(n)?'':'disabled'}>Aprender (${pts(n.nivel)})</button>${S.pts<n.nivel?`<small class="novo">Faltam pontos: você tem ${S.pts}.</small>`:''}`;
-  $('hab').innerHTML=`<div class="pth">${esc(rz.nome)}</div><h2>${esc(n.nome)}</h2>
-    <div class="meta"><span>Nível</span><b>${n.nivel}</b><span>Custo</span><b>${has(n.id)?'—':pts(n.nivel)}</b><span>Exige</span><b><a class="sem">${n.pai?esc(NOS[n.pai].nome):'—'}</a></b></div>
-    <p>${md(n.fx)}</p>${n.requer?`<p class="req">${esc(n.requer)}</p>`:''}<div class="act">${bt}</div>`;
-}
+    <p class="vazio">O número é o <b>nível</b>. Aprender custa <b>o nível em Pontos de Treino</b> (1, 2 ou 3).</p>`
+            $('hab').style.removeProperty('--k')
+            return
+          }
+          $('hab').style.setProperty('--k', rz.cor)
+          let bt
+          const podeEsq = !FICHA || S.mestre
+          if (has(n.id))
+            bt = `<button disabled>Aprendida ✓</button>${podeEsq ? '<button data-a="esq">Esquecer</button>' : ''}`
+          else if (!livre(n)) bt = `<button disabled>Exige ${esc(NOS[n.pai].nome)}</button>`
+          else if (n.requer && FICHA && !S.mestre) bt = `<button disabled>O mestre libera</button>`
+          else
+            bt = `<button class="go" data-a="apr" ${pode(n) ? '' : 'disabled'}>Aprender (${pts(n.nivel)})</button>${S.pts < n.nivel ? `<small class="novo">Faltam pontos: você tem ${S.pts}.</small>` : ''}`
+          $('hab').innerHTML = `<div class="pth">${esc(rz.nome)}</div><h2>${esc(n.nome)}</h2>
+    <div class="meta"><span>Nível</span><b>${n.nivel}</b><span>Custo</span><b>${has(n.id) ? '—' : pts(n.nivel)}</b><span>Exige</span><b><a class="sem">${n.pai ? esc(NOS[n.pai].nome) : '—'}</a></b></div>
+    <p>${md(n.fx)}</p>${n.requer ? `<p class="req">${esc(n.requer)}</p>` : ''}<div class="act">${bt}</div>`
+        }
 
-/* ---------- onda do mouse (igual à dos estilos) ---------- */
-let cam={k:1,ox:0,oy:0},offs={},ptr=null,ult=null,rodando=false,prevT=0;
-const onda={nos:{},linhas:{}};
-const PUSH=.12,MAXPX=22,RAIOPX=170;
-const basePos=id=>id[0]==='h'?hub(+id.slice(1)):NOS[id].pos;
-const vizinhos=id=>{const n=NOS[id];if(!n)return[];return[n.pai,...(n.filhos||[]).map(f=>f.id)].filter(Boolean)};
-const vizinho=id=>{let x=0,y=0;for(const m of vizinhos(id)){const o=offs[m];if(o){x+=o.x*.3;y+=o.y*.3}}return[x,y]};
-const desloc=id=>{if(id[0]==='h')return[0,0];const o=offs[id]||{x:0,y:0},v=vizinho(id);return[o.x+v[0],o.y+v[1]]};
-function passo(ts){
-  const dt=Math.min(3,(ts-(prevT||ts))/16.67)||1;prevT=ts;
-  const mexidos=new Set();
-  if(ptr&&!cam.g&&!$('mundo').classList.contains('anda')){
-    const x=(ptr.x-cam.ox)/cam.k-1000,y=(ptr.y-cam.oy)/cam.k-1000;
-    const RAIO=RAIOPX/cam.k;
-    if(ult){const vx=x-ult.x,vy=y-ult.y;
-      if(vx||vy)for(const id in onda.nos){const [bx,by]=basePos(id),d=Math.hypot(bx-x,by-y);if(d>RAIO)continue;
-        const f=(1-d/RAIO)**2,o=offs[id]??={x:0,y:0,vx:0,vy:0};o.vx+=vx*f*PUSH;o.vy+=vy*f*PUSH}}
-    ult={x,y};ptr.parado=(ptr.parado||0)+1;
-  }
-  const kk=1-Math.pow(1-.09,dt),damp=Math.pow(.86,dt),MAXOFF=MAXPX/cam.k;
-  for(const id in offs){const o=offs[id];
-    o.vx=(o.vx-o.x*kk)*damp;o.vy=(o.vy-o.y*kk)*damp;o.x+=o.vx*dt;o.y+=o.vy*dt;
-    const m=Math.hypot(o.x,o.y);if(m>MAXOFF){o.x*=MAXOFF/m;o.y*=MAXOFF/m}
-    mexidos.add(id);vizinhos(id).forEach(v=>mexidos.add(v));
-    if(Math.abs(o.x)<.05&&Math.abs(o.y)<.05&&Math.abs(o.vx)<.05&&Math.abs(o.vy)<.05)delete offs[id];}
-  const linhas=new Set();
-  for(const id of mexidos){const el=onda.nos[id];if(!el)continue;const [dx,dy]=desloc(id);
-    el.setAttribute('transform',dx||dy?`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`:'');(onda.linhas[id]||[]).forEach(L=>linhas.add(L))}
-  for(const L of linhas){const [ax,ay]=basePos(L.a),[bx,by]=basePos(L.b),da=desloc(L.a),db=desloc(L.b);
-    L.el.setAttribute('x1',(ax+da[0]).toFixed(1));L.el.setAttribute('y1',(ay+da[1]).toFixed(1));L.el.setAttribute('x2',(bx+db[0]).toFixed(1));L.el.setAttribute('y2',(by+db[1]).toFixed(1))}
-  if(Object.keys(offs).length||(ptr&&ptr.parado<3)){requestAnimationFrame(passo)}else{rodando=false;prevT=0;ult=null}
-}
-const ligarOnda=()=>{if(!rodando&&motion){rodando=true;requestAnimationFrame(passo)}};
-addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY,parado:0};ligarOnda()},{passive:true});
-document.addEventListener('pointerleave',()=>{ptr=null;ult=null});
+        /* ---------- onda do mouse (igual à dos estilos) ---------- */
+        let cam = { k: 1, ox: 0, oy: 0 },
+          offs = {},
+          ptr = null,
+          ult = null,
+          rodando = false,
+          prevT = 0
+        const onda = { nos: {}, linhas: {} }
+        const PUSH = 0.12,
+          MAXPX = 22,
+          RAIOPX = 170
+        const basePos = (id) => (id[0] === 'h' ? hub(+id.slice(1)) : NOS[id].pos)
+        const vizinhos = (id) => {
+          const n = NOS[id]
+          if (!n) return []
+          return [n.pai, ...(n.filhos || []).map((f) => f.id)].filter(Boolean)
+        }
+        const vizinho = (id) => {
+          let x = 0,
+            y = 0
+          for (const m of vizinhos(id)) {
+            const o = offs[m]
+            if (o) {
+              x += o.x * 0.3
+              y += o.y * 0.3
+            }
+          }
+          return [x, y]
+        }
+        const desloc = (id) => {
+          if (id[0] === 'h') return [0, 0]
+          const o = offs[id] || { x: 0, y: 0 },
+            v = vizinho(id)
+          return [o.x + v[0], o.y + v[1]]
+        }
+        function passo(ts) {
+          const dt = Math.min(3, (ts - (prevT || ts)) / 16.67) || 1
+          prevT = ts
+          const mexidos = new Set()
+          if (ptr && !cam.g && !$('mundo').classList.contains('anda')) {
+            const x = (ptr.x - cam.ox) / cam.k - 1000,
+              y = (ptr.y - cam.oy) / cam.k - 1000
+            const RAIO = RAIOPX / cam.k
+            if (ult) {
+              const vx = x - ult.x,
+                vy = y - ult.y
+              if (vx || vy)
+                for (const id in onda.nos) {
+                  const [bx, by] = basePos(id),
+                    d = Math.hypot(bx - x, by - y)
+                  if (d > RAIO) continue
+                  const f = (1 - d / RAIO) ** 2,
+                    o = (offs[id] ??= { x: 0, y: 0, vx: 0, vy: 0 })
+                  o.vx += vx * f * PUSH
+                  o.vy += vy * f * PUSH
+                }
+            }
+            ult = { x, y }
+            ptr.parado = (ptr.parado || 0) + 1
+          }
+          const kk = 1 - Math.pow(1 - 0.09, dt),
+            damp = Math.pow(0.86, dt),
+            MAXOFF = MAXPX / cam.k
+          for (const id in offs) {
+            const o = offs[id]
+            o.vx = (o.vx - o.x * kk) * damp
+            o.vy = (o.vy - o.y * kk) * damp
+            o.x += o.vx * dt
+            o.y += o.vy * dt
+            const m = Math.hypot(o.x, o.y)
+            if (m > MAXOFF) {
+              o.x *= MAXOFF / m
+              o.y *= MAXOFF / m
+            }
+            mexidos.add(id)
+            vizinhos(id).forEach((v) => mexidos.add(v))
+            if (
+              Math.abs(o.x) < 0.05 &&
+              Math.abs(o.y) < 0.05 &&
+              Math.abs(o.vx) < 0.05 &&
+              Math.abs(o.vy) < 0.05
+            )
+              delete offs[id]
+          }
+          const linhas = new Set()
+          for (const id of mexidos) {
+            const el = onda.nos[id]
+            if (!el) continue
+            const [dx, dy] = desloc(id)
+            el.setAttribute('transform', dx || dy ? `translate(${dx.toFixed(1)} ${dy.toFixed(1)})` : '')
+            ;(onda.linhas[id] || []).forEach((L) => linhas.add(L))
+          }
+          for (const L of linhas) {
+            const [ax, ay] = basePos(L.a),
+              [bx, by] = basePos(L.b),
+              da = desloc(L.a),
+              db = desloc(L.b)
+            L.el.setAttribute('x1', (ax + da[0]).toFixed(1))
+            L.el.setAttribute('y1', (ay + da[1]).toFixed(1))
+            L.el.setAttribute('x2', (bx + db[0]).toFixed(1))
+            L.el.setAttribute('y2', (by + db[1]).toFixed(1))
+          }
+          if (Object.keys(offs).length || (ptr && ptr.parado < 3)) {
+            requestAnimationFrame(passo)
+          } else {
+            rodando = false
+            prevT = 0
+            ult = null
+          }
+        }
+        const ligarOnda = () => {
+          if (!rodando && motion) {
+            rodando = true
+            requestAnimationFrame(passo)
+          }
+        }
+        addEventListener(
+          'pointermove',
+          (e) => {
+            if (e.pointerType !== 'mouse') return
+            ptr = { x: e.clientX, y: e.clientY, parado: 0 }
+            ligarOnda()
+          },
+          { passive: true },
+        )
+        document.addEventListener('pointerleave', () => {
+          ptr = null
+          ult = null
+        })
 
-function tudo(anima=true){animar=anima&&motion;desenhar();camera();painel()}
-const zoomEm=r=>{S.zoom=r;if(S.sel&&NOS[S.sel]?.r!==r)S.sel=null;tudo()};
-const sair=()=>{if(S.zoom===null)return;gaveta(false);S.zoom=null;S.sel=null;tudo()};
+        function tudo(anima = true) {
+          animar = anima && motion
+          desenhar()
+          camera()
+          painel()
+        }
+        const zoomEm = (r) => {
+          S.zoom = r
+          if (S.sel && NOS[S.sel]?.r !== r) S.sel = null
+          tudo()
+        }
+        const sair = () => {
+          if (S.zoom === null) return
+          gaveta(false)
+          S.zoom = null
+          S.sel = null
+          tudo()
+        }
 
-/* ---------- eventos ---------- */
-const gaveta=a=>{$('painel').classList.toggle('aberto',a);$('gaveta').setAttribute('aria-expanded',a);$('gaveta').textContent=a?'▾':'▴';$('gaveta').setAttribute('aria-label',a?'Esconder detalhes':'Mostrar detalhes')};
-$('gaveta').addEventListener('click',()=>gaveta(!$('painel').classList.contains('aberto')));
-function clicar(e){
-  const nd=e.target.closest('.nd'),hb=e.target.closest('.hub'),es=e.target.closest('.est');
-  if(!nd&&!hb&&!es&&celular()&&$('painel').classList.contains('aberto')){gaveta(false);return}
-  if(nd&&celular())gaveta(true);
-  if(nd){S.zoom=+nd.dataset.i;S.sel=nd.dataset.id;tudo();return}
-  if(hb||es){zoomEm(+(hb||es).dataset.i);return}
-  sair();
-}
-addEventListener('click',e=>{if(e.target.closest('.ui'))return;clicar(e)});
-$('mapa').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clicar(e)}});
-addEventListener('keydown',e=>{if(e.key==='Escape')sair()});
-$('voltar').addEventListener('click',sair);
-$('hab').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||!S.sel)return;const n=NOS[S.sel];
-  if(b.dataset.a==='apr'&&pode(n)){S.tem[n.id]=n.nivel;S.pts-=n.nivel}
-  if(b.dataset.a==='esq'&&has(n.id)){ // esquece este e os que vêm depois dele, devolvendo os pontos
-    const tira=no=>{if(S.tem[no.id]){S.pts+=+S.tem[no.id]||NOS[no.id].nivel;delete S.tem[no.id]}(no.filhos||[]).forEach(tira)};tira(n)}
-  salvar();tudo()});
-$('menos').addEventListener('click',()=>{if(S.pts>0){S.pts--;salvar();tudo()}});
-$('mais').addEventListener('click',()=>{S.pts++;salvar();tudo()});
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{animar=false;desenhar();camera()},80)});
+        /* ---------- eventos ---------- */
+        const gaveta = (a) => {
+          $('painel').classList.toggle('aberto', a)
+          $('gaveta').setAttribute('aria-expanded', a)
+          $('gaveta').textContent = a ? '▾' : '▴'
+          $('gaveta').setAttribute('aria-label', a ? 'Esconder detalhes' : 'Mostrar detalhes')
+        }
+        $('gaveta').addEventListener('click', () => gaveta(!$('painel').classList.contains('aberto')))
+        function clicar(e) {
+          const nd = e.target.closest('.nd'),
+            hb = e.target.closest('.hub'),
+            es = e.target.closest('.est')
+          if (!nd && !hb && !es && celular() && $('painel').classList.contains('aberto')) {
+            gaveta(false)
+            return
+          }
+          if (nd && celular()) gaveta(true)
+          if (nd) {
+            S.zoom = +nd.dataset.i
+            S.sel = nd.dataset.id
+            tudo()
+            return
+          }
+          if (hb || es) {
+            zoomEm(+(hb || es).dataset.i)
+            return
+          }
+          sair()
+        }
+        addEventListener('click', (e) => {
+          if (e.target.closest('.ui')) return
+          clicar(e)
+        })
+        $('mapa').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            clicar(e)
+          }
+        })
+        addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') sair()
+        })
+        $('voltar').addEventListener('click', sair)
+        $('hab').addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-a]')
+          if (!b || !S.sel) return
+          const n = NOS[S.sel]
+          if (b.dataset.a === 'apr' && pode(n)) {
+            S.tem[n.id] = n.nivel
+            S.pts -= n.nivel
+          }
+          if (b.dataset.a === 'esq' && has(n.id)) {
+            // esquece este e os que vêm depois dele, devolvendo os pontos
+            const tira = (no) => {
+              if (S.tem[no.id]) {
+                S.pts += +S.tem[no.id] || NOS[no.id].nivel
+                delete S.tem[no.id]
+              }
+              ;(no.filhos || []).forEach(tira)
+            }
+            tira(n)
+          }
+          salvar()
+          tudo()
+        })
+        $('menos').addEventListener('click', () => {
+          if (S.pts > 0) {
+            S.pts--
+            salvar()
+            tudo()
+          }
+        })
+        $('mais').addEventListener('click', () => {
+          S.pts++
+          salvar()
+          tudo()
+        })
+        let rz
+        addEventListener('resize', () => {
+          clearTimeout(rz)
+          rz = setTimeout(() => {
+            animar = false
+            desenhar()
+            camera()
+          }, 80)
+        })
 
-/* ---------- dados ---------- */
-fetch('/data/energia.json').then(r=>r.json()).then(d=>{montar(d);
-  if(!FICHA){tudo(false);return}
-  addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.tipo!=='jj-energia-iniciar')return;
-    const m=e.data;S.pts=m.pts|0;S.tem={...(m.tem||{})};S.mestre=!!m.mestre;
-    $('dica').textContent=m.mestre?'Árvore do personagem (você pode desfazer compras)':'Toque num ramo e depois numa bolinha tracejada pra aprender';
-    tudo(false)});
-  parent.postMessage({tipo:'jj-energia-pronta'},location.origin);
-});
-})();
-</script>
-<script src="/ferramentas/glossario.js"></script>
-</body>
+        /* ---------- dados ---------- */
+        fetch('/data/energia.json')
+          .then((r) => r.json())
+          .then((d) => {
+            montar(d)
+            if (!FICHA) {
+              tudo(false)
+              return
+            }
+            addEventListener('message', (e) => {
+              if (e.origin !== location.origin || e.data?.tipo !== 'jj-energia-iniciar') return
+              const m = e.data
+              S.pts = m.pts | 0
+              S.tem = { ...(m.tem || {}) }
+              S.mestre = !!m.mestre
+              $('dica').textContent = m.mestre
+                ? 'Árvore do personagem (você pode desfazer compras)'
+                : 'Toque num ramo e depois numa bolinha tracejada pra aprender'
+              tudo(false)
+            })
+            parent.postMessage({ tipo: 'jj-energia-pronta' }, location.origin)
+          })
+      })()
+    </script>
+    <script src="/ferramentas/glossario.js"></script>
+  </body>
 </html>

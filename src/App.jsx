@@ -13,7 +13,12 @@ import MinhaArvore from './pages/ficha/MinhaArvore'
 
 function Protegida({ children, mestre }) {
   const { sessao, perfil } = useSessao()
-  if (sessao === undefined || (sessao && mestre && !perfil)) return <main className="wrap"><p className="mute">Carregando…</p></main>
+  if (sessao === undefined || (sessao && mestre && !perfil))
+    return (
+      <main className="wrap">
+        <p className="mute">Carregando…</p>
+      </main>
+    )
   if (!sessao) return <Navigate to="/entrar" replace />
   if (mestre && perfil?.papel !== 'mestre') return <Navigate to="/feiticeiros" replace />
   return children
@@ -25,16 +30,44 @@ export default function App() {
       <Fundo />
       <Cinematica />
       <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/entrar" element={<Entrar />} />
-      <Route path="/feiticeiros" element={<Protegida><Feiticeiros /></Protegida>} />
-      <Route path="/guia" element={<Guia />} />
-      <Route path="/cena" element={<Cena />} />
-      <Route path="/mesa" element={<Protegida mestre><Mesa /></Protegida>} />
-      <Route path="/ficha/:id/arvore" element={<Protegida><MinhaArvore /></Protegida>} />
-      <Route path="/ficha/:id" element={<Protegida><Ficha /></Protegida>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/entrar" element={<Entrar />} />
+        <Route
+          path="/feiticeiros"
+          element={
+            <Protegida>
+              <Feiticeiros />
+            </Protegida>
+          }
+        />
+        <Route path="/guia" element={<Guia />} />
+        <Route path="/cena" element={<Cena />} />
+        <Route
+          path="/mesa"
+          element={
+            <Protegida mestre>
+              <Mesa />
+            </Protegida>
+          }
+        />
+        <Route
+          path="/ficha/:id/arvore"
+          element={
+            <Protegida>
+              <MinhaArvore />
+            </Protegida>
+          }
+        />
+        <Route
+          path="/ficha/:id"
+          element={
+            <Protegida>
+              <Ficha />
+            </Protegida>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   )
 }

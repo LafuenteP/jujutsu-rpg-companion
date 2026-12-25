@@ -31,22 +31,30 @@ export default defineConfig({
         globIgnores: ['gifs/**', 'cinematicas/**', 'ferramentas/**'],
         navigateFallbackDenylist: [/^\/ferramentas\//, /^\/gifs\//],
         runtimeCaching: [
-          { // ferramentas (tabuleiro, árvore, roleta): sempre a versão mais nova; sem internet, a última vista
+          {
+            // ferramentas (tabuleiro, árvore, roleta): sempre a versão mais nova; sem internet, a última vista
             urlPattern: ({ url }) => url.pathname.startsWith('/ferramentas/'),
             handler: 'NetworkFirst',
             options: { cacheName: 'ferramentas', networkTimeoutSeconds: 4 },
           },
-          { // lista de GIFs: busca a versão nova; sem internet, usa a última
+          {
+            // lista de GIFs: busca a versão nova; sem internet, usa a última
             urlPattern: ({ url }) => url.pathname === '/gifs/gifs.json',
             handler: 'NetworkFirst',
             options: { cacheName: 'gifs-lista' },
           },
-          { // fontes do Google
-            urlPattern: ({ url }) => url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com'),
+          {
+            // fontes do Google
+            urlPattern: ({ url }) =>
+              url.origin.includes('fonts.googleapis.com') || url.origin.includes('fonts.gstatic.com'),
             handler: 'CacheFirst',
-            options: { cacheName: 'fontes', expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 } },
+            options: {
+              cacheName: 'fontes',
+              expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
           },
-          { // GIFs: salvos quando vistos pela primeira vez
+          {
+            // GIFs: salvos quando vistos pela primeira vez
             urlPattern: ({ url }) => url.pathname.startsWith('/gifs/') && url.pathname.endsWith('.gif'),
             handler: 'CacheFirst',
             options: { cacheName: 'gifs', expiration: { maxEntries: 120 } },

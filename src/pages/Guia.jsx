@@ -30,7 +30,6 @@ const ZONAS_TXT = `
 <ul><li>Quem empurra escolhe: <b>mover</b> o alvo pra uma zona vizinha, <b>prensar</b> na parede (se a zona tiver Paredes) ou <b>jogar pela borda</b> (se tiver Borda alta).</li>
 <li>Ninguém é empurrado pra uma zona de <b>Difícil acesso</b> nem pra uma <b>Estreita</b> que já está cheia.</li></ul></div>`
 
-
 // "Como jogar em 2 minutos": o básico pra quem nunca jogou (regras decididas no vault: Núcleo de Rolagem e Combate)
 const BASICO_TXT = `
 <div class="zb b"><h3><i>骰</i> Fazer um teste</h3>
@@ -74,7 +73,11 @@ const TECNICA_TXT = `
 
 // "O que dá pra fazer no seu turno": lista de ações do vault (Combate.md, seção 3)
 const ACOES = [
-  ['Atacar', 1, 'Corpo a corpo (mesma zona) ou à distância (zona vizinha; uma mais longe com −2). Dá pra atacar até 3 vezes no turno, sem penalidade.'],
+  [
+    'Atacar',
+    1,
+    'Corpo a corpo (mesma zona) ou à distância (zona vizinha; uma mais longe com −2). Dá pra atacar até 3 vezes no turno, sem penalidade.',
+  ],
   ['Andar', 1, 'Ir pra uma zona vizinha. No máximo 2 por turno. Lento: cada Andar custa 2 ações.'],
   ['Técnica simples', 1, 'Usar a sua técnica inata do jeito simples. Custa 1 EA.'],
   ['Técnica forte', 2, 'O uso forte da técnica. Custa 2 EA. Cada EA a mais soma +1d4.'],
@@ -83,12 +86,19 @@ const ACOES = [
   ['Encurtar', 1, 'Acabar com o Afastado e chegar perto de quem se afastou de você.'],
   ['Guarda', 1, '+2 nas suas defesas até o seu próximo turno.'],
   ['Ajudar', 2, 'Um aliado ganha +2 no próximo teste dele.'],
-  ['Preparar', 1, 'Escolha uma ação e um gatilho ("ataco quem passar pela porta"). Ela acontece fora do seu turno, quando o gatilho vier.'],
+  [
+    'Preparar',
+    1,
+    'Escolha uma ação e um gatilho ("ataco quem passar pela porta"). Ela acontece fora do seu turno, quando o gatilho vier.',
+  ],
   ['Interagir', 1, 'Sacar ou guardar arma, pegar um objeto, abrir uma porta, levantar do chão.'],
   ['Erguer barreira', 2, 'Levantar uma barreira ou cortina.'],
 ]
 const GRATIS = [
-  ['Golpe reforçado', 'Junto com um ataque: gaste 1 EA pra somar +1d4 de dano e rolar o Dado Negro (chance de Black Flash).'],
+  [
+    'Golpe reforçado',
+    'Junto com um ataque: gaste 1 EA pra somar +1d4 de dano e rolar o Dado Negro (chance de Black Flash).',
+  ],
   ['Revestir', 'Quando for atingido: gaste 1 EA pra tirar 1d4 do dano.'],
   ['Defender', 'Esquivar ou Aparar é de graça, contra todos os ataques que você receber.'],
 ]
@@ -100,61 +110,115 @@ const ACOES_TXT = `<div class="acoes-grid">${ACOES.map(([n, c, t]) => `<div clas
 export default function Guia() {
   const [termos, setTermos] = useState(null)
   const [busca, setBusca] = useState('')
-  useEffect(() => { fetch('/data/glossario.json').then((r) => r.json()).then((j) => setTermos(j.termos)).catch(() => setTermos([])) }, [])
+  useEffect(() => {
+    fetch('/data/glossario.json')
+      .then((r) => r.json())
+      .then((j) => setTermos(j.termos))
+      .catch(() => setTermos([]))
+  }, [])
   const filtrados = useMemo(() => {
-    const b = busca.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
-    const sem = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    const b = busca
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+    const sem = (t) =>
+      t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
     return (termos || []).filter((t) => !b || sem(t.nome).includes(b) || sem(t.txt).includes(b))
   }, [termos, busca])
 
   return (
     <main className="wrap guia">
-      <Link className="voltar" to="/">← Início</Link>
+      <Link className="voltar" to="/">
+        ← Início
+      </Link>
       <h1 className="tit">Guia do jogador</h1>
       <p className="mute">Tudo o que aparece colorido nas fichas está explicado aqui.</p>
 
-      <label className="guia-busca">Procurar uma regra
-        <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Ex.: Afastado, Blitz, Paredes" />
+      <label className="guia-busca">
+        Procurar uma regra
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Ex.: Afastado, Blitz, Paredes"
+        />
       </label>
 
-      {!busca && <>
-      <section className="guia-zonas" id="como-jogar">
-        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">骰</i> Como jogar em 2 minutos</span></h2>
-        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: BASICO_TXT }} />
-      </section>
+      {!busca && (
+        <>
+          <section className="guia-zonas" id="como-jogar">
+            <h2 className="sec-etq">
+              <span className="etiqueta">
+                <i className="kj">骰</i> Como jogar em 2 minutos
+              </span>
+            </h2>
+            <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: BASICO_TXT }} />
+          </section>
 
-      <section className="guia-zonas" id="acoes">
-        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">番</i> O que dá pra fazer no seu turno</span></h2>
-        <p className="mute">Você tem <b>3 ações</b> por turno. Gaste como quiser:</p>
-        <div data-glossario="" dangerouslySetInnerHTML={{ __html: ACOES_TXT }} />
-      </section>
+          <section className="guia-zonas" id="acoes">
+            <h2 className="sec-etq">
+              <span className="etiqueta">
+                <i className="kj">番</i> O que dá pra fazer no seu turno
+              </span>
+            </h2>
+            <p className="mute">
+              Você tem <b>3 ações</b> por turno. Gaste como quiser:
+            </p>
+            <div data-glossario="" dangerouslySetInnerHTML={{ __html: ACOES_TXT }} />
+          </section>
 
-      <section className="guia-zonas" id="tecnica">
-        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">術</i> Usando a técnica inata</span></h2>
-        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: TECNICA_TXT }} />
-      </section>
+          <section className="guia-zonas" id="tecnica">
+            <h2 className="sec-etq">
+              <span className="etiqueta">
+                <i className="kj">術</i> Usando a técnica inata
+              </span>
+            </h2>
+            <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: TECNICA_TXT }} />
+          </section>
 
-      <a className="card corte guia-arvore" href="/ferramentas/arvore.html">
-        <b className="kanji carimbo">拳</b>
-        <div><h2>Árvore de estilos</h2><p>Os 9 estilos de luta e seus caminhos. Só pra consulta: pra comprar habilidades, use a árvore da sua ficha.</p></div>
-      </a>
+          <a className="card corte guia-arvore" href="/ferramentas/arvore.html">
+            <b className="kanji carimbo">拳</b>
+            <div>
+              <h2>Árvore de estilos</h2>
+              <p>
+                Os 9 estilos de luta e seus caminhos. Só pra consulta: pra comprar habilidades, use a árvore
+                da sua ficha.
+              </p>
+            </div>
+          </a>
 
-      <section className="guia-zonas">
-        <h2 className="sec-etq"><span className="etiqueta"><i className="kj">域</i> Como funciona o tabuleiro</span></h2>
-        <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: ZONAS_TXT }} />
-      </section>
-      </>}
+          <section className="guia-zonas">
+            <h2 className="sec-etq">
+              <span className="etiqueta">
+                <i className="kj">域</i> Como funciona o tabuleiro
+              </span>
+            </h2>
+            <div className="zonas-txt" data-glossario="" dangerouslySetInnerHTML={{ __html: ZONAS_TXT }} />
+          </section>
+        </>
+      )}
       {termos === null && <p className="mute">Carregando…</p>}
       {GRUPOS.map((g) => {
         const lista = filtrados.filter((t) => t.cat === g.cat)
         if (!lista.length) return null
         return (
           <section key={g.cat} className={'guia-grupo ' + g.cat}>
-            <h2 className="sec-etq"><span className="etiqueta"><i className="kj">{g.kj}</i> {g.nome}</span></h2>
+            <h2 className="sec-etq">
+              <span className="etiqueta">
+                <i className="kj">{g.kj}</i> {g.nome}
+              </span>
+            </h2>
             <dl>
               {lista.map((t) => (
                 <div key={t.nome} className="termo-guia">
-                  <dt>{t.kj && <i className="kj">{t.kj}</i>}{t.nome}</dt>
+                  <dt>
+                    {t.kj && <i className="kj">{t.kj}</i>}
+                    {t.nome}
+                  </dt>
                   <dd dangerouslySetInnerHTML={{ __html: md(t.txt) }} />
                 </div>
               ))}

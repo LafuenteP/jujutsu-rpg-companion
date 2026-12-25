@@ -17,9 +17,19 @@ export default function Fundo() {
   const [, k, o] = KANJI.find(([re]) => re.test(pathname)) || KANJI[0]
   return (
     <div className="fundo-manga" aria-hidden="true">
-      {k.map((c, i) => <span key={c + i} className={'fm-k fk' + (i + 1)}>{c}</span>)}
-      <i className="fm-r fr1" /><i className="fm-r fr2" /><i className="fm-r fr3" />
-      {o.map((c, i) => <span key={c + i} className={'fm-o fo' + (i + 1)}>{c}</span>)}
+      {k.map((c, i) => (
+        <span key={c + i} className={'fm-k fk' + (i + 1)}>
+          {c}
+        </span>
+      ))}
+      <i className="fm-r fr1" />
+      <i className="fm-r fr2" />
+      <i className="fm-r fr3" />
+      {o.map((c, i) => (
+        <span key={c + i} className={'fm-o fo' + (i + 1)}>
+          {c}
+        </span>
+      ))}
     </div>
   )
 }

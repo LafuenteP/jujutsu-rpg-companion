@@ -4,10 +4,11 @@
    Glossário: deixa colorido todo termo de regra (condição, zona, regra) dentro de
    elementos com o atributo data-glossario. Mouse em cima, foco ou toque mostram a explicação.
    Os termos vêm de /data/glossario.json. Conteúdo que muda (painéis) é marcado de novo sozinho. */
-(() => {
+;(() => {
   const COR = { condicao: '#ff6b7a', zona: '#4fd6a0', regra: '#f0b44c' }
   const ROTULO = { condicao: 'Condição', zona: 'Zona', regra: 'Regra' }
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+  const esc = (s) =>
+    String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const md = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
 
   const css = document.createElement('style')
@@ -30,22 +31,32 @@
   pop.setAttribute('role', 'tooltip')
   document.body.appendChild(pop)
 
-  let termos = [], regex = null, aberto = null
+  let termos = [],
+    regex = null,
+    aberto = null
 
   const montar = (lista) => {
     termos = lista
     // termos mais longos primeiro ("Ferida Grave" antes de "Ferido")
     // parênteses de dentro das formas viram não-capturantes, pra numeração dos grupos bater
     const limpa = (f) => f.replace(/\((?!\?)/g, '(?:')
-    const partes = lista.flatMap((t, i) => t.formas.map((f) => ({ f: limpa(f), i }))).sort((a, b) => b.f.length - a.f.length)
-    regex = new RegExp(`(?<![\\p{L}\\p{N}])(?:${partes.map((p) => `(${p.f})`).join('|')})(?![\\p{L}\\p{N}])`, 'giu')
+    const partes = lista
+      .flatMap((t, i) => t.formas.map((f) => ({ f: limpa(f), i })))
+      .sort((a, b) => b.f.length - a.f.length)
+    regex = new RegExp(
+      `(?<![\\p{L}\\p{N}])(?:${partes.map((p) => `(${p.f})`).join('|')})(?![\\p{L}\\p{N}])`,
+      'giu',
+    )
     regex.mapa = partes.map((p) => p.i)
   }
 
   const marcar = (raiz) => {
     if (!regex) return
     const andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => n.parentElement.closest('.termo,button,a,script,style,textarea,input,svg') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+      acceptNode: (n) =>
+        n.parentElement.closest('.termo,button,a,script,style,textarea,input,svg')
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT,
     })
     const nos = []
     while (andar.nextNode()) nos.push(andar.currentNode)
@@ -55,7 +66,8 @@
       if (!regex.test(txt)) continue
       regex.lastIndex = 0
       const frag = document.createDocumentFragment()
-      let ult = 0, m
+      let ult = 0,
+        m
       while ((m = regex.exec(txt))) {
         const g = m.slice(1).findIndex((x) => x !== undefined)
         const t = termos[regex.mapa[g]]
@@ -76,9 +88,10 @@
     }
   }
 
-  const idx = (el) => el.dataset.termo !== undefined && /^\d+$/.test(el.dataset.termo) && el.classList.contains('termo')
-    ? +el.dataset.termo
-    : termos.findIndex((t) => t.nome.toLowerCase() === String(el.dataset.termo).toLowerCase())
+  const idx = (el) =>
+    el.dataset.termo !== undefined && /^\d+$/.test(el.dataset.termo) && el.classList.contains('termo')
+      ? +el.dataset.termo
+      : termos.findIndex((t) => t.nome.toLowerCase() === String(el.dataset.termo).toLowerCase())
   const ALVO = '.termo,[data-termo]'
   const mostrar = (b) => {
     const t = termos[idx(b)]
@@ -93,13 +106,16 @@
     pop.innerHTML = `<div class="t">${t.kj ? `<span class="kj">${t.kj}</span>` : ''}<b>${esc(t.nome)}</b><small>${ROTULO[t.cat]}</small></div>${md(t.txt)}`
     // posiciona acima do termo; se não couber, abaixo
     const r = b.getBoundingClientRect()
-    pop.style.left = '0px'; pop.style.top = '0px'
+    pop.style.left = '0px'
+    pop.style.top = '0px'
     pop.classList.add('on')
-    const w = pop.offsetWidth, h = pop.offsetHeight
+    const w = pop.offsetWidth,
+      h = pop.offsetHeight
     let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)
     let y = r.top - h - 8
     if (y < 8) y = r.bottom + 8
-    pop.style.left = x + 'px'; pop.style.top = y + 'px'
+    pop.style.left = x + 'px'
+    pop.style.top = y + 'px'
   }
   const esconder = () => {
     pop.classList.remove('on')
@@ -108,21 +124,50 @@
   }
 
   // mouse e teclado
-  document.addEventListener('pointerover', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse') mostrar(b) })
-  document.addEventListener('pointerout', (e) => { const b = e.target.closest?.(ALVO); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) esconder() })
+  document.addEventListener('pointerover', (e) => {
+    const b = e.target.closest?.(ALVO)
+    if (b && e.pointerType === 'mouse') mostrar(b)
+  })
+  document.addEventListener('pointerout', (e) => {
+    const b = e.target.closest?.(ALVO)
+    if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) esconder()
+  })
   // no toque o foco chega antes do clique: guarda a hora pra o clique não fechar o balão que acabou de abrir
   let focoEm = 0
-  document.addEventListener('focusin', (e) => { const b = e.target.closest?.(ALVO); if (b) { focoEm = performance.now(); mostrar(b) } })
-  document.addEventListener('focusout', (e) => { if (e.target.closest?.(ALVO)) esconder() })
-  // toque: abre/fecha; tocar fora fecha
-  document.addEventListener('click', (e) => {
+  document.addEventListener('focusin', (e) => {
     const b = e.target.closest?.(ALVO)
-    // rótulo que já é um botão (ex.: ligar/desligar característica) continua funcionando normal
-    if (b && !b.classList.contains('termo') && b.matches('button,a,input,[data-a]')) { esconder(); return }
-    if (b) { e.preventDefault(); e.stopPropagation(); if (aberto === b && performance.now() - focoEm > 400) esconder(); else mostrar(b); return }
-    if (aberto) esconder()
-  }, true)
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') esconder() })
+    if (b) {
+      focoEm = performance.now()
+      mostrar(b)
+    }
+  })
+  document.addEventListener('focusout', (e) => {
+    if (e.target.closest?.(ALVO)) esconder()
+  })
+  // toque: abre/fecha; tocar fora fecha
+  document.addEventListener(
+    'click',
+    (e) => {
+      const b = e.target.closest?.(ALVO)
+      // rótulo que já é um botão (ex.: ligar/desligar característica) continua funcionando normal
+      if (b && !b.classList.contains('termo') && b.matches('button,a,input,[data-a]')) {
+        esconder()
+        return
+      }
+      if (b) {
+        e.preventDefault()
+        e.stopPropagation()
+        if (aberto === b && performance.now() - focoEm > 400) esconder()
+        else mostrar(b)
+        return
+      }
+      if (aberto) esconder()
+    },
+    true,
+  )
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') esconder()
+  })
   addEventListener('scroll', esconder, { passive: true, capture: true })
 
   // marca agora e sempre que o conteúdo mudar (inclusive telas do app que aparecem depois)
@@ -139,11 +184,14 @@
     })
   })
 
-  fetch('/data/glossario.json').then((r) => r.json()).then((j) => {
-    montar(j.termos)
-    alvos().forEach(marcar)
-    obs.observe(document.body, { childList: true, subtree: true, characterData: true })
-  }).catch(() => {})
+  fetch('/data/glossario.json')
+    .then((r) => r.json())
+    .then((j) => {
+      montar(j.termos)
+      alvos().forEach(marcar)
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true })
+    })
+    .catch(() => {})
 
   window.Glossario = { marcar: (el) => marcar(el) }
 })()

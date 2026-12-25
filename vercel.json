@@ -1,3 +1,5 @@
 {
-  "rewrites": [{ "source": "/((?!ferramentas/|gifs/|data/|assets/|cinematicas/).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/((?!ferramentas/|gifs/|data/|assets/|cinematicas/).*)", "destination": "/index.html" }
+  ]
 }

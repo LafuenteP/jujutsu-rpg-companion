@@ -18,45 +18,82 @@ export default function Ficha() {
   const atual = useRef(null)
 
   useEffect(() => {
-    supabase.from('personagens').select('*').eq('id', id).maybeSingle().then(({ data, error }) => {
-      if (error || !data) setErro('Ficha não encontrada.'); else { setP(data); atual.current = data }
-    })
+    supabase
+      .from('personagens')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (error || !data) setErro('Ficha não encontrada.')
+        else {
+          setP(data)
+          atual.current = data
+        }
+      })
   }, [id])
 
   // salva junto o que mudou nos últimos instantes (não manda uma requisição por tecla)
   const gravar = useCallback(async () => {
     const { dados, campos } = pend.current
     pend.current = { dados: null, campos: {}, chaves: new Set() }
-    const up = { ...campos }; if (dados) up.dados = dados
+    const up = { ...campos }
+    if (dados) up.dados = dados
     if (!Object.keys(up).length) return
     setEstado('Salvando…')
     const { error } = await supabase.from('personagens').update(up).eq('id', id)
     setEstado(error ? 'Não salvou. Confira a internet.' : 'Salvo ✓')
   }, [id])
 
-  const salvar = useCallback((patchDados = {}, patchCampos = {}) => {
-    const base = atual.current
-    const novo = { ...base, ...patchCampos, dados: { ...(base.dados || {}), ...patchDados } }
-    atual.current = novo; setP(novo)
-    Object.keys(patchDados).forEach((k) => pend.current.chaves.add(k))
-    pend.current = { ...pend.current, dados: Object.keys(patchDados).length ? novo.dados : pend.current.dados, campos: { ...pend.current.campos, ...patchCampos } }
-    setEstado('Salvando…')
-    clearTimeout(timer.current); timer.current = setTimeout(gravar, 500)
-  }, [gravar])
+  const salvar = useCallback(
+    (patchDados = {}, patchCampos = {}) => {
+      const base = atual.current
+      const novo = { ...base, ...patchCampos, dados: { ...(base.dados || {}), ...patchDados } }
+      atual.current = novo
+      setP(novo)
+      Object.keys(patchDados).forEach((k) => pend.current.chaves.add(k))
+      pend.current = {
+        ...pend.current,
+        dados: Object.keys(patchDados).length ? novo.dados : pend.current.dados,
+        campos: { ...pend.current.campos, ...patchCampos },
+      }
+      setEstado('Salvando…')
+      clearTimeout(timer.current)
+      timer.current = setTimeout(gravar, 500)
+    },
+    [gravar],
+  )
 
-  useEffect(() => () => { clearTimeout(timer.current); gravar() }, [gravar])
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      gravar()
+    },
+    [gravar],
+  )
 
   // ao vivo: se o mestre mudar a ficha (ex.: dar Pontos de Treino), junta com o que o jogador ainda não salvou
   useEffect(() => {
-    const canal = supabase.channel('ficha-' + id)
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'personagens', filter: `id=eq.${id}` }, ({ new: novo }) => {
-        const base = atual.current; if (!base || !novo?.dados) return
-        const meus = {}; pend.current.chaves.forEach((k) => { meus[k] = base.dados?.[k] })
-        const junto = { ...base, ...novo, ...pend.current.campos, dados: { ...novo.dados, ...meus } }
-        atual.current = junto; setP(junto)
-      })
+    const canal = supabase
+      .channel('ficha-' + id)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'personagens', filter: `id=eq.${id}` },
+        ({ new: novo }) => {
+          const base = atual.current
+          if (!base || !novo?.dados) return
+          const meus = {}
+          pend.current.chaves.forEach((k) => {
+            meus[k] = base.dados?.[k]
+          })
+          const junto = { ...base, ...novo, ...pend.current.campos, dados: { ...novo.dados, ...meus } }
+          atual.current = junto
+          setP(junto)
+        },
+      )
       .subscribe()
-    return () => { supabase.removeChannel(canal) }
+    return () => {
+      supabase.removeChannel(canal)
+    }
   }, [id])
 
   const finalizar = () => {
@@ -68,18 +105,36 @@ export default function Ficha() {
   return (
     <main className={'wrap' + (p?.dados?.status === 'completo' ? ' larga' : '')}>
       <div className="ficha-topo">
-        {perfil?.papel === 'mestre'
-          ? <Link className="voltar" to="/mesa">← Mesa</Link>
-          : <Link className="voltar" to="/feiticeiros">← Meus feiticeiros</Link>}
-        {p?.dados?.status === 'completo' && (perfil?.papel === 'mestre'
-          ? <button className="btn tab-bt" onClick={() => levarProTabuleiro(p.id)}><b className="kj">域</b> Pro tabuleiro</button>
-          : <a className="btn tab-bt" href="/ferramentas/zonas.html?ver"><b className="kj">域</b> Tabuleiro</a>)}
+        {perfil?.papel === 'mestre' ? (
+          <Link className="voltar" to="/mesa">
+            ← Mesa
+          </Link>
+        ) : (
+          <Link className="voltar" to="/feiticeiros">
+            ← Meus feiticeiros
+          </Link>
+        )}
+        {p?.dados?.status === 'completo' &&
+          (perfil?.papel === 'mestre' ? (
+            <button className="btn tab-bt" onClick={() => levarProTabuleiro(p.id)}>
+              <b className="kj">域</b> Pro tabuleiro
+            </button>
+          ) : (
+            <a className="btn tab-bt" href="/ferramentas/zonas.html?ver">
+              <b className="kj">域</b> Tabuleiro
+            </a>
+          ))}
       </div>
       {erro && <p className="erro">{erro}</p>}
-      {p && (p.dados?.status === 'completo'
-        ? <FichaCompleta p={p} salvar={salvar} estado={estado} />
-        : <Criacao p={p} salvar={salvar} finalizar={finalizar} estado={estado} />)}
-      {p && p.dados?.status === 'completo' && perfil?.papel === 'mestre' && <TokenFicha p={p} mesa={p.mesa_id} />}
+      {p &&
+        (p.dados?.status === 'completo' ? (
+          <FichaCompleta p={p} salvar={salvar} estado={estado} />
+        ) : (
+          <Criacao p={p} salvar={salvar} finalizar={finalizar} estado={estado} />
+        ))}
+      {p && p.dados?.status === 'completo' && perfil?.papel === 'mestre' && (
+        <TokenFicha p={p} mesa={p.mesa_id} />
+      )}
     </main>
   )
 }

@@ -18,62 +18,107 @@ function somGota() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
     const agora = ctx.currentTime
-    const eco = ctx.createDelay(); eco.delayTime.value = 0.23
-    const volta = ctx.createGain(); volta.gain.value = 0.38
-    const saida = ctx.createGain(); saida.gain.value = 0.9
-    eco.connect(volta); volta.connect(eco); eco.connect(saida); saida.connect(ctx.destination)
+    const eco = ctx.createDelay()
+    eco.delayTime.value = 0.23
+    const volta = ctx.createGain()
+    volta.gain.value = 0.38
+    const saida = ctx.createGain()
+    saida.gain.value = 0.9
+    eco.connect(volta)
+    volta.connect(eco)
+    eco.connect(saida)
+    saida.connect(ctx.destination)
     const plim = (t, f0, f1, vol) => {
-      const o = ctx.createOscillator(), g = ctx.createGain()
-      o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + 0.09)
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
-      o.connect(g); g.connect(saida); g.connect(eco); o.start(t); o.stop(t + 0.4)
+      const o = ctx.createOscillator(),
+        g = ctx.createGain()
+      o.type = 'sine'
+      o.frequency.setValueAtTime(f0, t)
+      o.frequency.exponentialRampToValueAtTime(f1, t + 0.09)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.005)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
+      o.connect(g)
+      g.connect(saida)
+      g.connect(eco)
+      o.start(t)
+      o.stop(t + 0.4)
     }
-    plim(agora, 1450, 520, 0.5); plim(agora + 0.06, 2100, 900, 0.12)
+    plim(agora, 1450, 520, 0.5)
+    plim(agora + 0.06, 2100, 900, 0.12)
     setTimeout(() => ctx.close(), 2500)
-  } catch { /* sem áudio, segue a cena */ }
+  } catch {
+    /* sem áudio, segue a cena */
+  }
 }
 
 export default function Dominio({ ev, aoFim }) {
   const [fase, setFase] = useState('gota')
-  const voz = useRef(null), fundo = useRef(null), anim = useRef(null)
+  const voz = useRef(null),
+    fundo = useRef(null),
+    anim = useRef(null)
   const x = ev.extra || {}
   const T = x.anim ? TEMPOS.anim : TEMPOS.foto
   useEffect(() => {
-    const ts = [], depois = (ms, f) => ts.push(setTimeout(f, ms))
-    if (calmo()) { setFase('fundo'); depois(T.fundo - T.abre + 1500, aoFim); return () => ts.forEach(clearTimeout) }
-    depois(T.gota - 60, () => { new Audio(x.gota || GOTA_PADRAO).play().catch(somGota) })
+    const ts = [],
+      depois = (ms, f) => ts.push(setTimeout(f, ms))
+    if (calmo()) {
+      setFase('fundo')
+      depois(T.fundo - T.abre + 1500, aoFim)
+      return () => ts.forEach(clearTimeout)
+    }
+    depois(T.gota - 60, () => {
+      new Audio(x.gota || GOTA_PADRAO).play().catch(somGota)
+    })
     // a gota bate: a tela de trás tremula em anéis (no tabuleiro, a página de fora faz o mesmo)
     let desfaz = () => {}
     depois(T.gota, () => {
       const real = matchMedia('(pointer: fine)').matches && innerWidth >= 900
       desfaz = window.jjOndular?.(document.getElementById('root'), 1900, { real }) || (() => {})
-      if (window.parent !== window) parent.postMessage({ tipo: 'jj-cena-fase', fase: 'gota', dur: 1900 }, location.origin)
+      if (window.parent !== window)
+        parent.postMessage({ tipo: 'jj-cena-fase', fase: 'gota', dur: 1900 }, location.origin)
     })
     ts.push({ limpa: () => desfaz() })
-    depois(T.gota, () => { setFase('ondas'); voz.current?.play().catch(() => {}); anim.current?.play().catch(() => {}) })
+    depois(T.gota, () => {
+      setFase('ondas')
+      voz.current?.play().catch(() => {})
+      anim.current?.play().catch(() => {})
+    })
     depois(T.ryoiki, () => setFase('ryoiki'))
     depois(T.tenkai, () => setFase('tenkai'))
-    depois(T.abre, () => { setFase('abre'); fundo.current?.play().catch(() => {}) })
+    depois(T.abre, () => {
+      setFase('abre')
+      fundo.current?.play().catch(() => {})
+    })
     depois(T.fundo, () => setFase('sai'))
     depois(T.fundo + T.sai, aoFim)
     return () => ts.forEach((t) => (t?.limpa ? t.limpa() : clearTimeout(t)))
   }, [])
-  const personagem = x.anim
-    ? <video ref={anim} className="dm-pers" src={x.anim} muted playsInline preload="auto" />
-    : ev.foto ? <img className="dm-pers" src={ev.foto} alt="" /> : null
+  const personagem = x.anim ? (
+    <video ref={anim} className="dm-pers" src={x.anim} muted playsInline preload="auto" />
+  ) : ev.foto ? (
+    <img className="dm-pers" src={ev.foto} alt="" />
+  ) : null
   return (
     <div className={`dm fase-${fase}`}>
-      {x.fundo && <video ref={fundo} className="dm-fundo" src={x.fundo} muted loop playsInline preload="auto" />}
+      {x.fundo && (
+        <video ref={fundo} className="dm-fundo" src={x.fundo} muted loop playsInline preload="auto" />
+      )}
       {x.voz && <audio ref={voz} src={x.voz} preload="auto" />}
       <div className="dm-escuro" />
       <i className="dm-gota" aria-hidden="true" />
       <svg className="dm-ondas" viewBox="-100 -100 200 200" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => <circle key={i} r="20" style={{ animationDelay: `${i * 0.22}s` }} />)}
+        {[0, 1, 2, 3].map((i) => (
+          <circle key={i} r="20" style={{ animationDelay: `${i * 0.22}s` }} />
+        ))}
       </svg>
       <div className="dm-centro">
-        <b className="dm-kj ryo">領域<small>Ryōiki</small></b>
+        <b className="dm-kj ryo">
+          領域<small>Ryōiki</small>
+        </b>
         <div className={x.anim ? 'dm-foto video' : 'dm-foto'}>{personagem}</div>
-        <b className="dm-kj ten">展開<small>Tenkai</small></b>
+        <b className="dm-kj ten">
+          展開<small>Tenkai</small>
+        </b>
       </div>
       <div className="dm-abre" aria-hidden="true" />
       <div className="dm-nome">
