@@ -1,3 +1,6 @@
+/**
+ * Página inicial: capa, acesso ao Guia e a chave de animações do site.
+ */
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import { useSessao } from '../lib/sessao'
@@ -9,7 +12,6 @@ export default function Home() {
   return (
     <main className="wrap home">
       <header className="capa">
-        {/* faixa vertical, como lombada de mangá */}
         <div className="lombada" aria-hidden="true">
           <span>東京 · 一九八九 · 呪術</span>
         </div>
@@ -37,7 +39,6 @@ export default function Home() {
           </p>
         </Link>
       </section>
-      {/* animações ficam ligadas mesmo se o Windows estiver com "Efeitos de animação" desligado; aqui a pessoa pode reduzir */}
       <label className="anim-chave">
         <input
           type="checkbox"

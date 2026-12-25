@@ -1,6 +1,8 @@
-// Técnica livre: o jogador monta o uso da técnica com peças (cada peça = 1 EA), limitado pela Maestria.
-// Pode salvar como golpe nomeado (custa 1 EA a menos, mínimo 1). Quantos golpes nomeados: pelo Grau de feiticeiro.
-// Regras no vault: Sistema/Técnica Livre.md
+/**
+ * Técnica livre: o jogador monta o uso da técnica com peças (cada peça = 1 EA), limitado pela Maestria.
+ * Pode salvar como golpe nomeado (custa 1 EA a menos, mínimo 1). Quantos golpes nomeados: pelo Grau de feiticeiro.
+ * Regras no vault: Sistema/Técnica Livre.md
+ */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { md } from '../../data/regras'
@@ -27,7 +29,7 @@ export const maestriaDe = (d) => Math.max(1, Math.min(5, d.maestria || 1))
 export const dadoDaTecnica = (m) => (m >= 5 ? 'd10' : m >= 3 ? 'd8' : 'd6')
 export const limiteGolpes = (d) => LIMITE_GOLPES[Math.max(0, GRAUS.indexOf(d.grau || GRAUS[0]))]
 
-// peças de um golpe → números da mesa
+/** peças de um golpe → números da mesa */
 export const contar = (g) =>
   1 + ['longe', 'varios', 'dura'].filter((k) => g[k]).length + (g.outro ? 1 : 0) + (g.forte || 0)
 export const resumo = (g, nomeado) => {
@@ -58,6 +60,11 @@ const VAZIO = {
   nome: '',
 }
 
+/**
+ * Bloco de golpes dentro do cartão da técnica: Maestria, grau, golpes nomeados e o botão de montar.
+ *
+ * @param {{d: object, salvar: Function, mestre: boolean}} props `d` são os dados da ficha.
+ */
 export default function BlocoGolpes({ d, salvar, mestre }) {
   const [aberto, setAberto] = useState(null) // null | { golpe, i }
   const golpes = d.golpes || []
@@ -119,6 +126,12 @@ export default function BlocoGolpes({ d, salvar, mestre }) {
   )
 }
 
+/**
+ * Pop-up de montar golpe: peças como encaixes de quebra-cabeça, limitadas pela Maestria.
+ *
+ * @param {{inicial: object, indice: number|null, d: object, salvar: Function, fechar: Function}} props
+ *   `indice` é a posição do golpe nomeado sendo editado, ou `null` para um golpe novo.
+ */
 function Construtor({ inicial, indice, d, salvar, fechar }) {
   const [g, setG] = useState(inicial)
   const [nomeando, setNomeando] = useState(false)

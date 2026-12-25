@@ -1,19 +1,30 @@
-import { calmo } from '../lib/movimento'
-// Expansão de Domínio (cinematic):
-// 1. tela escura, cai uma gota no centro (som de gota)  2. ondas; personagem no centro
-// 3. 領域 Ryōiki à esquerda, depois 展開 Tenkai à direita (no ritmo da voz, se houver)
-// 4. uma onda gigante abre a tela e revela o vídeo do domínio, com o nome do domínio e do personagem
+/**
+ * Cinematic da Expansão de Domínio.
+ *
+ * Sequência: a tela escurece e cai uma gota no centro → ondas com o personagem no meio → 領域 Ryōiki à
+ * esquerda e 展開 Tenkai à direita, no ritmo da voz → uma onda gigante abre a tela e revela o vídeo do
+ * domínio com o nome dele e do personagem.
+ *
+ * @module components/Dominio
+ */
 import { useEffect, useRef, useState } from 'react'
+import { calmo } from '../lib/movimento'
 
-// sem animação: ritmo curto. Com a animação do selo (≈4 s): Ryōiki quando as mãos sobem, Tenkai quando o selo fecha.
-// A voz começa junto com as ondas (0,7 s): deixe 1,7 s de silêncio antes de "Ryōiki", "Tenkai" em ~2,55 s e o nome do domínio em ~3,7 s
+/**
+ * Marcos da cena em milissegundos.
+ *
+ * `foto`: só a foto do personagem, ritmo curto. `anim`: com a animação do selo de mão (~4 s), Ryōiki
+ * entra quando as mãos sobem e Tenkai quando o selo fecha. A voz começa junto com as ondas (0,7 s); o
+ * áudio deve ter ~1,7 s de silêncio antes de "Ryōiki", "Tenkai" em ~2,55 s e o nome do domínio em ~3,7 s.
+ */
 const TEMPOS = {
   foto: { gota: 700, ryoiki: 1250, tenkai: 2050, abre: 3300, fundo: 6800, sai: 900 },
   anim: { gota: 700, ryoiki: 2400, tenkai: 3250, abre: 4450, fundo: 8000, sai: 900 },
 }
+/** Som de gota padrão (gravado pelo mestre). */
 const GOTA_PADRAO = '/cinematicas/dominio-gota.m4a'
 
-// som de gota feito na hora (sem arquivo): "plim" que cai de tom + eco curto
+/** Som de gota sintetizado na hora, usado se o arquivo falhar: um "plim" que cai de tom, com eco curto. */
 function somGota() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)()
@@ -47,10 +58,16 @@ function somGota() {
     plim(agora + 0.06, 2100, 900, 0.12)
     setTimeout(() => ctx.close(), 2500)
   } catch {
-    /* sem áudio, segue a cena */
+    // Navegador sem Web Audio: a cena segue sem som.
   }
 }
 
+/**
+ * Toca a cinematic do domínio em tela cheia.
+ *
+ * @param {{ev: object, aoFim: Function}} props `ev` é o evento recebido da mesa (nome, foto, frase e
+ *   `extra` com nome do domínio, vídeo de fundo, animação, voz e gota); `aoFim` é chamado quando a cena acaba.
+ */
 export default function Dominio({ ev, aoFim }) {
   const [fase, setFase] = useState('gota')
   const voz = useRef(null),

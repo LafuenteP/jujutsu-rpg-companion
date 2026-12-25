@@ -1,3 +1,6 @@
+/**
+ * Rotas do app e camadas fixas (fundo de mangá e cinematics, que tocam por cima de qualquer página).
+ */
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useSessao } from './lib/sessao'
 import Home from './pages/Home'
@@ -11,6 +14,11 @@ import Mesa from './pages/Mesa'
 import Cena from './pages/Cena'
 import MinhaArvore from './pages/ficha/MinhaArvore'
 
+/**
+ * Protege uma rota: exige login e, se `mestre` for verdadeiro, exige o papel de mestre.
+ *
+ * @param {{children: React.ReactNode, mestre?: boolean}} props
+ */
 function Protegida({ children, mestre }) {
   const { sessao, perfil } = useSessao()
   if (sessao === undefined || (sessao && mestre && !perfil))
@@ -24,6 +32,7 @@ function Protegida({ children, mestre }) {
   return children
 }
 
+/** Raiz do app. */
 export default function App() {
   return (
     <>

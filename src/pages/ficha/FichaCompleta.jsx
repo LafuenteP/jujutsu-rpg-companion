@@ -1,5 +1,7 @@
-// Ficha principal do feiticeiro (depois da criação).
-// Web: 3 colunas (perícias | arte | vida e habilidades). Celular: uma coluna, com PV/EA fixos no topo.
+/**
+ * Ficha principal do feiticeiro (depois da criação).
+ * Web: 3 colunas (perícias | arte | vida e habilidades). Celular: uma coluna, com PV/EA fixos no topo.
+ */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
@@ -7,8 +9,9 @@ import { AJUSTE_PADRAO, estiloRetrato } from '../../lib/retrato'
 import { useSessao } from '../../lib/sessao'
 import BlocoGolpes from './Golpes'
 
+/** Cor de cada raridade de técnica (comum → lendária). */
 const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
-// condições que o jogador marca na mão. Sangrando acumula de 1 a 3 (Garra de Tigre).
+/** condições que o jogador marca na mão. Sangrando acumula de 1 a 3 (Garra de Tigre). */
 const CONDICOES = [
   'No chão',
   'Atordoado',
@@ -23,6 +26,7 @@ const CONDICOES = [
 ]
 
 let estilosCache = null
+/** Carrega `styles.json` uma vez e guarda em memória. */
 const useEstilos = () => {
   const [e, setE] = useState(estilosCache)
   useEffect(() => {
@@ -38,7 +42,7 @@ const useEstilos = () => {
   return e
 }
 
-// diminui a imagem no celular antes de salvar (vai dentro da ficha, então precisa ser leve)
+/** diminui a imagem no celular antes de salvar (vai dentro da ficha, então precisa ser leve) */
 const reduzir = (arquivo) =>
   new Promise((ok, erro) => {
     const img = new Image()
@@ -55,6 +59,12 @@ const reduzir = (arquivo) =>
     img.src = URL.createObjectURL(arquivo)
   })
 
+/**
+ * Ficha completa do feiticeiro (depois da criação).
+ *
+ * @param {{p: object, salvar: Function, estado: string}} props `salvar(patch)` mescla em `dados`;
+ *   `estado` é o texto "Salvo ✓" / "Salvando…".
+ */
 export default function FichaCompleta({ p, salvar, estado }) {
   const d = p.dados || {}
   const r = d.roleta?.resumo || {}
@@ -202,7 +212,7 @@ export default function FichaCompleta({ p, salvar, estado }) {
   )
 }
 
-// No celular, PV e EA ficam sempre visíveis no topo
+/** No celular, PV e EA ficam sempre visíveis no topo */
 function BarraFixa({ nome, pv, pvMax, ea, eaMax, mudaPV, mudaEA }) {
   return (
     <div className="fc-barra" aria-label="PV e EA">
@@ -237,7 +247,7 @@ function BarraFixa({ nome, pv, pvMax, ea, eaMax, mudaPV, mudaEA }) {
   )
 }
 
-// Quadradinhos: tocar num quadrado marca até ali. Botões − e + mudam de 1 em 1.
+/** Quadradinhos: tocar num quadrado marca até ali. Botões − e + mudam de 1 em 1. */
 function Medidor({ rot, cor, atual, max, muda, extra }) {
   return (
     <div className="medidor" style={{ '--cor': cor }}>
@@ -280,7 +290,7 @@ function Medidor({ rot, cor, atual, max, muda, extra }) {
   )
 }
 
-// Ferido e Morrendo aparecem sozinhos pelos PV; as outras condições o jogador marca
+/** Ferido e Morrendo aparecem sozinhos pelos PV; as outras condições o jogador marca */
 function Estado({ d, pv, salvar }) {
   const cond = d.cond || {}
   const caido = d.caido || { s: 0, f: 0 }
@@ -374,6 +384,7 @@ function Estado({ d, pv, salvar }) {
   )
 }
 
+/** Retrato em moldura de foto colada: trocar, ajustar o enquadramento (arrastar e zoom) e tirar. */
 function Retrato({ d, salvar, nome }) {
   const inp = useRef(null)
   const [erro, setErro] = useState('')
@@ -399,7 +410,6 @@ function Retrato({ d, salvar, nome }) {
     setAj(n)
     salvar({ retratoAjuste: n })
   }
-  // arrastar a imagem dentro da foto (mouse ou dedo)
   const desce = (e) => {
     if (!ajustando) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -424,7 +434,6 @@ function Retrato({ d, salvar, nome }) {
   }
   return (
     <figure className={'fc-arte' + (d.retrato ? '' : ' vazia') + (ajustando ? ' ajustando' : '')}>
-      {/* foto colada com fita: moldura de papel, fundo em retícula e legenda */}
       <div className="foto">
         <div
           className="miolo"
@@ -500,6 +509,7 @@ function Retrato({ d, salvar, nome }) {
   )
 }
 
+/** Inventário: arma do estilo, itens e anotações livres. */
 function Inventario({ d, salvar }) {
   const [novo, setNovo] = useState('')
   const inv = d.inventario || []
@@ -568,6 +578,7 @@ function Inventario({ d, salvar }) {
   )
 }
 
+/** Lista de perícias com o dado de cada uma e o atributo que acompanha no teste. */
 function Pericias({ d, r }) {
   return (
     <section className="fc-per" aria-label="Perícias">
@@ -601,7 +612,7 @@ function Pericias({ d, r }) {
   )
 }
 
-// habilidades das árvores de Energia e da Técnica que o personagem já aprendeu
+/** habilidades das árvores de Energia e da Técnica que o personagem já aprendeu */
 let energiaCache = null
 function ExtrasArvore({ d }) {
   const [en, setEn] = useState(energiaCache)

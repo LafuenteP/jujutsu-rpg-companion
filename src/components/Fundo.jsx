@@ -1,7 +1,12 @@
-// Fundo de mangá do site todo (mesmo clima da roleta): kanji vazados nos cantos, manchas de retícula e
-// onomatopeias. Fica parado (fixo), atrás de tudo, sem custo por quadro. Cada página tem seus kanji.
+/**
+ * Fundo de mangá do site (o mesmo clima da roleta): kanji vazados nos cantos, manchas de retícula e
+ * onomatopeias. É fixo e fica atrás de tudo, sem custo por quadro.
+ *
+ * @module components/Fundo
+ */
 import { useLocation } from 'react-router-dom'
 
+/** Kanji e onomatopeias de cada página: `[rota, kanji, onomatopeias]`. */
 const KANJI = [
   [/^\/$/, ['呪', '術', '廻', '戦'], ['ドン', 'ゴゴゴ']],
   [/^\/guia/, ['読', '学', '掟', '技'], ['パラ', 'ドン']],
@@ -11,6 +16,7 @@ const KANJI = [
   [/^\/ficha/, ['魂', '体', '技', '命'], ['ドン', 'バッ']],
 ]
 
+/** Desenha o fundo da página atual (nada na `/cena`, que é transparente). */
 export default function Fundo() {
   const { pathname } = useLocation()
   if (pathname.startsWith('/cena')) return null

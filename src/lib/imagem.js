@@ -1,4 +1,13 @@
-// Diminui uma imagem no navegador antes de salvar (fica leve pra guardar no banco)
+/**
+ * Reduz uma imagem no navegador antes de salvá-la no banco (as artes ficam dentro da ficha, então
+ * precisam ser leves).
+ *
+ * @param {File|Blob} arquivo Imagem escolhida pelo usuário.
+ * @param {number} [maxW=700] Largura máxima em pixels.
+ * @param {number} [maxH=900] Altura máxima em pixels.
+ * @param {number} [qualidade=0.82] Qualidade do WebP (0 a 1).
+ * @returns {Promise<string>} A imagem reduzida como data URL `image/webp`.
+ */
 export const reduzirImagem = (arquivo, maxW = 700, maxH = 900, qualidade = 0.82) =>
   new Promise((ok, erro) => {
     const img = new Image()

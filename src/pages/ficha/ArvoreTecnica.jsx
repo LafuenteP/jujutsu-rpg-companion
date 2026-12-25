@@ -1,5 +1,7 @@
-// Aba Técnica da Minha árvore: Maestria (1 a 5). A técnica é usada de forma livre, montando golpes com peças
-// (ver Golpes.jsx). A Maestria define quantas peças cabem num golpe e o dado da técnica. Regras: Sistema/Técnica Livre.md
+/**
+ * Aba Técnica da Minha árvore: Maestria (1 a 5). A técnica é usada de forma livre, montando golpes com peças
+ * (ver Golpes.jsx). A Maestria define quantas peças cabem num golpe e o dado da técnica. Regras: Sistema/Técnica Livre.md
+ */
 import { dadoDaTecnica, maestriaDe } from './Golpes'
 
 const NIVEIS = [
@@ -10,6 +12,12 @@ const NIVEIS = [
   { lv: 5, txt: 'Assinatura: o máximo que sua técnica alcança.' },
 ]
 
+/**
+ * Escada da Maestria (1 a 5).
+ *
+ * @param {{d: object, mestre: boolean, comprar: Function, esquecer: Function}} props `comprar(nivel)`
+ *   sobe para o nível; `esquecer()` desce um nível (só o mestre).
+ */
 export default function ArvoreTecnica({ d, mestre, comprar, esquecer }) {
   if (d.tecnica?.nome === 'Restrição Celestial')
     return <p className="mute">Restrição Celestial não tem técnica inata: a sua força vem do corpo.</p>

@@ -1,4 +1,6 @@
-// Guia do jogador (público): glossário das regras + árvore de estilos só pra consulta
+/**
+ * Guia do jogador (público): glossário das regras + árvore de estilos só pra consulta
+ */
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { md } from '../data/regras'
@@ -9,7 +11,7 @@ const GRUPOS = [
   { cat: 'regra', nome: 'Regras', kj: '則' },
 ]
 
-// texto fixo sobre o tabuleiro (os termos ficam coloridos pelo glossário)
+/** texto fixo sobre o tabuleiro (os termos ficam coloridos pelo glossário) */
 const ZONAS_TXT = `
 <div class="zb"><h3><i>域</i> O que é uma zona</h3>
 <p>O campo de batalha não tem quadradinhos. Ele é dividido em <b>zonas</b>: áreas com nome, como “o telhado”, “o beco” ou “dentro do vagão”. Barreiras e domínios também são zonas. Cada zona pode ter <b>características</b> que viram regra (lista no fim desta página).</p></div>
@@ -30,7 +32,7 @@ const ZONAS_TXT = `
 <ul><li>Quem empurra escolhe: <b>mover</b> o alvo pra uma zona vizinha, <b>prensar</b> na parede (se a zona tiver Paredes) ou <b>jogar pela borda</b> (se tiver Borda alta).</li>
 <li>Ninguém é empurrado pra uma zona de <b>Difícil acesso</b> nem pra uma <b>Estreita</b> que já está cheia.</li></ul></div>`
 
-// "Como jogar em 2 minutos": o básico pra quem nunca jogou (regras decididas no vault: Núcleo de Rolagem e Combate)
+/** "Como jogar em 2 minutos": o básico pra quem nunca jogou (regras decididas no vault: Núcleo de Rolagem e Combate) */
 const BASICO_TXT = `
 <div class="zb b"><h3><i>骰</i> Fazer um teste</h3>
 <p>Role o <b>dado do atributo</b> + o <b>dado da perícia</b> e some. Se chegar no número da dificuldade, passou. Perícia sem treino vale <b>d4</b>.</p>
@@ -52,7 +54,7 @@ const BASICO_TXT = `
 <li><b>Vazão</b> é o máximo de EA que você gasta no seu turno.</li>
 <li>Maldições só sentem dano de energia amaldiçoada, mas todo feiticeiro já bate com um pouco dela, de graça.</li></ul></div>`
 
-// "Usando a técnica inata": técnica livre (vault: Sistema/Técnica Livre.md)
+/** "Usando a técnica inata": técnica livre (vault: Sistema/Técnica Livre.md) */
 const TECNICA_TXT = `
 <div class="zb b"><h3><i>術</i> Use do seu jeito</h3>
 <p>Sua técnica não tem lista de poderes. Você <b>descreve o que quer fazer e como a técnica faz isso</b>, e monta o golpe na ficha (<b>✦ Montar golpe</b>).</p>
@@ -71,7 +73,7 @@ const TECNICA_TXT = `
 <ul><li>Gostou de um golpe? Salve com um nome. Ele custa <b>1 EA a menos</b> (mínimo 1) e não precisa explicar de novo.</li>
 <li>Quantos você pode ter depende do seu <b>Grau</b>: 4º grau 2 · 3º 3 · 2º 4 · Semi-1º 5 · 1º 6 · Especial 8.</li></ul></div>`
 
-// "O que dá pra fazer no seu turno": lista de ações do vault (Combate.md, seção 3)
+/** "O que dá pra fazer no seu turno": lista de ações do vault (Combate.md, seção 3) */
 const ACOES = [
   [
     'Atacar',
@@ -107,6 +109,7 @@ const ACOES_TXT = `<div class="acoes-grid">${ACOES.map(([n, c, t]) => `<div clas
 <div class="acoes-grid">${GRATIS.map(([n, t]) => `<div class="acao gratis"><div class="ac-top"><b>${n}</b><span class="custo c0">grátis</span></div><p>${t}</p></div>`).join('')}</div>
 <p class="ac-ex">Exemplo de turno: <b>Andar</b> até a zona do inimigo (1), <b>Atacar</b> com golpe reforçado (1 + 1 EA) e entrar em <b>Guarda</b> (1).</p>`
 
+/** Guia do jogador: como jogar, ações do turno, técnica inata, tabuleiro e glossário pesquisável. */
 export default function Guia() {
   const [termos, setTermos] = useState(null)
   const [busca, setBusca] = useState('')

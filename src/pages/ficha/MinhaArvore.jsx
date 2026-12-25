@@ -1,5 +1,7 @@
-// Árvore do personagem: a constelação (arvore.html?ficha) dentro do app, com os pontos e habilidades da ficha.
-// Comprar é direto; o mestre vê na Mesa e pode desfazer aqui (botão Esquecer só aparece pra ele).
+/**
+ * Árvore do personagem: a constelação (arvore.html?ficha) dentro do app, com os pontos e habilidades da ficha.
+ * Comprar é direto; o mestre vê na Mesa e pode desfazer aqui (botão Esquecer só aparece pra ele).
+ */
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
@@ -12,6 +14,7 @@ const ABAS = [
   ['tecnica', '術', 'Técnica'],
 ]
 
+/** Página Minha árvore, com as abas Estilos, Energia e Técnica. */
 export default function MinhaArvore() {
   const { id } = useParams()
   const { perfil } = useSessao()

@@ -1,3 +1,6 @@
+/**
+ * Tela de entrada: código da mesa, nome e PIN. Na primeira vez, cria a conta do jogador.
+ */
 import { useState } from 'react'
 import { Navigate, useNavigate, Link } from 'react-router-dom'
 import { useSessao } from '../lib/sessao'

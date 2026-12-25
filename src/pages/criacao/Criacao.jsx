@@ -12,6 +12,7 @@ import {
   md,
 } from '../../data/regras'
 
+/** Os passos do assistente, na ordem. */
 const PASSOS = [
   { id: 'nome', titulo: 'Nome', kj: '名' },
   { id: 'tecnica', titulo: 'Técnica e atributos', kj: '術' },
@@ -20,8 +21,15 @@ const PASSOS = [
   { id: 'equip', titulo: 'Equipamento', kj: '具' },
   { id: 'revisao', titulo: 'Revisão', kj: '確' },
 ]
-const CUSTO = [0, 1, 2] // d4, d6, d8
+/** Custo acumulado em passos de cada nível de perícia: d4, d6, d8. */
+const CUSTO = [0, 1, 2]
 
+/**
+ * Assistente de criação de personagem, em passos: nome, técnica (roleta), estilo, perícias,
+ * equipamento e revisão.
+ *
+ * @param {{p: object, salvar: Function, finalizar: Function, estado: string}} props
+ */
 export default function Criacao({ p, salvar, finalizar, estado }) {
   const d = p.dados || {}
   const c = d.criacao || {}
@@ -142,6 +150,7 @@ export default function Criacao({ p, salvar, finalizar, estado }) {
   )
 }
 
+/** Passo 1: nome, conceito e origem do personagem. */
 function PassoNome({ p, salvar, d }) {
   return (
     <div className="campos">
@@ -166,6 +175,7 @@ function PassoNome({ p, salvar, d }) {
   )
 }
 
+/** Passo 2: a roleta de técnica inata, embutida (o resultado vem por mensagem e fica salvo na ficha). */
 function PassoTecnica({ d, salvar }) {
   const ref = useRef(null)
   const [h, setH] = useState(900)
@@ -217,6 +227,7 @@ function PassoTecnica({ d, salvar }) {
   )
 }
 
+/** Passo das perícias: distribui os passos (d4 → d6 → d8), com destaque para a perícia do estilo. */
 function PassoPericias({ d, salvar, per, restam, total, semLinhagem, perEstilo }) {
   const muda = (nome, delta) => {
     const atual = per[nome] || 0,
@@ -289,7 +300,7 @@ function PassoPericias({ d, salvar, per, restam, total, semLinhagem, perEstilo }
   )
 }
 
-// vídeos das habilidades (o build converte os GIFs de public/gifs em MP4 leves)
+/** Mapa estilo → habilidade → GIF, de `public/gifs/gifs.json`. Os vídeos ficam no Storage (`MIDIA`). */
 let gifsCache = null
 const useGifs = () => {
   const [g, setG] = useState(gifsCache)
@@ -305,6 +316,7 @@ const useGifs = () => {
   }, [])
   return g || {}
 }
+/** Endereço da prévia em vídeo de uma habilidade (ou do estilo), ou `null` se não houver. */
 const previa = (gifs, estilo, hab) => {
   const g = gifs[estilo] || {},
     f = (hab && g[hab]) || (!hab && g.estilo)
@@ -312,6 +324,7 @@ const previa = (gifs, estilo, hab) => {
 }
 const movimento = !calmo()
 
+/** Prévia em vídeo de uma habilidade; mostra o kanji quando não há vídeo. */
 function Video({ src, tocar = true, kj }) {
   const ref = useRef(null)
   const [erro, setErro] = useState(false)
@@ -342,6 +355,7 @@ function Video({ src, tocar = true, kj }) {
   )
 }
 
+/** Passo do estilo de luta: escolhe o estilo e o caminho, e já ganha o nível 1 dele. */
 function PassoEstilo({ d, salvar, estilos }) {
   const gifs = useGifs()
   const [sobre, setSobre] = useState(null)
@@ -443,6 +457,7 @@ function PassoEstilo({ d, salvar, estilos }) {
   )
 }
 
+/** Passo do equipamento: a arma do estilo e os itens iniciais. */
 function PassoEquip({ d, salvar }) {
   const op = ARMAS_POR_ESTILO[d.estilo?.nome] || ['Desarmado']
   const e = d.equip || {}
@@ -488,6 +503,7 @@ function PassoEquip({ d, salvar }) {
   )
 }
 
+/** Último passo: revisão de tudo antes de finalizar a ficha. */
 function PassoRevisao({ p, d, estilos }) {
   const r = d.roleta?.resumo
   const per = Object.entries(d.pericias || {}).map(([n, v]) => `${n} ${DADOS[v]}`)

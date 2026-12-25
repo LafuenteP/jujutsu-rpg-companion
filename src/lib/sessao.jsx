@@ -1,10 +1,27 @@
+/**
+ * Sessão e perfil do usuário logado.
+ *
+ * O login não usa e-mail: o jogador entra com o código da mesa, o nome e um PIN de 6 números. Por
+ * baixo, isso vira um e-mail interno do Supabase Auth que o jogador nunca vê.
+ *
+ * @module lib/sessao
+ */
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
 const Ctx = createContext(null)
+
+const CAMPOS_PERFIL = 'id,nome,papel,mesa_id,mesas(codigo,nome)'
+
+/**
+ * Lê a sessão atual.
+ *
+ * @returns {{sessao: object|null|undefined, perfil: object|null, entrar: Function, sair: Function}}
+ *   `sessao` é `undefined` enquanto carrega e `null` quando ninguém está logado.
+ */
 export const useSessao = () => useContext(Ctx)
 
-// "Yuji Itadori" + "TOKYO89" → yuji-itadori.tokyo89@jujutsu.local (o jogador nunca vê isso)
+/** Normaliza um texto para uso no e-mail interno: sem acento, minúsculo e com hífens. */
 const slug = (s) =>
   s
     .normalize('NFD')
@@ -13,10 +30,16 @@ const slug = (s) =>
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+/** Ex.: "Yuji Itadori" + "TOKYO89" → `yuji-itadori.tokyo89@jujutsu.local`. */
 const emailDe = (nome, codigo) => `${slug(nome)}.${slug(codigo)}@jujutsu.local`
 
+/**
+ * Disponibiliza a sessão para o app inteiro.
+ *
+ * @param {{children: React.ReactNode}} props
+ */
 export function SessaoProvider({ children }) {
-  const [sessao, setSessao] = useState(undefined) // undefined = carregando
+  const [sessao, setSessao] = useState(undefined)
   const [perfil, setPerfil] = useState(null)
 
   useEffect(() => {
@@ -32,13 +55,18 @@ export function SessaoProvider({ children }) {
     }
     supabase
       .from('perfis')
-      .select('id,nome,papel,mesa_id,mesas(codigo,nome)')
+      .select(CAMPOS_PERFIL)
       .eq('id', sessao.user.id)
       .maybeSingle()
       .then(({ data }) => setPerfil(data))
   }, [sessao])
 
-  // Entrar: tenta logar; se a conta não existe, cria (primeira vez na mesa)
+  /**
+   * Entra na mesa. Na primeira vez, cria a conta e o perfil do jogador.
+   *
+   * @param {{codigo: string, nome: string, pin: string}} dados
+   * @throws {Error} Com uma mensagem pronta para mostrar ao jogador.
+   */
   async function entrar({ codigo, nome, pin }) {
     codigo = codigo.trim().toUpperCase()
     nome = nome.trim()
@@ -60,7 +88,7 @@ export function SessaoProvider({ children }) {
     if (error) throw new Error('Não deu pra criar o perfil: ' + error.message)
     const { data: p } = await supabase
       .from('perfis')
-      .select('id,nome,papel,mesa_id,mesas(codigo,nome)')
+      .select(CAMPOS_PERFIL)
       .eq('id', novo.data.user.id)
       .maybeSingle()
     setPerfil(p)

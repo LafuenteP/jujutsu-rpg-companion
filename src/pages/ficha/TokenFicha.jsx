@@ -1,6 +1,8 @@
-// Só o mestre: como esta ficha aparece no tabuleiro (Painéis de Zona).
-// Imagens e o cartão que abre ao clicar no token. Fica na tabela fichas_token (o jogador não vê).
-// "Pro tabuleiro" cria ou atualiza o token já com tudo isso.
+/**
+ * Só o mestre: como esta ficha aparece no tabuleiro (Painéis de Zona).
+ * Imagens e o cartão que abre ao clicar no token. Fica na tabela fichas_token (o jogador não vê).
+ * "Pro tabuleiro" cria ou atualiza o token já com tudo isso.
+ */
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { reduzirImagem } from '../../lib/imagem'
@@ -23,6 +25,7 @@ const IMAGENS = [
   ['rosto', 'Rosto (opcional)', 'Se tiver, o token usa o rosto em vez do personagem', 600, 600],
 ]
 
+/** Configuração inicial do token, tirada da própria ficha (nome, retrato e lado). */
 function padrao(p) {
   const d = p.dados || {}
   return {
@@ -42,6 +45,11 @@ function padrao(p) {
   }
 }
 
+/**
+ * Editor do token da ficha (só o mestre).
+ *
+ * @param {{p: object, mesa: string}} props
+ */
 export default function TokenFicha({ p, mesa }) {
   const [t, setT] = useState(null)
   const [estado, setEstado] = useState('')
@@ -175,8 +183,10 @@ export default function TokenFicha({ p, mesa }) {
   )
 }
 
-// Enquadrar o rosto no token pequeno: arrasta a imagem dentro do token e ajusta o zoom.
-// Mesmos números do tabuleiro (fx, fy em % e zm), então fica igual lá.
+/**
+ * Enquadrar o rosto no token pequeno: arrasta a imagem dentro do token e ajusta o zoom.
+ * Mesmos números do tabuleiro (fx, fy em % e zm), então fica igual lá.
+ */
 function Enquadrar({ t, retrato, gravar }) {
   const src = t.rosto || t.img || retrato
   const arr = useRef(null)

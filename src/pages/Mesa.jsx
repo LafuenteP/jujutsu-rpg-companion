@@ -1,4 +1,6 @@
-// Mesa do mestre: todas as fichas da turma ao vivo, Pontos de Treino e as ferramentas do mestre
+/**
+ * Mesa do mestre: todas as fichas da turma ao vivo, Pontos de Treino e as ferramentas do mestre
+ */
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { levarProTabuleiro } from '../lib/tabuleiro'
@@ -15,6 +17,7 @@ const FERRAMENTAS = [
   { kj: '読', nome: 'Guia', to: '/guia' },
 ]
 
+/** Mesa do mestre: fichas da turma ao vivo, Pontos de Treino, NPCs, cinematics e ferramentas. */
 export default function Mesa() {
   const { perfil, sair } = useSessao()
   const [lista, setLista] = useState(null)
@@ -41,7 +44,6 @@ export default function Mesa() {
       .then(({ data }) =>
         setDonos(Object.fromEntries((Array.isArray(data) ? data : []).map((x) => [x.id, x.nome]))),
       )
-    // ao vivo: qualquer mudança numa ficha da mesa aparece aqui
     const canal = supabase
       .channel('mesa-' + perfil.mesa_id)
       .on(
@@ -153,6 +155,12 @@ export default function Mesa() {
   )
 }
 
+/**
+ * Cartão de um personagem na Mesa: retrato, PV/EA, condições e ações do mestre.
+ *
+ * @param {{p: object, dono?: string, npc?: boolean, darPonto?: Function, abrirCine: Function}} props
+ *   `darPonto(p, n)` soma `n` Pontos de Treino; `abrirCine(tipo)` abre o editor de cinematic.
+ */
 function Aluno({ p, dono, npc, darPonto, abrirCine }) {
   const d = p.dados || {}
   const pronto = d.status === 'completo'
@@ -244,7 +252,14 @@ function Aluno({ p, dono, npc, darPonto, abrirCine }) {
   )
 }
 
-// envia um arquivo grande (vídeo/áudio) pro Storage, numa pasta da mesa com nome sorteado (ninguém adivinha antes da cena)
+/**
+ * Envia um arquivo grande (vídeo ou áudio de cinematic) para o Storage, numa pasta da mesa e com nome
+ * sorteado, para ninguém adivinhar o endereço antes da cena.
+ *
+ * @param {string} mesa Id da mesa.
+ * @param {File} arq
+ * @returns {Promise<string>} Endereço público do arquivo.
+ */
 async function enviarArquivo(mesa, arq) {
   const ext = (arq.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '')
   const caminho = `${mesa}/cine/${crypto.randomUUID()}.${ext}`
@@ -255,11 +270,16 @@ async function enviarArquivo(mesa, arq) {
   return supabase.storage.from('tabuleiro').getPublicUrl(caminho).data.publicUrl
 }
 
-// Editor da cinematic: tudo fica só com o mestre; "Tocar pra todos" manda pra mesa inteira
+/** Tipos de cinematic que o mestre pode editar. */
 const TIPOS = {
   black_flash: { kj: '黒閃', nome: 'Black Flash' },
   dominio: { kj: '領域展開', nome: 'Expansão de Domínio' },
 }
+/**
+ * Editor de cinematic de um personagem (só o mestre vê). "Tocar pra todos" manda o evento para a mesa.
+ *
+ * @param {{p: object, tipo: 'black_flash'|'dominio', mesa: string, fechar: Function}} props
+ */
 function EditorCine({ p, tipo, mesa, fechar }) {
   const [c, setC] = useState({ foto: '', frase: '', extra: {} })
   const [estado, setEstado] = useState('Carregando…')
@@ -292,20 +312,18 @@ function EditorCine({ p, tipo, mesa, fechar }) {
   const guardar = async (n) => {
     setC(n)
     setEstado('Salvando…')
-    const { error } = await supabase
-      .from('cinematicas')
-      .upsert(
-        {
-          mesa_id: mesa,
-          personagem_id: p.id,
-          tipo,
-          foto: n.foto,
-          frase: n.frase,
-          extra: n.extra || {},
-          atualizado_em: new Date().toISOString(),
-        },
-        { onConflict: 'personagem_id,tipo' },
-      )
+    const { error } = await supabase.from('cinematicas').upsert(
+      {
+        mesa_id: mesa,
+        personagem_id: p.id,
+        tipo,
+        foto: n.foto,
+        frase: n.frase,
+        extra: n.extra || {},
+        atualizado_em: new Date().toISOString(),
+      },
+      { onConflict: 'personagem_id,tipo' },
+    )
     setEstado(error ? 'Não salvou: ' + error.message : 'Salvo ✓')
   }
   const escolher = async (e) => {
@@ -513,8 +531,10 @@ function EditorCine({ p, tipo, mesa, fechar }) {
   )
 }
 
-// Vídeos das habilidades (GIFs convertidos): ficam no Storage, bucket 'midia', fora do repositório.
-// O Claude converte e deixa os .previa.mp4 na pasta gifs/_prontos do vault; o mestre arrasta aqui.
+/**
+ * Caixa para o mestre subir os vídeos das habilidades (GIFs já convertidos em `.previa.mp4`) para o
+ * bucket `midia/gifs/` do Storage, fora do repositório.
+ */
 function EnviarVideos() {
   const [log, setLog] = useState([])
   const [arrastando, setArrastando] = useState(false)

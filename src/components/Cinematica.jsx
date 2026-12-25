@@ -1,25 +1,39 @@
-import { MIDIA } from '../lib/midia'
-import { calmo } from '../lib/movimento'
-// Cinematics da mesa (Black Flash, Expansão de Domínio...).
-// O mestre insere um "evento" e todo mundo logado na mesa recebe ao vivo e vê a cena.
-// Sequência do Black Flash: flashbang com buraco negro → tela branca com o vídeo (guitarra + raios) → cut-in "黒閃 Kokusen!".
+/**
+ * Cinematics da mesa (Black Flash e Expansão de Domínio).
+ *
+ * O mestre grava um evento na tabela `eventos`; todo mundo logado na mesma mesa recebe ao vivo e vê a
+ * cena ao mesmo tempo. Black Flash: flashbang com buraco negro → tela branca com o vídeo → cut-in
+ * "黒閃 Kokusen!" com a faixa vermelha e os raios negros piscando.
+ *
+ * @module components/Cinematica
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Dominio from './Dominio'
+import { MIDIA } from '../lib/midia'
+import { calmo } from '../lib/movimento'
 import { supabase } from '../lib/supabase'
 import { useSessao } from '../lib/sessao'
 
-// vídeos do Black Flash: no Supabase Storage (midia/cinematicas), listados em public/cinematicas/cinematicas.json
-// cutin: tempo do personagem na tela; sai: a cena some rápido, mas a música vai abaixando devagar nesse tempo
+/**
+ * Duração das fases em milissegundos. `cutin` é o tempo do personagem na tela; em `sai` a imagem some
+ * rápido, mas a música vai abaixando devagar.
+ */
 const DUR = { flash: 1100, raios: 3200, cutin: 5500, sai: 2600 }
 
-// Pra prévia do mestre (só na tela dele)
 let tocarLocal = null
+
+/**
+ * Toca uma cinematic só na tela de quem chamou (prévia do mestre no editor).
+ *
+ * @param {object} ev Evento no mesmo formato do que vai para a mesa.
+ */
 export const previaCinematica = (ev) => tocarLocal?.(ev)
 
-// Pós (cut-in): faixa vermelha cortando a tela, com os raios negros (green screen do mestre, já recortado) piscando no fundo
+/** Raios negros do cut-in (green screen do mestre, já recortado com transparência). */
 const RAIOS_NEGROS = MIDIA + 'cinematicas/raios-negros.webm'
 
+/** Camada global que escuta os eventos da mesa e toca as cinematics. */
 export default function Cinematica() {
   const { perfil } = useSessao()
   const [ev, setEv] = useState(null)
@@ -28,8 +42,9 @@ export default function Cinematica() {
   const timers = useRef([])
   const video = useRef(null)
   const tela = useRef(null)
-  const lista = useRef({}) // tipo → [{ src, preto, dur }]
-  const [vid, setVid] = useState(null) // vídeo escolhido pra cena atual
+  /** Vídeos por tipo de cena: `{ black_flash: [{ src, preto, dur, zoom }] }` (de `cinematicas.json`). */
+  const lista = useRef({})
+  const [vid, setVid] = useState(null)
 
   const parar = useCallback(() => {
     timers.current.forEach(clearTimeout)
@@ -83,7 +98,7 @@ export default function Cinematica() {
     }
   }, [tocar])
 
-  // lista de vídeos (gerada no build)
+  // Duração e o instante em que cada vídeo fica preto vêm do build (scripts/cinematicas.mjs).
   useEffect(() => {
     fetch('/cinematicas/cinematicas.json', { cache: 'no-store' })
       .then((r) => r.json())
@@ -93,7 +108,6 @@ export default function Cinematica() {
       .catch(() => {})
   }, [])
 
-  // ao vivo: eventos novos da mesa
   useEffect(() => {
     if (!perfil?.mesa_id) return
     const canal = supabase

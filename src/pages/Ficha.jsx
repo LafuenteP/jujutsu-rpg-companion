@@ -1,3 +1,7 @@
+/**
+ * Página da ficha: carrega o personagem, salva as mudanças e acompanha alterações ao vivo.
+ * Mostra a criação enquanto a ficha não está completa e a ficha completa depois.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -32,7 +36,7 @@ export default function Ficha() {
       })
   }, [id])
 
-  // salva junto o que mudou nos últimos instantes (não manda uma requisição por tecla)
+  // Agrupa as mudanças dos últimos instantes numa gravação só, em vez de uma requisição por tecla.
   const gravar = useCallback(async () => {
     const { dados, campos } = pend.current
     pend.current = { dados: null, campos: {}, chaves: new Set() }
@@ -44,6 +48,12 @@ export default function Ficha() {
     setEstado(error ? 'Não salvou. Confira a internet.' : 'Salvo ✓')
   }, [id])
 
+  /**
+   * Aplica mudanças na ficha na hora (na tela) e agenda a gravação no banco.
+   *
+   * @param {object} [patchDados] Campos que entram em `dados` (mesclados com o que já existe).
+   * @param {object} [patchCampos] Colunas da tabela, como `nome`.
+   */
   const salvar = useCallback(
     (patchDados = {}, patchCampos = {}) => {
       const base = atual.current
@@ -71,7 +81,8 @@ export default function Ficha() {
     [gravar],
   )
 
-  // ao vivo: se o mestre mudar a ficha (ex.: dar Pontos de Treino), junta com o que o jogador ainda não salvou
+  // Se o mestre mudar a ficha ao vivo (ex.: dar Pontos de Treino), junta com o que o jogador ainda não
+  // salvou, para nenhum dos dois perder alteração.
   useEffect(() => {
     const canal = supabase
       .channel('ficha-' + id)

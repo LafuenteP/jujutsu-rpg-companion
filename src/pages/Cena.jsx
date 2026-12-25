@@ -1,23 +1,35 @@
-// /cena: fica escondida dentro dos Painéis de Zona (telão), com fundo transparente.
-// Toca as cinematics da mesa e deixa o mestre disparar o Black Flash pelo menu do token.
-// Conversa com a página de fora por postMessage (mesmo site):
-//   pede 'jj-cena-lista'      → responde { papel, lista: [{ id, nome }] }
-//   pede 'jj-cena-ficha' { id } (mestre) → responde { ficha: { id, nome, npc, dados } } pra virar token
-//   pede 'jj-cena-disparar'   → { personagem, distorcao, cena?, token? } (domínio também responde 'jj-cena-dominio' pro tabuleiro)
-//                                → busca foto/frase do mestre e toca pra todos
-// Tabuleiro ao vivo (a mesma ponte):
-//   mestre:  'jj-tab-publicar' { ao_vivo, estado } → envia as artes (data:) pro Storage e grava a cópia sem segredos
-//            recebe 'jj-tab-mov' quando um jogador move o próprio token; responde 'jj-tab-mov-ok' { id } pra apagar
-//   jogador: 'jj-tab-assinar' → recebe 'jj-tab-estado' { ao_vivo, estado, meus } agora e a cada mudança
-//            'jj-tab-mover' { token, zona, personagem } → pede o movimento
+/**
+ * /cena: fica escondida dentro dos Painéis de Zona (telão), com fundo transparente.
+ * Toca as cinematics da mesa e deixa o mestre disparar o Black Flash pelo menu do token.
+ * Conversa com a página de fora por postMessage (mesmo site):
+ *   pede 'jj-cena-lista'      → responde { papel, lista: [{ id, nome }] }
+ *   pede 'jj-cena-ficha' { id } (mestre) → responde { ficha: { id, nome, npc, dados } } pra virar token
+ *   pede 'jj-cena-disparar'   → { personagem, distorcao, cena?, token? } (domínio também responde 'jj-cena-dominio' pro tabuleiro)
+ *                                → busca foto/frase do mestre e toca pra todos
+ * Tabuleiro ao vivo (a mesma ponte):
+ *   mestre:  'jj-tab-publicar' { ao_vivo, estado } → envia as artes (data:) pro Storage e grava a cópia sem segredos
+ *            recebe 'jj-tab-mov' quando um jogador move o próprio token; responde 'jj-tab-mov-ok' { id } pra apagar
+ *   jogador: 'jj-tab-assinar' → recebe 'jj-tab-estado' { ao_vivo, estado, meus } agora e a cada mudança
+ *            'jj-tab-mover' { token, zona, personagem } → pede o movimento
+ */
 import { useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+import { useSessao } from '../lib/sessao'
 
-// artes já enviadas nesta sessão (hash do conteúdo → endereço público)
+/** artes já enviadas nesta sessão (hash do conteúdo → endereço público) */
 const enviadas = new Map()
 const hash = async (txt) =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(txt)))]
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
+/**
+ * Sobe para o Storage as artes que ainda estão como `data:` no estado do tabuleiro e troca pelo
+ * endereço público, para a cópia ao vivo ficar leve.
+ *
+ * @param {*} valor Estado do tabuleiro (ou parte dele), percorrido recursivamente.
+ * @param {string} mesa Id da mesa.
+ * @returns {Promise<*>} O mesmo valor, com as artes trocadas por endereços.
+ */
 async function enviarArtes(valor, mesa) {
   if (typeof valor === 'string' && valor.startsWith('data:image/')) {
     const h = await hash(valor)
@@ -42,9 +54,8 @@ async function enviarArtes(valor, mesa) {
   }
   return valor
 }
-import { supabase } from '../lib/supabase'
-import { useSessao } from '../lib/sessao'
 
+/** Página invisível de ponte entre o tabuleiro (HTML) e o app (Supabase). */
 export default function Cena() {
   const { sessao, perfil } = useSessao()
   useEffect(() => {
@@ -101,19 +112,17 @@ export default function Cena() {
             .maybeSingle(),
           supabase.from('personagens').select('nome').eq('id', m.personagem).maybeSingle(),
         ])
-        const { error } = await supabase
-          .from('eventos')
-          .insert({
-            mesa_id: perfil.mesa_id,
-            tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash',
-            dados: {
-              nome: p?.nome || '',
-              foto: c?.foto || '',
-              frase: c?.frase || '',
-              distorcao: m.distorcao || 'leve',
-              extra: c?.extra || {},
-            },
-          })
+        const { error } = await supabase.from('eventos').insert({
+          mesa_id: perfil.mesa_id,
+          tipo: m.cena === 'dominio' ? 'dominio' : 'black_flash',
+          dados: {
+            nome: p?.nome || '',
+            foto: c?.foto || '',
+            frase: c?.frase || '',
+            distorcao: m.distorcao || 'leve',
+            extra: c?.extra || {},
+          },
+        })
         responder({ tipo: 'jj-cena-disparou', ok: !error, erro: error?.message })
         // domínio: o tabuleiro transforma a zona do token (nome, vídeo de fundo, aberto/fechado)
         if (m.cena === 'dominio') {
@@ -195,14 +204,12 @@ export default function Cena() {
           try {
             const estado = m.ao_vivo ? await limite(enviarArtes(m.estado, mesa)) : {}
             const { error } = await limite(
-              supabase
-                .from('tabuleiros')
-                .upsert({
-                  mesa_id: mesa,
-                  ao_vivo: !!m.ao_vivo,
-                  estado,
-                  atualizado_em: new Date().toISOString(),
-                }),
+              supabase.from('tabuleiros').upsert({
+                mesa_id: mesa,
+                ao_vivo: !!m.ao_vivo,
+                estado,
+                atualizado_em: new Date().toISOString(),
+              }),
             )
             responder({ tipo: 'jj-tab-publicado', ok: !error, erro: error?.message })
           } catch (err) {

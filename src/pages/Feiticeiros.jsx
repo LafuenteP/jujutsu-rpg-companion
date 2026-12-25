@@ -1,3 +1,7 @@
+/**
+ * Mural "Meus feiticeiros": as fichas do jogador, criar uma nova e apagar.
+ * O mestre não tem fichas próprias e vai direto para a Mesa.
+ */
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -40,7 +44,6 @@ export default function Feiticeiros() {
     else carregar()
   }
 
-  // o mestre não tem feiticeiros: vai direto pra Mesa
   if (perfil?.papel === 'mestre') return <Navigate to="/mesa" replace />
 
   return (
@@ -66,7 +69,6 @@ export default function Feiticeiros() {
         </a>
       </div>
       {erro && <p className="erro">{erro}</p>}
-      {/* mural de fotos coladas */}
       <section className="mural">
         <button className="polaroid nova" onClick={novo} disabled={!perfil}>
           <span className="miolo">
