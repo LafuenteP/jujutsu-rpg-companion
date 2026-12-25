@@ -60,7 +60,7 @@
      {
       "lv": 4,
       "name": "Contragolpe",
-      "fx": "o **soco de graça da Isca** ganha **+1d4 de dano** e deixa o alvo **Zonzo**."
+      "fx": "o soco de graça da **Isca** ganha **+1d4 de dano** e deixa o alvo **Zonzo por 1 rodada**."
      }
     ]
    },
