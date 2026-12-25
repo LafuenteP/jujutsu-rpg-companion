@@ -49,8 +49,8 @@
      },
      {
       "lv": 2,
-      "name": "Isca",
-      "fx": "quando for atacado corpo a corpo, você pode **não defender**. Se o ataque **não passar do seu Valor de Isca**, ele erra e você dá um **soco de graça**, com **速 Agilidade** no lugar de 力 Força e o **dado maior** no dano. Se passar, você leva o golpe sem defesa. **Valor de Isca = metade da soma das faces de Agilidade e Reflexos** (d6 + d6 = 6; d8 + d6 = 7; d8 + d8 = 8). Anote na ficha."
+      "name": "Counter",
+      "fx": "quando for atacado corpo a corpo, você pode **chamar o golpe**: role a **Esquiva** (速 Agilidade + Reflexos) normalmente. Se o ataque **não passar**, ele erra e você dá um **soco de graça**, com **速 Agilidade** no lugar de 力 Força e o **dado maior** no dano. Se **passar**, o golpe entra **sem Revestir** (o preço de baixar a guarda)."
      },
      {
       "lv": 3,
@@ -60,12 +60,12 @@
      {
       "lv": 4,
       "name": "Contragolpe",
-      "fx": "o soco de graça da **Isca** soma **os dois dados** no dano (dado maior + dado menor) e deixa o alvo **Zonzo por 1 rodada**."
+      "fx": "o soco de graça do **Counter** soma **os dois dados** no dano (dado maior + dado menor) e deixa o alvo **Zonzo por 1 rodada**."
      },
      {
       "lv": 5,
       "name": "Olho Frio",
-      "fx": "enquanto ninguém te acertou desde o seu último turno, seu **Valor de Isca sobe +2**."
+      "fx": "enquanto ninguém te acertou desde o seu último turno, seu **Counter ganha +2**."
      }
     ]
    },
