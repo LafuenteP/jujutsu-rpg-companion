@@ -60,7 +60,7 @@
      {
       "lv": 4,
       "name": "Contragolpe",
-      "fx": "o soco de graça da **Isca** ganha **+1d4 de dano** e deixa o alvo **Zonzo por 1 rodada**."
+      "fx": "o soco de graça da **Isca** usa **速 Agilidade** no lugar de 力 Força, soma **os dois dados** no dano (dado maior + dado menor) e deixa o alvo **Zonzo por 1 rodada**."
      },
      {
       "lv": 5,
