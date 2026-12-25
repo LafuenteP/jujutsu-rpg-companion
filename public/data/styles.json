@@ -29,6 +29,11 @@
       "lv": 4,
       "name": "Troca Franca",
       "fx": "cada golpe que te acerta te dá **1 Raiva**, até **5** (marque na ficha). No seu turno, você pode **descarregar** num soco: ele soma **+1 de dano por Raiva**, mas é o **último soco do turno**. A Raiva não zera ao descarregar; acaba no **fim da cena**."
+     },
+     {
+      "lv": 5,
+      "name": "Último de Pé",
+      "fx": "**uma vez por cena**, quando você cairia em **Morrendo**, fica com **1 PV** e sua **Raiva** vai pra **5**."
      }
     ]
    },
