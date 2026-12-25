@@ -56,6 +56,11 @@
       "lv": 3,
       "name": "Provocação",
       "fx": "**1 ação:** escolha um inimigo na sua zona. Até o seu próximo turno, ele tem **desvantagem** pra atacar **qualquer um que não seja você**."
+     },
+     {
+      "lv": 4,
+      "name": "Contragolpe",
+      "fx": "o **soco de graça da Isca** ganha **+1d4 de dano** e deixa o alvo **Zonzo**."
      }
     ]
    },
