@@ -14,6 +14,12 @@ RPG de mesa caseiro de Jujutsu Kaisen, ambientado em Tóquio nos anos 80, antes 
 
 <sub>Na demonstração, o fundo da sala de aula é um papel de parede animado de terceiros e um dos tokens usa um personagem do anime, só pra ilustrar.</sub>
 
+**Árvore de estilos de luta:** 9 estilos, cada um com 3 caminhos de 5 níveis. Zoom no estilo, guia "pra quem quer..." e compra direto com Pontos de Treino.
+
+![Árvore de estilos de luta](docs/arvore.gif)
+
+<sub>Na demonstração, as prévias das habilidades usam GIFs do anime, só pra ilustrar. Eles não fazem parte deste repositório.</sub>
+
 ## Estrutura
 
 | Pasta | O que é | Vai pro site? |
