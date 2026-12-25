@@ -142,6 +142,15 @@ html.calmo #mundo.anda, html.calmo #painel { transition:none } html.calmo #aneis
 .leg i{flex:none;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:800 11px/1 sans-serif;font-style:normal}
 .leg i.d{border:2px dashed #e5262f}.leg i.c{background:#e5262f;border:2px solid #fff}.leg i.a{border:2px solid rgba(255,255,255,.2)}.leg i.q{border:2px solid rgba(255,255,255,.12);color:rgba(255,255,255,.4)}
 body.ficha .pts{display:none}
+
+/* hover de 1 s num nó: a rodinha enche e abre a prévia do GIF sem clicar */
+.nd .hv{fill:none;stroke:var(--k);stroke-width:3;stroke-linecap:round;pointer-events:none;animation:hv 1s linear forwards}
+@keyframes hv{to{stroke-dashoffset:0}}
+#hvprev{position:fixed;z-index:40;width:260px;aspect-ratio:16/10;background:#0e0d10;border:2px solid var(--k,#e5262f);box-shadow:6px 6px 0 rgba(0,0,0,.5);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s;overflow:hidden}
+#hvprev.on{opacity:1;transform:none}
+#hvprev video{width:100%;height:100%;object-fit:cover;display:block}
+#hvprev b{position:absolute;left:0;bottom:0;padding:3px 8px;background:var(--k,#e5262f);color:#0e0d10;font:700 12px "Zen Kaku Gothic New",sans-serif}
+html.calmo .nd .hv{animation-duration:.01s}
 </style>
 <script src="/ferramentas/movimento.js"></script>
 </head>
@@ -161,6 +170,7 @@ body.ficha .pts{display:none}
 </div>
 <div class="ui dica" id="dica">Toque num estilo pra ver de perto</div>
 
+<div id="hvprev" aria-hidden="true"></div>
 <aside class="ui" id="painel" aria-live="polite">
   <div class="cx cab"><div class="kj" id="pkj"></div><div><h1 id="pnome"></h1><p id="pconc"></p></div><button id="gaveta" aria-expanded="false" aria-controls="hab" aria-label="Mostrar detalhes">▴</button></div>
   <div class="cx" id="hab" data-glossario></div>
@@ -360,6 +370,35 @@ const ligarOnda=()=>{if(!rodando&&motion){rodando=true;requestAnimationFrame(pas
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;ptr={x:e.clientX,y:e.clientY,parado:0};ligarOnda()},{passive:true});
 document.addEventListener('pointerleave',()=>{ptr=null;ult=null});
 
+
+/* ---------- hover de 1 s: prévia do GIF sem clicar (só mouse) ---------- */
+let hvAlvo=null,hvTimer=0;
+const hvFim=()=>{clearTimeout(hvTimer);hvAlvo?.querySelector('.hv')?.remove();hvAlvo=null;$('hvprev').classList.remove('on')};
+$('cam').addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const nd=e.target.closest('.nd');if(!nd||nd===hvAlvo)return;
+  // só nós do estilo aberto que têm GIF; passar por cima de outra coisa não cancela (quem cancela é o pointermove)
+  const i=+nd.dataset.i,sel=[i,+nd.dataset.p,+nd.dataset.l],n=node(...sel);
+  if(S.zoom!==i||!n)return;
+  const f=(gifs[D[i].name]||{})[n.name];if(!f)return;
+  hvFim();hvAlvo=nd;
+  const o=nd.querySelector('circle.o'),r=+o.getAttribute('r')+7,c=(2*Math.PI*r).toFixed(1);
+  nd.insertAdjacentHTML('beforeend',`<circle class="hv" cx="${o.getAttribute('cx')}" cy="${o.getAttribute('cy')}" r="${r}" style="stroke-dasharray:${c};stroke-dashoffset:${c}" transform="rotate(-90 ${o.getAttribute('cx')} ${o.getAttribute('cy')})"/>`);
+  hvTimer=setTimeout(()=>{
+    if(hvAlvo!==nd)return;
+    const p=$('hvprev'),b=o.getBoundingClientRect(),W=260,H=163;
+    p.style.setProperty('--k',getComputedStyle(nd).getPropertyValue('--k'));
+    p.innerHTML=`<video src="${MIDIA}gifs/${encodeURI(f.replace(/\.gif$/i,''))}.previa.mp4" ${motion?'autoplay':''} muted loop playsinline></video><b>${esc(n.name)}</b>`;
+    let x=b.right+14,y=b.top+b.height/2-H/2;
+    if(x+W>innerWidth-10)x=b.left-W-14;
+    p.style.left=Math.max(10,x)+'px';p.style.top=Math.min(innerHeight-H-10,Math.max(10,y))+'px';
+    p.classList.add('on');
+  },1000);
+});
+// o nó foge um pouco do mouse (onda), então só cancela quando o mouse se afasta de verdade
+addEventListener('pointermove',e=>{if(!hvAlvo||e.pointerType!=='mouse')return;const o=hvAlvo.querySelector('circle.o');if(!o||!o.isConnected){hvFim();return}
+  const b=o.getBoundingClientRect();if(Math.hypot(e.clientX-(b.left+b.width/2),e.clientY-(b.top+b.height/2))>b.width*1.1+14)hvFim()},{passive:true});
+addEventListener('pointerdown',hvFim);
 function tudo(anima=true){animar=anima&&motion;desenhar();camera();painel()}
 const zoomEm=i=>{S.zoom=i;if(!S.sel||S.sel[0]!==i)S.sel=null;tudo()};
 const sair=()=>{if(S.zoom===null)return;gaveta(false);S.zoom=null;S.sel=null;videoAtual=undefined;$('video').innerHTML='';tudo()};
