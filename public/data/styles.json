@@ -24,6 +24,11 @@
       "lv": 3,
       "name": "Queixo de Ferro",
       "fx": "enquanto você estiver **Ferido**, não fica **Zonzo**, e o **primeiro dano** que você leva em cada rodada é reduzido em **1d4** (como um Revestir de graça, sem gastar EA)."
+     },
+     {
+      "lv": 4,
+      "name": "Troca Franca",
+      "fx": "cada golpe que te acerta te dá **1 Raiva**, até **5** (marque na ficha). No seu turno, você pode **descarregar** num soco: ele soma **+1 de dano por Raiva**, mas é o **último soco do turno**. A Raiva não zera ao descarregar; acaba no **fim da cena**."
      }
     ]
    },
