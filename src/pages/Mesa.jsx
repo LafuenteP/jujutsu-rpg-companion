@@ -67,7 +67,7 @@ export default function Mesa() {
         {lista?.filter((p) => !p.npc).map((p) => <Aluno key={p.id} p={p} dono={donos[p.dono]} darPonto={darPonto} abrirCine={(tipo) => setCine({ p, tipo })} />)}
       </section>
       {lista?.some((p) => p.npc) && <>
-        <h2 className="sec-etq"><span className="etiqueta">NPCs</span> <small className="mute">só você vê</small></h2>
+        <h2 className="sec-etq"><span className="etiqueta">NPCs</span></h2>
         <section className="turma">
           {lista.filter((p) => p.npc).map((p) => <Aluno key={p.id} p={p} npc abrirCine={(tipo) => setCine({ p, tipo })} />)}
         </section>
