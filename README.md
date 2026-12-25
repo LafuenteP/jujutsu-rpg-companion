@@ -1,5 +1,7 @@
 # 呪術 Jujutsu: Antes do Gojo
 
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
 RPG de mesa caseiro de Jujutsu Kaisen, ambientado em Tóquio nos anos 80, antes do nascimento do Satoru Gojo,
 e o site que a mesa usa para jogar: guia de regras, criação de personagem, ficha digital, árvores de
 habilidades, tabuleiro de zonas e cinematics ao vivo.
@@ -91,7 +93,7 @@ docs/                       GIFs deste README
 - **App React** para as telas com login (ficha, Mesa, criação) e páginas públicas (início, guia).
 - **Ferramentas em HTML** independentes, embutidas no app por `<iframe>` quando precisam de dados da ficha. A comunicação é por `postMessage` (ex.: `jj-arvore-iniciar` / `jj-arvore`).
 - **Ponte `/cena`:** página invisível dentro do tabuleiro que fala com o Supabase em nome dele (lista de fichas, publicação ao vivo, movimentos dos jogadores e cinematics).
-- **Supabase:** login por código da mesa + nome + PIN (vira um e-mail interno), fichas em `personagens.dados` (JSON), eventos de cinematic e tabuleiro ao vivo pelo Realtime. Quem protege os dados são as regras de RLS: fichas de NPC e configurações de token só o mestre vê.
+- **Supabase:** login por convite secreto da mesa + nome + PIN (vira um e-mail interno; o convite é conferido por uma função no banco e ninguém lista as mesas), fichas em `personagens.dados` (JSON), eventos de cinematic e tabuleiro ao vivo pelo Realtime. Quem protege os dados são as regras de RLS: fichas de NPC e configurações de token só o mestre vê.
 - **Segredos do mestre** (regras completas, enredo) ficam no vault do Obsidian, fora do repositório. Tudo aqui pode chegar ao navegador dos jogadores.
 
 ## Convenções de código
