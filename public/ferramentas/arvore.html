@@ -204,6 +204,10 @@ const pts=n=>`${n} ${n>1?'pontos':'ponto'}`;
 const pode=(i,p,l)=>!has(i,p,l)&&node(i,p,l)&&S.pts>=custo(i,p,l)&&(l===1||has(i,p,l-1));
 
 /* ---------- desenho ---------- */
+// nome embaixo do nó; no PC, se embaixo bate no kanji do estilo (nível 1 do caminho do meio), vai pro lado
+const rotulo=(x,y,r,hx,hy,nome,giroTxt)=>{
+  if(!giro()&&Math.hypot(x-hx,y+r+26-hy)<82){const lx=x+r+10;return `<text class="lb" x="${lx}" y="${y+5}" text-anchor="start" style="text-anchor:start"${giroTxt}>${quebra(nome,lx)}</text>`}
+  return `<text class="lb" x="${x}" y="${y+r+18}"${giroTxt}>${quebra(nome,x)}</text>`};
 function desenhar(){
   let h='';const gg=giro(),dv=(x,y)=>gg?` transform="rotate(${(-gg).toFixed(2)} ${x.toFixed(1)} ${y.toFixed(1)})"`:'';
   // anéis decorativos
@@ -225,7 +229,7 @@ function desenhar(){
           ${on?`<circle class="g" cx="${x}" cy="${y}" r="${r+10}"/>`:''}
           ${sel?`<circle class="sel" cx="${x}" cy="${y}" r="${r+9}"/>`:''}
           <circle class="o" cx="${x}" cy="${y}" r="${r}"/>
-          ${n?`<text class="n" x="${x}" y="${y}"${ativo?dv(x,y):''}>${l}</text><text class="lb" x="${x}" y="${y+r+18}"${ativo?dv(x,y):''}>${quebra(n.name,x)}</text>`:`<text class="n q" x="${x}" y="${y}"${ativo?dv(x,y):''}>?</text>`}
+          ${n?`<text class="n" x="${x}" y="${y}"${ativo?dv(x,y):''}>${l}</text>${rotulo(x,y,r,hx,hy,n.name,ativo?dv(x,y):'')}`:`<text class="n q" x="${x}" y="${y}"${ativo?dv(x,y):''}>?</text>`}
           ${FICHA&&n&&!on&&(l===1||has(i,p,l-1))?`<text class="cs" x="${x}" y="${y-r-10}"${ativo?dv(x,y):''}>${pts(custo(i,p,l))}</text>`:''}
         </g>`;}
     }
