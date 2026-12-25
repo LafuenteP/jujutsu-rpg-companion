@@ -76,7 +76,7 @@ export default function Mesa() {
           ← Início
         </Link>
         <span className="etiqueta">
-          {perfil.nome} · mestre · mesa {perfil.mesas?.codigo}
+          {perfil.nome} · mestre · convite {perfil.mesas?.convite}
         </span>
         <button className="btn" onClick={sair}>
           Sair
@@ -111,7 +111,7 @@ export default function Mesa() {
       {lista === null && <p className="mute">Carregando…</p>}
       {lista && !lista.some((p) => !p.npc) && (
         <p className="mute">
-          Ninguém criou feiticeiro ainda. Passe o código <b>{perfil.mesas?.codigo}</b> pros jogadores.
+          Ninguém criou feiticeiro ainda. Passe o convite <b>{perfil.mesas?.convite}</b> pros jogadores.
         </p>
       )}
       <section className="turma">

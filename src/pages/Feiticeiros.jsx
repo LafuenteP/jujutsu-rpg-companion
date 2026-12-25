@@ -54,7 +54,7 @@ export default function Feiticeiros() {
         </Link>
         {perfil && (
           <span className="etiqueta">
-            {perfil.nome} · mesa {perfil.mesas?.codigo}
+            {perfil.nome} · mesa {perfil.mesas?.nome}
             {perfil.papel === 'mestre' ? ' · mestre' : ''}
           </span>
         )}

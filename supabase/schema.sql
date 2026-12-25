@@ -1,14 +1,16 @@
 -- Jujutsu: Antes do Gojo — esquema do banco (Supabase)
 -- Já aplicado no projeto "jujutsu" (gmnjedwhqjapfomuwlgq). Fica aqui como referência.
 --
--- Login simples: o app transforma "nome + código da mesa" num e-mail interno
--- (ex.: yuji.tokyo89@jujutsu.local) e usa o PIN de 6 dígitos como senha.
+-- Login simples: o jogador digita o CONVITE da mesa (secreto), o nome e um PIN de 6 dígitos.
+-- O app transforma "nome + código fixo da mesa" num e-mail interno (ex.: yuji.mesa@jujutsu.local)
+-- e usa o PIN como senha. O convite fica só no banco, nunca no repositório.
 -- Em Authentication > Providers > Email: desligar "Confirm email".
 
 -- ---------- tabelas ----------
 create table if not exists mesas (
   id         uuid primary key default gen_random_uuid(),
-  codigo     text unique not null,          -- ex.: TOKYO89
+  codigo     text unique not null,          -- base do e-mail interno (não é segredo)
+  convite    text unique,                   -- o que o jogador digita pra entrar (segredo)
   nome       text,
   criado_em  timestamptz default now()
 );
@@ -56,17 +58,36 @@ alter table mesas       enable row level security;
 alter table perfis      enable row level security;
 alter table personagens enable row level security;
 
--- mesas: dá pra conferir o código antes de logar
-drop policy if exists "ver mesas" on mesas;
-create policy "ver mesas" on mesas for select to anon, authenticated using (true);
+-- mesas: ninguém lista; cada um vê só a própria. O convite é conferido pela função abaixo.
+drop policy if exists "ver minha mesa" on mesas;
+create policy "ver minha mesa" on mesas for select to authenticated using (id = minha_mesa());
+
+create or replace function mesa_pelo_convite(c text)
+returns table (id uuid, codigo text)
+language sql stable security definer set search_path = public as $$
+  select m.id, m.codigo from mesas m where m.convite is not null and upper(m.convite) = upper(trim(c))
+$$;
+grant execute on function mesa_pelo_convite(text) to anon, authenticated;
+
+-- o perfil só é criado com convite válido (não existe insert direto em perfis)
+create or replace function entrar_na_mesa(c text, nome text)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare m uuid;
+begin
+  if auth.uid() is null then raise exception 'sem login'; end if;
+  select id into m from mesas where convite is not null and upper(convite) = upper(trim(c));
+  if m is null then raise exception 'convite inválido'; end if;
+  insert into perfis (id, mesa_id, nome, papel) values (auth.uid(), m, trim(nome), 'jogador')
+  on conflict (id) do nothing;
+end $$;
+grant execute on function entrar_na_mesa(text, text) to authenticated;
 
 -- perfis: vejo os da minha mesa; crio e edito só o meu
 drop policy if exists "ver perfis da mesa" on perfis;
 create policy "ver perfis da mesa" on perfis for select to authenticated
   using (id = auth.uid() or mesa_id = minha_mesa());
-drop policy if exists "criar meu perfil" on perfis;
-create policy "criar meu perfil" on perfis for insert to authenticated
-  with check (id = auth.uid() and papel = 'jogador');
+drop policy if exists "criar meu perfil" on perfis;  -- perfil novo só pela função entrar_na_mesa
 drop policy if exists "editar meu perfil" on perfis;
 create policy "editar meu perfil" on perfis for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid() and papel = meu_papel());
@@ -99,7 +120,8 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- ---------- a mesa da campanha ----------
-insert into mesas (codigo, nome) values ('TOKYO89', 'Antes do Gojo') on conflict (codigo) do nothing;
+-- Crie a mesa com um convite só seu (troque os valores):
+-- insert into mesas (codigo, nome, convite) values ('MESA', 'Minha mesa', 'TROQUE-ISTO');
 
 -- Depois de criar a sua conta pelo app, vire mestre com:
 -- update perfis set papel = 'mestre' where nome = 'SEU NOME';

@@ -1,8 +1,8 @@
 /**
  * Sessão e perfil do usuário logado.
  *
- * O login não usa e-mail: o jogador entra com o código da mesa, o nome e um PIN de 6 números. Por
- * baixo, isso vira um e-mail interno do Supabase Auth que o jogador nunca vê.
+ * O login não usa e-mail: o jogador entra com o convite da mesa (secreto, o mestre passa), o nome e
+ * um PIN de 6 números. Por baixo, isso vira um e-mail interno do Supabase Auth que o jogador nunca vê.
  *
  * @module lib/sessao
  */
@@ -11,7 +11,7 @@ import { supabase } from './supabase'
 
 const Ctx = createContext(null)
 
-const CAMPOS_PERFIL = 'id,nome,papel,mesa_id,mesas(codigo,nome)'
+const CAMPOS_PERFIL = 'id,nome,papel,mesa_id,mesas(codigo,nome,convite)'
 
 /**
  * Lê a sessão atual.
@@ -30,7 +30,7 @@ const slug = (s) =>
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-/** Ex.: "Yuji Itadori" + "TOKYO89" → `yuji-itadori.tokyo89@jujutsu.local`. */
+/** E-mail interno a partir do nome e do código fixo da mesa (não do convite), ex.: `yuji-itadori.mesa@jujutsu.local`. */
 const emailDe = (nome, codigo) => `${slug(nome)}.${slug(codigo)}@jujutsu.local`
 
 /**
@@ -64,15 +64,16 @@ export function SessaoProvider({ children }) {
   /**
    * Entra na mesa. Na primeira vez, cria a conta e o perfil do jogador.
    *
-   * @param {{codigo: string, nome: string, pin: string}} dados
+   * @param {{codigo: string, nome: string, pin: string}} dados `codigo` é o convite da mesa.
    * @throws {Error} Com uma mensagem pronta para mostrar ao jogador.
    */
   async function entrar({ codigo, nome, pin }) {
     codigo = codigo.trim().toUpperCase()
     nome = nome.trim()
-    const { data: mesa } = await supabase.from('mesas').select('id,codigo').eq('codigo', codigo).maybeSingle()
+    const { data } = await supabase.rpc('mesa_pelo_convite', { c: codigo })
+    const mesa = data?.[0]
     if (!mesa) throw new Error('Não achei essa mesa. Confira o código com o mestre.')
-    const email = emailDe(nome, codigo)
+    const email = emailDe(nome, mesa.codigo)
     let r = await supabase.auth.signInWithPassword({ email, password: pin })
     if (!r.error) return
     const novo = await supabase.auth.signUp({ email, password: pin, options: { data: { nome } } })
@@ -84,7 +85,7 @@ export function SessaoProvider({ children }) {
       throw new Error(
         'A conta foi criada, mas o login precisa de confirmação. Avise o mestre (desligar "Confirm email" no Supabase).',
       )
-    const { error } = await supabase.from('perfis').insert({ id: novo.data.user.id, mesa_id: mesa.id, nome })
+    const { error } = await supabase.rpc('entrar_na_mesa', { c: codigo, nome })
     if (error) throw new Error('Não deu pra criar o perfil: ' + error.message)
     const { data: p } = await supabase
       .from('perfis')

@@ -53,7 +53,7 @@ export default function Entrar() {
             onChange={muda('codigo')}
             autoCapitalize="characters"
             autoComplete="off"
-            placeholder="TOKYO89"
+            placeholder="Ex.: ABCD-1234"
           />
         </label>
         <label>
