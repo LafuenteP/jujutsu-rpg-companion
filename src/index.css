@@ -763,3 +763,8 @@ html.calmo .fase-cutin .cine-raiosv { animation: none; opacity: .7; }
 }
 .so-cel { display: none; } @media (max-width: 760px) { .so-cel { display: inline; } }
 .anim-chave { display: flex; align-items: center; gap: 10px; margin: 28px 0 8px; color: var(--cinza); font-size: 14px; cursor: pointer; width: fit-content; } .anim-chave input { width: 18px; height: 18px; accent-color: var(--vermelho); }
+.env-videos { margin: 28px 0 0; }
+.env-videos summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; }
+.env-alvo { display: block; margin-top: 12px; padding: 22px; border: 2px dashed var(--traco); color: var(--papel-2); text-align: center; cursor: pointer; }
+.env-alvo.sobre, .env-alvo:hover { border-color: var(--vermelho); }
+.env-log { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--cinza); }

@@ -72,6 +72,7 @@ export default function Mesa() {
           {lista.filter((p) => p.npc).map((p) => <Aluno key={p.id} p={p} npc abrirCine={(tipo) => setCine({ p, tipo })} />)}
         </section>
       </>}
+      <EnviarVideos />
       {cine && <EditorCine key={cine.p.id + cine.tipo} p={cine.p} tipo={cine.tipo} mesa={perfil.mesa_id} fechar={() => setCine(null)} />}
     </main>
   )
@@ -215,5 +216,33 @@ function EditorCine({ p, tipo, mesa, fechar }) {
         <button className="btn mini fechar-modal" onClick={fechar} aria-label="Fechar">×</button>
       </section>
     </div>
+  )
+}
+
+// Vídeos das habilidades (GIFs convertidos): ficam no Storage, bucket 'midia', fora do repositório.
+// O Claude converte e deixa os .previa.mp4 na pasta gifs/_prontos do vault; o mestre arrasta aqui.
+function EnviarVideos() {
+  const [log, setLog] = useState([])
+  const [arrastando, setArrastando] = useState(false)
+  const enviar = async (arqs) => {
+    for (const a of arqs) {
+      if (!/\.mp4$/i.test(a.name)) { setLog((l) => [...l, `✗ ${a.name}: só vídeo .mp4`]); continue }
+      const nome = /\.previa\.mp4$/i.test(a.name) ? a.name : a.name.replace(/\.mp4$/i, '.previa.mp4')
+      setLog((l) => [...l, `… ${nome}`])
+      const { error } = await supabase.storage.from('midia').upload('gifs/' + nome, a, { contentType: 'video/mp4', upsert: true, cacheControl: '3600' })
+      setLog((l) => [...l.slice(0, -1), error ? `✗ ${nome}: ${error.message}` : `✓ ${nome}`])
+    }
+  }
+  return (
+    <details className="env-videos">
+      <summary><span className="etiqueta">Vídeos das habilidades</span> <small className="mute">GIFs já convertidos</small></summary>
+      <label className={`env-alvo ${arrastando ? 'sobre' : ''}`}
+        onDragOver={(e) => { e.preventDefault(); setArrastando(true) }} onDragLeave={() => setArrastando(false)}
+        onDrop={(e) => { e.preventDefault(); setArrastando(false); enviar([...e.dataTransfer.files]) }}>
+        <input type="file" accept="video/mp4" multiple hidden onChange={(e) => { enviar([...e.target.files]); e.target.value = '' }} />
+        <b>Arraste aqui</b> os vídeos da pasta <code>gifs/_prontos</code> do vault, ou toque pra escolher.
+      </label>
+      {log.length > 0 && <ul className="env-log">{log.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+    </details>
   )
 }
