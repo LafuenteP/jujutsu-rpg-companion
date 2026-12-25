@@ -77,7 +77,7 @@
      {
       "lv": 1,
       "name": "Pêndulo",
-      "fx": "cada esquiva bem-sucedida te dá **+1 no próximo ataque**, acumulando até +2, até o fim do seu próximo turno."
+      "fx": "quando você **Anda** até a zona de um inimigo, fica **em Guarda** de graça (escondido atrás das luvas). Cada esquiva bem-sucedida te dá **+1 no próximo ataque**, acumulando até +2, até o fim do seu próximo turno."
      },
      {
       "lv": 2,
