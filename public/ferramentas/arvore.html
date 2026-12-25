@@ -147,9 +147,9 @@ body.ficha .pts{display:none}
 .nd .hv{fill:none;stroke:var(--k);stroke-width:3;stroke-linecap:round;pointer-events:none;animation:hv 1s linear forwards}
 @keyframes hv{to{stroke-dashoffset:0}}
 #hvprev{position:fixed;z-index:40;background:#0e0d10;border:2px solid var(--k,#e5262f);border-radius:50%;pointer-events:none;overflow:hidden;opacity:0;
-  transition:left .32s cubic-bezier(.2,.9,.25,1.15),top .32s cubic-bezier(.2,.9,.25,1.15),width .32s cubic-bezier(.2,.9,.25,1.15),height .32s cubic-bezier(.2,.9,.25,1.15),border-radius .26s ease-out,box-shadow .3s,opacity .12s}
+  transition:left .32s cubic-bezier(.2,.9,.25,1.15),top .32s cubic-bezier(.2,.9,.25,1.15),width .32s cubic-bezier(.2,.9,.25,1.15),height .32s cubic-bezier(.2,.9,.25,1.15),border-radius .26s ease-out,box-shadow .3s,opacity .12s,transform .32s cubic-bezier(.2,.9,.25,1.15)}
 #hvprev.on{opacity:1}
-#hvprev.aberto{border-radius:0;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+#hvprev.aberto{border-radius:0;box-shadow:6px 6px 0 rgba(0,0,0,.55);transform:rotate(var(--rot,0deg))}
 #hvprev video{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .2s .18s}
 #hvprev.aberto video{opacity:1}
 #hvprev b{position:absolute;left:0;bottom:0;padding:3px 8px;background:var(--k,#e5262f);color:#0e0d10;font:700 12px "Zen Kaku Gothic New",sans-serif;white-space:nowrap;opacity:0;transform:translateY(100%);transition:opacity .15s .25s,transform .2s .25s}
@@ -396,6 +396,9 @@ $('cam').addEventListener('pointerover',e=>{
     // a bolinha vira o quadro: começa do tamanho e lugar do nó e abre em volta dele
     const p=$('hvprev'),b=o.getBoundingClientRect(),W=260,H=163,cx=b.left+b.width/2,cy=b.top+b.height/2;
     p.style.setProperty('--k',getComputedStyle(nd).getPropertyValue('--k'));
+    // inclina junto com o galho: ângulo do trecho que chega no nó (0 = em pé), suavizado e limitado
+    {const [ii,pp,ll]=sel,A=ll===1?hub(ii):pos(ii,pp,ll-1),B=pos(ii,pp,ll);let g=Math.atan2(B[0]-A[0],A[1]-B[1])*180/Math.PI;
+     if(g>90)g-=180;if(g<-90)g+=180;p.style.setProperty('--rot',Math.max(-10,Math.min(10,g*.6)).toFixed(1)+'deg')}
     p.innerHTML=`<video src="${MIDIA}gifs/${encodeURI(f.replace(/\.gif$/i,''))}.previa.mp4" ${motion?'autoplay':''} muted loop playsinline></video><b>${esc(n.name)}</b>`;
     hvBola={left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'};
     p.classList.remove('aberto');p.style.transition='none';Object.assign(p.style,hvBola);p.classList.add('on');
