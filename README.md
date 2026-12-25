@@ -2,6 +2,12 @@
 
 RPG de mesa caseiro de Jujutsu Kaisen, ambientado em Tóquio nos anos 80, antes do nascimento do Satoru Gojo.
 
+## Prévia
+
+**Roleta de técnica inata:** escolha a origem e gire. As cartas passam em 3D e a raridade muda as chances.
+
+![Roleta de técnica inata](docs/roleta.gif)
+
 ## Estrutura
 
 | Pasta | O que é | Vai pro site? |
