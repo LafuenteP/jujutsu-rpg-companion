@@ -8,6 +8,12 @@ RPG de mesa caseiro de Jujutsu Kaisen, ambientado em Tóquio nos anos 80, antes 
 
 ![Roleta de técnica inata](docs/roleta.gif)
 
+**Expansão de Domínio no tabuleiro:** o mestre dispara pelo menu do token, toca a cinematic pra todos e a zona vira o domínio.
+
+![Expansão de Domínio no tabuleiro](docs/dominio.gif)
+
+<sub>Na demonstração, o fundo da sala de aula é um papel de parede animado de terceiros e um dos tokens usa um personagem do anime, só pra ilustrar.</sub>
+
 ## Estrutura
 
 | Pasta | O que é | Vai pro site? |
