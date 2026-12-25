@@ -88,6 +88,11 @@
       "lv": 3,
       "name": "Contra as Cordas",
       "fx": "numa zona com **Paredes** ou **Borda alta**, seus socos que acertam somam **+1d4 de dano**: você prensa o alvo contra a parede, sem precisar empurrar."
+     },
+     {
+      "lv": 4,
+      "name": "Liver Blow",
+      "fx": "**uma vez por turno**, quando um soco seu acerta, o alvo perde o fôlego: fica **Lento** até o fim do turno dele e tem **desvantagem no próximo ataque** dele."
      }
     ]
    }
