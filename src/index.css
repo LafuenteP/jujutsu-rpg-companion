@@ -4894,3 +4894,91 @@ html.calmo .fase-cutin .cine-raiosv {
     grid-column: 1 / -1;
   }
 }
+
+/* ===== Peças assimétricas (proposta do site: torto, mas encaixando certinho) =====
+   O fundo colorido fica em .pf, recortado com lados de tamanhos diferentes; as bordas que se
+   encostam ficam retas para as peças casarem. O furo (::before) e o dente (::after) ficam em
+   --jin / --jout, que mudam a cada peça posta ou tirada. */
+.peca {
+  background: transparent;
+}
+.peca > .pf {
+  position: absolute;
+  inset: 0;
+  background: var(--pc);
+  z-index: 0;
+  pointer-events: none;
+}
+.peca > :not(.pf):not(.tira) {
+  position: relative;
+  z-index: 2;
+}
+.peca::before {
+  z-index: 1;
+  top: var(--jin, 50%);
+}
+.peca::after {
+  /* o dente fica por cima do furo da peça seguinte, pra parecer encaixado */
+  z-index: 3;
+  top: var(--jout, 50%);
+}
+.peca.vazia > .pf {
+  display: none;
+}
+/* computador: peças em fila; recorte em cima e embaixo, laterais retas pra encostar */
+.peca.f0 > .pf {
+  clip-path: polygon(0 0, 58% 5%, 100% 0, 100% 100%, 0 100%);
+}
+.peca.f1 > .pf {
+  clip-path: polygon(0 4%, 100% 0, 100% 100%, 38% 94%, 0 100%);
+}
+.peca.f2 > .pf {
+  clip-path: polygon(0 0, 100% 6%, 100% 100%, 0 96%);
+}
+.peca.f3 > .pf {
+  clip-path: polygon(0 0, 100% 0, 100% 95%, 62% 100%, 0 100%);
+}
+.tabua .peca.f1 {
+  min-height: 70px;
+}
+.tabua .peca.f3 {
+  min-height: 66px;
+}
+@media (max-width: 700px) {
+  /* celular: peças em pé; recorte nas laterais, bordas de cima e de baixo retas */
+  .tabua .peca::before,
+  .bandeja .peca.solta::before {
+    top: -1px;
+    left: var(--jin, 50%);
+  }
+  .tabua .peca::after,
+  .bandeja .peca.solta::after {
+    top: auto;
+    bottom: -9px;
+    left: var(--jout, 50%);
+  }
+  .peca.f0 > .pf {
+    clip-path: polygon(0 0, 100% 0, 96% 58%, 100% 100%, 5% 100%, 0 62%);
+  }
+  .peca.f1 > .pf {
+    clip-path: polygon(0 0, 94% 0, 100% 38%, 100% 100%, 0 100%, 4% 30%);
+  }
+  .peca.f2 > .pf {
+    clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%, 0 45%);
+  }
+  .peca.f3 > .pf {
+    clip-path: polygon(0 0, 100% 0, 100% 66%, 93% 100%, 0 100%);
+  }
+  .tabua .peca.f0 {
+    min-height: 60px;
+  }
+  .tabua .peca.f1 {
+    min-height: 70px;
+  }
+  .tabua .peca.f2 {
+    min-height: 56px;
+  }
+  .tabua .peca.f3 {
+    min-height: 64px;
+  }
+}

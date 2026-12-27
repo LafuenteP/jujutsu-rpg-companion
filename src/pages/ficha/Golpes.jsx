@@ -49,6 +49,15 @@ export const textoGolpe = (g) =>
     .filter(Boolean)
     .join(' · ')
 
+/**
+ * Posição do encaixe (furo/dente) entre a peça `k` e a próxima, de 24% a 74% da borda.
+ * Depende de `giro`, que muda a cada peça posta ou tirada: os encaixes trocam de lugar quando a
+ * tábua muda, como peças de quebra-cabeça de verdade (nunca no meio certinho).
+ */
+const encaixe = (giro, k) => 24 + (((giro + 3) * 37 + k * 53 + ((giro * k) % 7) * 11) % 50)
+/** Formato de cada peça: 4 recortes assimétricos que se alternam (ver `.f0`…`.f3` no CSS). */
+const forma = (giro, k) => 'f' + ((giro + k * 3) % 4)
+
 const VAZIO = {
   efeito: 'dano',
   longe: false,
@@ -135,6 +144,12 @@ export default function BlocoGolpes({ d, salvar, mestre }) {
 function Construtor({ inicial, indice, d, salvar, fechar }) {
   const [g, setG] = useState(inicial)
   const [nomeando, setNomeando] = useState(false)
+  const [giro, setGiro] = useState(0)
+  /** Estilo de encaixe da peça na posição `k` da tábua (furo em cima/à esquerda, dente embaixo/à direita). */
+  const junta = (k) => ({
+    '--jin': k > 0 ? encaixe(giro, k - 1) + '%' : '50%',
+    '--jout': encaixe(giro, k) + '%',
+  })
   const m = maestriaDe(d),
     golpes = d.golpes || [],
     lim = limiteGolpes(d)
@@ -153,11 +168,13 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
   const tem = (p) => (p.id === 'forte' ? g.forte > 0 : p.id === 'outro' ? !!g.outro : g[p.id])
   const por = (p) => {
     if (cheio) return
+    setGiro((x) => x + 1)
     if (p.id === 'forte') muda({ forte: g.forte + 1 })
     else if (p.id === 'outro') muda({ outro: EFEITOS.find((e) => e.id !== g.efeito).id })
     else muda({ [p.id]: true })
   }
   const tira = (id) => {
+    setGiro((x) => x + 1)
     if (id === 'forte') muda({ forte: Math.max(0, g.forte - 1) })
     else if (id === 'outro') muda({ outro: null })
     else muda({ [id]: false })
@@ -241,7 +258,8 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
           className={`tabua ${arrasto?.origem === 'bandeja' && arrasto.dentro ? 'recebe' : ''}`}
           aria-label={`Peças encaixadas: ${n} de ${m}`}
         >
-          <div className="peca ef">
+          <div className={`peca ef ${forma(giro, 0)}`} style={junta(0)}>
+            <i className="pf" />
             <span className="pn">Efeito</span>
             <select
               value={g.efeito}
@@ -260,9 +278,11 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
           {encaixadas.map((p, i) => (
             <div
               key={p.id + i}
-              className={`peca p-${p.id} ${arrasto?.origem === 'tabua' && arrasto.p === p ? 'saindo' : ''}`}
+              className={`peca p-${p.id} ${forma(giro, i + 1)} ${arrasto?.origem === 'tabua' && arrasto.p === p ? 'saindo' : ''}`}
+              style={junta(i + 1)}
               onPointerDown={(e) => !e.target.closest('select, button') && pegar(e, p, 'tabua')}
             >
+              <i className="pf" />
               <span className="pn">{p.nome}</span>
               {p.efeito ? (
                 <select
@@ -285,21 +305,28 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
             </div>
           ))}
           {Array.from({ length: Math.max(0, m - n) }, (_, i) => (
-            <div key={'v' + i} className="peca vazia" aria-hidden="true" />
+            <div
+              key={'v' + i}
+              className={`peca vazia ${forma(giro, n + i)}`}
+              style={junta(n + i)}
+              aria-hidden="true"
+            />
           ))}
         </div>
 
         <div className="bandeja" aria-label="Peças pra encaixar">
-          {PECAS.map((p) => {
+          {PECAS.map((p, k) => {
             const off = cheio || (!p.repete && tem(p))
             return (
               <button
                 key={p.id}
-                className={`peca solta p-${p.id}`}
+                className={`peca solta p-${p.id} f${(k * 3 + 1) % 4}`}
+                style={{ '--jin': 30 + ((k * 23) % 40) + '%', '--jout': 28 + ((k * 31 + 17) % 44) + '%' }}
                 disabled={off}
                 onPointerDown={(e) => pegar(e, p, 'bandeja')}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), por(p))}
               >
+                <i className="pf" />
                 <span className="pn">+ {p.nome}</span>
                 <small>{p.txt}</small>
               </button>
@@ -312,10 +339,11 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
         {arrasto &&
           createPortal(
             <div
-              className={`peca fantasma p-${arrasto.p.id}`}
+              className={`peca fantasma p-${arrasto.p.id} f2`}
               style={{ left: arrasto.x, top: arrasto.y }}
               aria-hidden="true"
             >
+              <i className="pf" />
               <span className="pn">{arrasto.p.nome}</span>
               <small>
                 {arrasto.origem === 'tabua' && !arrasto.dentro ? 'solte pra tirar' : arrasto.p.txt}
