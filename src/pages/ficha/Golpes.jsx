@@ -192,13 +192,27 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
     const ini = { x: e.clientX, y: e.clientY }
     let andou = false
     const alvo = e.currentTarget
+    // a peça sobe do ponto onde foi pega, com o mesmo tamanho, em vez de pular pro centro do dedo
+    const caixa = alvo.getBoundingClientRect()
+    const pega = { dx: e.clientX - caixa.left, dy: e.clientY - caixa.top, w: caixa.width, h: caixa.height }
     alvo.setPointerCapture?.(e.pointerId)
+    // reforço pro Safari antigo, que às vezes rola a tela mesmo com touch-action: none
+    const segura = (ev) => andou && ev.cancelable && ev.preventDefault()
+    document.addEventListener('touchmove', segura, { passive: false })
     const mover = (ev) => {
       if (!andou && Math.hypot(ev.clientX - ini.x, ev.clientY - ini.y) < 8) return
       andou = true
-      setArrasto({ p, origem, x: ev.clientX, y: ev.clientY, dentro: sobreTabua(ev.clientX, ev.clientY) })
+      setArrasto({
+        p,
+        origem,
+        pega,
+        x: ev.clientX,
+        y: ev.clientY,
+        dentro: sobreTabua(ev.clientX, ev.clientY),
+      })
     }
     const soltar = (ev) => {
+      document.removeEventListener('touchmove', segura)
       alvo.removeEventListener('pointermove', mover)
       alvo.removeEventListener('pointerup', soltar)
       alvo.removeEventListener('pointercancel', soltar)
@@ -320,7 +334,7 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
             return (
               <button
                 key={p.id}
-                className={`peca solta p-${p.id} f${(k * 3 + 1) % 4}`}
+                className={`peca solta p-${p.id} f${(k * 3 + 1) % 4} ${arrasto?.origem === 'bandeja' && arrasto.p === p ? 'saindo' : ''}`}
                 style={{ '--jin': 30 + ((k * 23) % 40) + '%', '--jout': 28 + ((k * 31 + 17) % 44) + '%' }}
                 disabled={off}
                 onPointerDown={(e) => pegar(e, p, 'bandeja')}
@@ -340,7 +354,13 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
           createPortal(
             <div
               className={`peca fantasma p-${arrasto.p.id} f2`}
-              style={{ left: arrasto.x, top: arrasto.y }}
+              style={{
+                left: arrasto.x - arrasto.pega.dx,
+                top: arrasto.y - arrasto.pega.dy,
+                width: arrasto.pega.w,
+                minHeight: arrasto.pega.h,
+                transformOrigin: `${arrasto.pega.dx}px ${arrasto.pega.dy}px`,
+              }}
               aria-hidden="true"
             >
               <i className="pf" />
