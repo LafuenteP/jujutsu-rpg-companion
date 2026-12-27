@@ -3,7 +3,7 @@
  * Pode salvar como golpe nomeado (custa 1 EA a menos, mínimo 1). Quantos golpes nomeados: pelo Grau de feiticeiro.
  * Regras no vault: Sistema/Técnica Livre.md
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { md } from '../../data/regras'
 
@@ -162,6 +162,40 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
     else if (id === 'outro') muda({ outro: null })
     else muda({ [id]: false })
   }
+  // Arrastar peças (mouse ou dedo): da bandeja pra tábua encaixa, da tábua pra fora tira.
+  // Um toque sem arrastar continua funcionando como clique.
+  const tabua = useRef(null)
+  const [arrasto, setArrasto] = useState(null)
+  const sobreTabua = (x, y) => {
+    const b = tabua.current?.getBoundingClientRect()
+    return !!b && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom
+  }
+  const pegar = (e, p, origem) => {
+    if (e.button > 0) return
+    const ini = { x: e.clientX, y: e.clientY }
+    let andou = false
+    const alvo = e.currentTarget
+    alvo.setPointerCapture?.(e.pointerId)
+    const mover = (ev) => {
+      if (!andou && Math.hypot(ev.clientX - ini.x, ev.clientY - ini.y) < 8) return
+      andou = true
+      setArrasto({ p, origem, x: ev.clientX, y: ev.clientY, dentro: sobreTabua(ev.clientX, ev.clientY) })
+    }
+    const soltar = (ev) => {
+      alvo.removeEventListener('pointermove', mover)
+      alvo.removeEventListener('pointerup', soltar)
+      alvo.removeEventListener('pointercancel', soltar)
+      setArrasto(null)
+      if (ev.type === 'pointercancel') return
+      const dentro = sobreTabua(ev.clientX, ev.clientY)
+      if (origem === 'bandeja' && (!andou || dentro)) por(p)
+      if (origem === 'tabua' && andou && !dentro) tira(p.id)
+    }
+    alvo.addEventListener('pointermove', mover)
+    alvo.addEventListener('pointerup', soltar)
+    alvo.addEventListener('pointercancel', soltar)
+  }
+
   const encaixadas = [
     ...['longe', 'varios', 'dura'].filter((k) => g[k]).map((k) => PECAS.find((p) => p.id === k)),
     ...(g.outro ? [PECAS.find((p) => p.id === 'outro')] : []),
@@ -202,7 +236,11 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
           {m > 1 ? 'peças' : 'peça'}.
         </p>
 
-        <div className="tabua" aria-label={`Peças encaixadas: ${n} de ${m}`}>
+        <div
+          ref={tabua}
+          className={`tabua ${arrasto?.origem === 'bandeja' && arrasto.dentro ? 'recebe' : ''}`}
+          aria-label={`Peças encaixadas: ${n} de ${m}`}
+        >
           <div className="peca ef">
             <span className="pn">Efeito</span>
             <select
@@ -220,7 +258,11 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
             </select>
           </div>
           {encaixadas.map((p, i) => (
-            <div key={p.id + i} className={`peca p-${p.id}`}>
+            <div
+              key={p.id + i}
+              className={`peca p-${p.id} ${arrasto?.origem === 'tabua' && arrasto.p === p ? 'saindo' : ''}`}
+              onPointerDown={(e) => !e.target.closest('select, button') && pegar(e, p, 'tabua')}
+            >
               <span className="pn">{p.nome}</span>
               {p.efeito ? (
                 <select
@@ -251,13 +293,36 @@ function Construtor({ inicial, indice, d, salvar, fechar }) {
           {PECAS.map((p) => {
             const off = cheio || (!p.repete && tem(p))
             return (
-              <button key={p.id} className={`peca solta p-${p.id}`} disabled={off} onClick={() => por(p)}>
+              <button
+                key={p.id}
+                className={`peca solta p-${p.id}`}
+                disabled={off}
+                onPointerDown={(e) => pegar(e, p, 'bandeja')}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), por(p))}
+              >
                 <span className="pn">+ {p.nome}</span>
                 <small>{p.txt}</small>
               </button>
             )
           })}
         </div>
+        <p className="mute pequeno dica-arrastar">
+          Arraste uma peça pra tábua (ou toque nela). Pra tirar, arraste pra fora ou toque no ×.
+        </p>
+        {arrasto &&
+          createPortal(
+            <div
+              className={`peca fantasma p-${arrasto.p.id}`}
+              style={{ left: arrasto.x, top: arrasto.y }}
+              aria-hidden="true"
+            >
+              <span className="pn">{arrasto.p.nome}</span>
+              <small>
+                {arrasto.origem === 'tabua' && !arrasto.dentro ? 'solte pra tirar' : arrasto.p.txt}
+              </small>
+            </div>,
+            document.body,
+          )}
         {cheio && m < 5 && (
           <p className="aviso-m">
             Encaixes cheios. Mais peças pedem uma Maestria maior (Minha árvore › Técnica).

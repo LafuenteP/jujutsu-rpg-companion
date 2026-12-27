@@ -4790,3 +4790,107 @@ html.calmo .fase-cutin .cine-raiosv {
     opacity: 0.7;
   }
 }
+/* arrastar peças */
+.peca.solta,
+.tabua .peca:not(.ef):not(.vazia) {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tabua .peca:not(.ef):not(.vazia) {
+  cursor: grab;
+}
+.tabua.recebe {
+  border-color: var(--vermelho);
+  background: #1a1013;
+}
+.peca.saindo {
+  opacity: 0.35;
+}
+.peca.fantasma {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  margin: 0;
+  transform: translate(-50%, -60%) rotate(-3deg);
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.45);
+  min-width: 150px;
+}
+.peca.fantasma::before {
+  display: none;
+}
+.dica-arrastar {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+}
+
+/* celular: tábua vertical. O furo fica em cima e o dente embaixo, então as peças sempre encaixam
+   uma na outra, sem quebrar linha no meio do encaixe como acontece na horizontal. */
+@media (max-width: 700px) {
+  .tabua {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 14px 14px 22px;
+  }
+  .tabua .peca,
+  .tabua .peca.ef,
+  .tabua .peca.vazia {
+    margin: 0;
+    width: 100%;
+    min-width: 0;
+    flex: none;
+    padding: 14px 40px 16px 16px;
+  }
+  .tabua .peca::before {
+    left: 50%;
+    top: -1px;
+    margin: -9px 0 0 -9px;
+  }
+  .tabua .peca::after {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -9px;
+    margin: 0 0 0 -9px;
+  }
+  .tabua .peca.vazia {
+    min-height: 52px;
+  }
+  .tabua .peca.vazia::after {
+    border-left-color: var(--traco-forte);
+    border-top-color: transparent;
+  }
+  .tabua .peca .tira {
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    font-size: 20px;
+  }
+  .bandeja {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .bandeja .peca.solta {
+    margin: 0;
+    min-width: 0;
+    padding: 10px 12px 14px;
+  }
+  .bandeja .peca.solta::before {
+    left: 50%;
+    top: -1px;
+    margin: -9px 0 0 -9px;
+  }
+  .bandeja .peca.solta::after {
+    right: auto;
+    left: 50%;
+    top: auto;
+    bottom: -9px;
+    margin: 0 0 0 -9px;
+  }
+  .bandeja .peca.solta:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
