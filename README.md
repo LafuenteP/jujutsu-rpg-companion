@@ -28,7 +28,7 @@ habilidades, tabuleiro de zonas e cinematics ao vivo.
 
 ## Funcionalidades
 
-- **Guia do jogador:** como jogar em 2 minutos, ações do turno, técnica inata e glossário pesquisável. Todo termo de regra fica colorido e se explica no mouse ou no toque.
+- **Guia do jogador:** como jogar em 2 minutos, ações do turno, técnica inata e glossário pesquisável.
 - **Criação de personagem** em passos, com a **roleta de técnica inata** (cilindro 3D, raridades e chances por origem).
 - **Ficha digital** feita primeiro para o celular: PV/EA, condições, perícias, inventário, retrato e o **construtor de golpes** da técnica (peças de quebra-cabeça limitadas pela Maestria).
 - **Minha árvore:** estilos de luta (9 estilos × 3 caminhos × 5 níveis), energia amaldiçoada e Maestria da técnica, com compra direta por Pontos de Treino.
@@ -36,6 +36,25 @@ habilidades, tabuleiro de zonas e cinematics ao vivo.
 - **Painéis de Zona (tabuleiro):** zonas em estilo de página de mangá, tokens, condições, vizinhança e Expansão de Domínio. Com "Ao vivo" ligado, os jogadores veem o tabuleiro e movem o próprio token.
 - **Cinematics** que tocam ao mesmo tempo para toda a mesa (Black Flash e Expansão de Domínio).
 - **PWA:** funciona sem internet com a última versão vista.
+
+## Decisões de design
+
+<p align="center">
+  <img src="docs/celular-ficha.jpg" alt="Ficha no celular, com termos de regra coloridos" width="240">
+  <img src="docs/celular-golpe.jpg" alt="Construtor de golpes no celular, com a tábua em pé" width="240">
+  <img src="docs/celular-arvore.jpg" alt="Árvore de estilos no celular" width="240">
+</p>
+
+- **Celular primeiro, onde importa.** Na mesa presencial, eu mostro as zonas numa tela e os jogadores só usam a ficha no celular. Por isso a ficha é a primeira tela que eu testo em 390px; as telas do mestre são pensadas pro computador.
+- **Estética de mangá.** Jujutsu Kaisen levou muita gente a ler mangá, e o Gege Akutami escreve muito bem. Pra puxar esse clima de leitura, usei recortes com lados desiguais, colagens, papel, fita e kanjis espalhados pelos cantos, em vez de cards arredondados.
+- **Regra explicada onde ela aparece.** Todo termo de regra (condições, traços de zona) fica colorido e se explica no mouse ou no toque. Tudo vem de um arquivo só, então uma regra nova vira um termo novo em todas as telas.
+- **Deixar claro o que fazer.** Na roleta, os jogadores ficaram em dúvida se era pra rolar de novo ou escolher entre as técnicas sorteadas, então a regra fica escrita na tela.
+- **Um limite que dá pra ver.** No construtor de golpes, cada peça encaixada custa energia e o número de encaixes depende da Maestria. No começo isso travou um pouco o pessoal, mas logo pegaram o princípio. No celular a tábua fica em pé, pra que as peças sempre encaixem uma na outra, e dá pra arrastar com o dedo.
+- **Animação com chave própria.** Num computador com as animações do Windows desligadas, as animações, os GIFs e o arraste da árvore paravam de funcionar. Em vez de depender dessa configuração do sistema, o site tem a própria chave de "modo calmo".
+
+### O que evoluiu
+
+Meu projeto anterior, o [Sacramento](https://github.com/LafuenteP/sacramento-rpg-companion), eu fiz todo no braço, sem framework e sem componentes: qualquer mudança visual era uma dor de cabeça, página por página. No Jujutsu eu comecei já aprendendo muita coisa nova. Com React e componentes, se algo está errado eu conserto em um lugar só. Além do visual, melhorei a autenticação de verdade das contas, o fluxo entre as páginas e as animações.
 
 ## Tecnologias
 

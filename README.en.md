@@ -30,7 +30,7 @@ battle board and live cinematics.
 
 ## Features
 
-- **Player guide:** a 2-minute "how to play", turn actions, innate technique rules and a searchable glossary. Every rules term is highlighted and explains itself on hover or tap.
+- **Player guide:** a 2-minute "how to play", turn actions, innate technique rules and a searchable glossary.
 - **Step-by-step character creation** with the **innate technique roulette** (3D cylinder, rarities and odds per origin).
 - **Mobile-first character sheet:** HP/CE, conditions, skills, inventory, portrait and the technique **move builder** (puzzle-piece blocks limited by the character's Mastery).
 - **Skill trees:** fighting styles (9 styles × 3 paths × 5 levels), cursed energy and technique Mastery, bought directly with Training Points.
@@ -38,6 +38,25 @@ battle board and live cinematics.
 - **Zone panels (battle board):** zones laid out like a manga page, tokens, conditions, adjacency and Domain Expansion. With "Live" on, players watch the board and move their own token.
 - **Cinematics** that play at the same time for the whole table (Black Flash and Domain Expansion).
 - **PWA:** works offline with the last version seen.
+
+## Design decisions
+
+<p align="center">
+  <img src="docs/celular-ficha.jpg" alt="Character sheet on a phone, with highlighted rules terms" width="240">
+  <img src="docs/celular-golpe.jpg" alt="Move builder on a phone, with the upright board" width="240">
+  <img src="docs/celular-arvore.jpg" alt="Fighting style tree on a phone" width="240">
+</p>
+
+- **Mobile first where it matters.** At in-person sessions I show the zones on a screen and players only use their sheet on their phones. So the sheet is the first screen I test at 390px; the game master screens are designed for desktop.
+- **Manga look.** Jujutsu Kaisen got a lot of people reading manga, and Gege Akutami is a great writer. To bring in that reading atmosphere, I used cut-outs with uneven sides, collage, paper, tape and kanji scattered in the corners instead of rounded cards.
+- **Rules explained where they show up.** Every rules term (conditions, zone traits) is highlighted and explains itself on hover or tap. It all comes from a single file, so a new rule becomes a new term on every screen.
+- **Make the next step clear.** On the roulette, players weren't sure whether to spin again or pick one of the rolled techniques, so the rule is written on screen.
+- **A limit you can see.** In the move builder, each piece costs energy and the number of slots depends on Mastery. At first this slowed people down a bit, but they soon got the idea. On phones the board stands upright so pieces always lock together, and you can drag them with your finger.
+- **Motion with its own switch.** On a computer with Windows animations turned off, the animations, GIFs and tree dragging stopped working. Instead of relying on that system setting, the site has its own "calm mode" switch.
+
+### What changed since my last project
+
+I built my previous project, [Sacramento](https://github.com/LafuenteP/sacramento-rpg-companion), entirely by hand, with no framework and no components: every visual change was a headache, page by page. With Jujutsu I started out learning a lot of new things. With React and components, if something is wrong I fix it in one place. Beyond the visuals, I added real account authentication and improved the flow between pages and the animations.
 
 ## Tech stack
 
