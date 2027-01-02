@@ -8,6 +8,7 @@
  *                                → busca foto/frase do mestre e toca pra todos
  * Tabuleiro ao vivo (a mesma ponte):
  *   mestre:  'jj-tab-publicar' { ao_vivo, estado } → envia as artes (data:) pro Storage e grava a cópia sem segredos
+ *            (sem Ao vivo grava só { vez }, de quem é a vez na iniciativa)
  *            recebe 'jj-tab-mov' quando um jogador move o próprio token; responde 'jj-tab-mov-ok' { id } pra apagar
  *   jogador: 'jj-tab-assinar' → recebe 'jj-tab-estado' { ao_vivo, estado, meus } agora e a cada mudança
  *            'jj-tab-mover' { token, zona, personagem } → pede o movimento
@@ -202,7 +203,10 @@ export default function Cena() {
           ])
         publicando = publicando.then(async () => {
           try {
-            const estado = m.ao_vivo ? await limite(enviarArtes(m.estado, mesa)) : {}
+            // sem Ao vivo só passa "de quem é a vez" (aviso na ficha do jogador), nada do tabuleiro
+            const estado = m.ao_vivo
+              ? await limite(enviarArtes(m.estado, mesa))
+              : { vez: m.estado?.vez ?? null }
             const { error } = await limite(
               supabase.from('tabuleiros').upsert({
                 mesa_id: mesa,

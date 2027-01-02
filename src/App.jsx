@@ -1,5 +1,5 @@
 /**
- * Rotas do app e camadas fixas (fundo de mangá e cinematics, que tocam por cima de qualquer página).
+ * Rotas do app e camadas fixas (fundo de mangá, cinematics e o aviso de vez, que ficam por cima de qualquer página).
  */
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { useSessao } from './lib/sessao'
@@ -9,6 +9,7 @@ import Feiticeiros from './pages/Feiticeiros'
 import Ficha from './pages/Ficha'
 import Guia from './pages/Guia'
 import Cinematica from './components/Cinematica'
+import AvisoVez from './components/AvisoVez'
 import Fundo from './components/Fundo'
 import Mesa from './pages/Mesa'
 import Cena from './pages/Cena'
@@ -38,6 +39,7 @@ export default function App() {
     <>
       <Fundo />
       <Cinematica />
+      <AvisoVez />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/entrar" element={<Entrar />} />

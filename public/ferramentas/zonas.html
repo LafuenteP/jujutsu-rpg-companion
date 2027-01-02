@@ -167,6 +167,14 @@
         >
           ● Ao vivo: desligado
         </button>
+        <button
+          class="b"
+          id="ini"
+          hidden
+          title="Ordem dos turnos: só você vê a lista; o token da vez ganha um marcador"
+        >
+          番 Iniciativa
+        </button>
         <button class="b" id="rodada" title="Avança a rodada: Zonzo e Afastado contam o tempo">
           Rodada <b id="rn">1</b> · Próxima ▶
         </button>
@@ -2632,7 +2640,8 @@
             im = ROSTO[t.id] || IMGS[t.id]
           const naZona = t.cond && t.cond['Na Zona']
           const eu = VER && meu(t)
-          return `<button class="tok ${t.lado === 'maldicao' ? 'mal' : ''} ${naZona ? 'na-zona' : ''} ${eu ? 'meu' : ''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n || 'Desconhecido')}${eu ? ', você' : ''}${naZona ? ', na Zona' : ''}">${eu ? '<span class="voce">VOCÊ</span>' : ''}
+          const daVez = vezToken() === t.id
+          return `<button class="tok ${t.lado === 'maldicao' ? 'mal' : ''} ${naZona ? 'na-zona' : ''} ${eu ? 'meu' : ''} ${daVez ? 'vez' : ''}" data-tok="${t.id}" style="--k:${corTok(t)};--poly:${forma(t)}" aria-label="${esc(n || 'Desconhecido')}${eu ? ', você' : ''}${naZona ? ', na Zona' : ''}">${eu ? '<span class="voce">VOCÊ</span>' : ''}${daVez ? '<span class="vez-kj" aria-hidden="true">番</span>' : ''}
     ${naZona ? auraSVG(t) : ''}<span class="f sh"></span><span class="f bd"></span><span class="f rg"></span><span class="f b2"></span>
     <span class="f im">${im ? `<img src="${im}" alt="" draggable="false" ${enq(t)}>` : '<b>人</b>'}</span>
     ${comLegenda ? `<span class="cap ${n ? '' : 'q'}">${esc(n || 'Desconhecido')}</span>` : ''}${comLegenda ? selos(t) : ''}</button>`
@@ -3126,6 +3135,155 @@
           }
         })
 
+        /* ---- iniciativa ----
+           S.ini = { ordem: [ids dos tokens], vez: índice, n: contador de passagens }.
+           A lista fica só com o mestre; pros jogadores vai só { token, ficha, n } (vezPublica). */
+        const vezToken = () => (VER ? S.vezPub?.token : S.ini?.ordem?.[S.ini.vez]) ?? null
+        function vezPublica() {
+          const id = S.ini?.ordem?.[S.ini.vez]
+          const t = S.tokens.find((q) => q.id === id)
+          // n muda a cada passagem: o mesmo jogador duas vezes seguidas também recebe o aviso
+          return t ? { token: t.id, ficha: t.fichaId || null, n: S.ini.n || 0, rodada: S.rodada } : null
+        }
+        function iniLimpar() {
+          if (!S.ini) return
+          const ids = new Set(S.tokens.map((t) => t.id))
+          const atual = S.ini.ordem[S.ini.vez]
+          S.ini.ordem = S.ini.ordem.filter((id) => ids.has(id))
+          const i = S.ini.ordem.indexOf(atual)
+          S.ini.vez = i >= 0 ? i : Math.min(S.ini.vez, Math.max(0, S.ini.ordem.length - 1))
+        }
+        function iniPassar(passo = 1) {
+          iniLimpar()
+          if (!S.ini?.ordem.length) return aviso('Monte a ordem primeiro (番 Iniciativa).')
+          let v = S.ini.vez + passo
+          if (v >= S.ini.ordem.length) {
+            v = 0
+            $('rodada').click() // acabou a volta: nova rodada (Zonzo, Afastado… contam)
+          }
+          if (v < 0) v = S.ini.ordem.length - 1
+          S.ini.vez = v
+          S.ini.n = (S.ini.n || 0) + 1
+          save()
+          if (!AO_VIVO) publicar()
+          stage()
+          pintarIni()
+        }
+        function pintarIni() {
+          const p = $('ini-painel'),
+            barra = $('ini-barra')
+          if (!p || VER) return
+          iniLimpar()
+          const ordem = S.ini?.ordem || []
+          const fora = S.tokens.filter((t) => !ordem.includes(t.id))
+          const linha = (t, i) =>
+            `<li draggable="true" data-id="${t.id}" class="${i === S.ini.vez ? 'atual' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(nomeTok(t))}</span><span class="ac"><button data-a="sobe" aria-label="Subir">↑</button><button data-a="desce" aria-label="Descer">↓</button><button data-a="vez" aria-label="Passar a vez pra este">番</button><button data-a="tira" aria-label="Tirar da iniciativa">×</button></span></li>`
+          p.querySelector('ol').innerHTML =
+            ordem
+              .map((id, i) => [S.tokens.find((t) => t.id === id), i])
+              .map(([t, i]) => linha(t, i))
+              .join('') || '<li class="vazio">Ninguém ainda. Adicione abaixo.</li>'
+          p.querySelector('.fora').innerHTML = fora.length
+            ? `<p>Fora da ordem:</p>${fora.map((t) => `<button data-add="${t.id}">+ ${esc(nomeTok(t))}</button>`).join('')}`
+            : ''
+          p.querySelector('.rod').textContent = S.rodada
+          const vt = S.tokens.find((t) => t.id === vezToken())
+          barra.hidden = !ordem.length
+          barra.querySelector('.quem').textContent = vt ? nomeTok(vt) : '—'
+        }
+        function iniPainel() {
+          if (VER || $('ini-painel')) return
+          const p = document.createElement('aside')
+          p.id = 'ini-painel'
+          p.className = 'ini-painel'
+          p.hidden = true
+          p.setAttribute('aria-label', 'Iniciativa')
+          p.innerHTML = `<header><b>番 Iniciativa</b><span>Rodada <b class="rod">1</b></span><button class="fecha" aria-label="Fechar">×</button></header>
+<p class="dica">Arraste pra pôr na ordem. <b>→</b> passa a vez, <b>←</b> volta.</p>
+<ol></ol><div class="fora"></div>
+<div class="pe"><button data-a="todos">+ Todos</button><button data-a="limpa">Limpar</button><button class="pri" data-a="prox">Próximo ▶</button></div>`
+          document.body.appendChild(p)
+          const barra = document.createElement('div')
+          barra.id = 'ini-barra'
+          barra.className = 'ini-barra'
+          barra.hidden = true
+          barra.innerHTML = `<button data-a="volta" aria-label="Voltar a vez">◀</button><span class="kj">番</span><span class="quem"></span><button data-a="prox" class="pri" aria-label="Passar a vez">▶</button>`
+          document.body.appendChild(barra)
+          barra.addEventListener('click', (e) => {
+            const a = e.target.closest('button')?.dataset.a
+            if (a === 'prox') iniPassar(1)
+            if (a === 'volta') iniPassar(-1)
+          })
+          const mudou = () => {
+            save()
+            if (!AO_VIVO) publicar()
+            stage()
+            pintarIni()
+          }
+          p.addEventListener('click', (e) => {
+            if (e.target.closest('.fecha')) return (p.hidden = true)
+            const add = e.target.closest('[data-add]')
+            if (!S.ini) S.ini = { ordem: [], vez: 0, n: 0 }
+            if (add) {
+              S.ini.ordem.push(+add.dataset.add)
+              return mudou()
+            }
+            const b = e.target.closest('button[data-a]')
+            if (!b) return
+            const a = b.dataset.a,
+              li = b.closest('li'),
+              id = li ? +li.dataset.id : null,
+              i = S.ini.ordem.indexOf(id)
+            if (a === 'prox') return iniPassar(1)
+            if (a === 'todos') S.tokens.forEach((t) => !S.ini.ordem.includes(t.id) && S.ini.ordem.push(t.id))
+            if (a === 'limpa') S.ini = null
+            if (a === 'tira') S.ini.ordem.splice(i, 1)
+            if (a === 'vez') {
+              S.ini.vez = i
+              S.ini.n = (S.ini.n || 0) + 1
+            }
+            if ((a === 'sobe' && i > 0) || (a === 'desce' && i < S.ini.ordem.length - 1)) {
+              const j = a === 'sobe' ? i - 1 : i + 1,
+                atual = S.ini.ordem[S.ini.vez]
+              ;[S.ini.ordem[i], S.ini.ordem[j]] = [S.ini.ordem[j], S.ini.ordem[i]]
+              S.ini.vez = S.ini.ordem.indexOf(atual) // a vez continua com a mesma pessoa
+            }
+            mudou()
+          })
+          // arrastar pra reordenar (mouse; no toque ficam as setas)
+          let arrastando = null
+          p.addEventListener('dragstart', (e) => {
+            arrastando = e.target.closest('li[data-id]')
+            arrastando?.classList.add('arr')
+          })
+          p.addEventListener('dragover', (e) => {
+            const li = e.target.closest('li[data-id]')
+            if (!arrastando || !li || li === arrastando) return
+            e.preventDefault()
+            const r = li.getBoundingClientRect()
+            li.parentNode.insertBefore(arrastando, e.clientY < r.top + r.height / 2 ? li : li.nextSibling)
+          })
+          p.addEventListener('dragend', () => {
+            if (!arrastando) return
+            arrastando.classList.remove('arr')
+            arrastando = null
+            const atual = S.ini.ordem[S.ini.vez]
+            S.ini.ordem = [...p.querySelectorAll('li[data-id]')].map((li) => +li.dataset.id)
+            S.ini.vez = Math.max(0, S.ini.ordem.indexOf(atual))
+            mudou()
+          })
+          $('ini').addEventListener('click', () => {
+            p.hidden = !p.hidden
+            pintarIni()
+          })
+          addEventListener('keydown', (e) => {
+            if (e.target.closest('input, textarea, select, [contenteditable]')) return
+            if (!S.ini?.ordem?.length) return
+            if (e.key === 'ArrowRight' && !e.altKey) iniPassar(1)
+            if (e.key === 'ArrowLeft' && !e.altKey) iniPassar(-1)
+          })
+        }
+
         /* ---- tabuleiro ao vivo ---- */
         const meu = (t) => !!(t && t.fichaId && MEUS.includes(t.fichaId))
         // cópia SEM segredos: dos tokens só vão as informações reveladas (👁)
@@ -3141,7 +3299,7 @@
           S.tokens.forEach((t) => {
             img[t.id] = { i: IMGS[t.id] || '', c: CENA[t.id] || '', r: ROSTO[t.id] || '' }
           })
-          return { zones: S.zones, tokens: tok, rel: S.rel, rodada: S.rodada, img }
+          return { zones: S.zones, tokens: tok, rel: S.rel, rodada: S.rodada, img, vez: vezPublica() }
         }
         let AO_VIVO = false,
           tPub = null
@@ -3150,16 +3308,25 @@
         } catch (e) {}
         function publicar() {
           if (VER || CENA_INFO.papel !== 'mestre') return
-          cena('jj-tab-publicar', { ao_vivo: AO_VIVO, estado: AO_VIVO ? copiaPublica() : {} })
+          // sem Ao vivo vai só "de quem é a vez", pro aviso na ficha do jogador (presencial)
+          cena('jj-tab-publicar', {
+            ao_vivo: AO_VIVO,
+            estado: AO_VIVO ? copiaPublica() : { vez: vezPublica() },
+          })
         }
         function publicarDepois() {
-          if (!AO_VIVO) return
+          if (!AO_VIVO && !S.ini) return
           clearTimeout(tPub)
           tPub = setTimeout(publicar, 700)
         }
         function pintarAoVivo() {
           const b = $('aovivo')
           b.hidden = VER || CENA_INFO.papel !== 'mestre'
+          $('ini').hidden = VER
+          if (!VER) {
+            iniPainel()
+            pintarIni()
+          }
           b.setAttribute('aria-pressed', AO_VIVO)
           b.textContent = AO_VIVO ? '● Ao vivo: ligado' : '● Ao vivo: desligado'
           b.classList.toggle('vivo', AO_VIVO)
@@ -3239,11 +3406,15 @@
               '<span class="mm-dica">No mapinha: número = zona, linha = dá pra andar direto</span>'
             $('stage').after(lg)
           }
+          const vezAntes = S.vezPub ? `${S.vezPub.token}-${S.vezPub.n}` : null
+          if (e.vez && vezAntes && `${e.vez.token}-${e.vez.n}` !== vezAntes && MEUS.includes(e.vez.ficha))
+            aviso('<b>番 Sua vez!</b> Você tem 3 ações.', [], '#e5262f')
           S = {
             zones: e.zones,
             tokens: e.tokens.map((t) => ({ ...t, cond: t.cond || {} })),
             rel: e.rel || [],
             rodada: e.rodada || 1,
+            vezPub: e.vez || null,
           }
           for (const k in IMGS) delete IMGS[k]
           for (const k in CENA) delete CENA[k]
@@ -3637,6 +3808,7 @@
           stage()
           tokEditor()
           aviso(`Rodada <b>${S.rodada}</b>. Zonzo, Afastado e Na Zona foram atualizados.`)
+          pintarIni()
           const em = (tr) => S.tokens.filter((t) => temTraco(zonaDe(t.zone), tr)).map((t) => esc(nomeTok(t)))
           const q = em('Quente'),
             f = em('Fria')
@@ -4045,6 +4217,9 @@
           editor()
           tokEditor()
           carregarImagens()
+          $('ini').hidden = false
+          iniPainel()
+          pintarIni()
         }
         window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data)
       }
@@ -4189,6 +4364,218 @@
         font-weight: 500;
       }
       html:not(.ver) .legenda-lados {
+        display: none;
+      }
+
+      /* ---- iniciativa ---- */
+      /* placa vermelha torta atrás do token da vez */
+      .tok.vez::before {
+        content: '';
+        position: absolute;
+        inset: -7px;
+        background: var(--red, #e5262f);
+        clip-path: polygon(4% 10%, 46% 0, 100% 6%, 94% 58%, 100% 100%, 38% 94%, 0 100%, 6% 44%);
+        pointer-events: none;
+        z-index: -1;
+        animation: vez-pulsa 1.4s ease-in-out infinite alternate;
+      }
+      @keyframes vez-pulsa {
+        to {
+          transform: scale(1.08) rotate(3deg);
+        }
+      }
+      html.calmo .tok.vez::before {
+        animation: none;
+      }
+      .tok .vez-kj {
+        position: absolute;
+        right: -12px;
+        top: -12px;
+        z-index: 4;
+        width: 24px;
+        height: 24px;
+        display: grid;
+        place-items: center;
+        background: var(--red, #e5262f);
+        color: #fff;
+        font:
+          900 14px/1 'Zen Kaku Gothic New',
+          serif;
+        clip-path: polygon(8% 0, 100% 10%, 90% 100%, 0 88%);
+        pointer-events: none;
+      }
+      .ini-painel {
+        position: fixed;
+        right: 16px;
+        top: 90px;
+        z-index: 60;
+        width: min(320px, calc(100vw - 32px));
+        max-height: calc(100vh - 120px);
+        overflow: auto;
+        padding: 12px 14px 14px;
+        background: #18171b;
+        color: #ece6da;
+        border: 2px solid #2c2a30;
+        clip-path: polygon(0 0, 97% 0, 100% 3%, 100% 100%, 4% 100%, 0 97%);
+        box-shadow: 8px 10px 0 rgba(0, 0, 0, 0.5);
+        font:
+          500 14px/1.35 'Zen Kaku Gothic New',
+          sans-serif;
+      }
+      .ini-painel header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ini-painel header b:first-child {
+        font-size: 17px;
+      }
+      .ini-painel header span {
+        margin-left: auto;
+        color: #a9a196;
+      }
+      .ini-painel button {
+        font: inherit;
+        color: inherit;
+        background: #232127;
+        border: 1px solid #3a3740;
+        min-height: 32px;
+        min-width: 32px;
+        cursor: pointer;
+      }
+      .ini-painel button:hover,
+      .ini-painel button:focus-visible {
+        border-color: var(--red, #e5262f);
+      }
+      .ini-painel .fecha {
+        background: none;
+        border: 0;
+        font-size: 20px;
+      }
+      .ini-painel .dica {
+        margin: 6px 0 10px;
+        color: #a9a196;
+        font-size: 12.5px;
+      }
+      .ini-painel ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 5px;
+      }
+      .ini-painel li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 6px;
+        background: #211f25;
+        border-left: 4px solid transparent;
+        cursor: grab;
+      }
+      .ini-painel li.atual {
+        border-left-color: var(--red, #e5262f);
+        background: #2a1518;
+      }
+      .ini-painel li.arr {
+        opacity: 0.4;
+      }
+      .ini-painel li.vazio {
+        color: #8d867c;
+        cursor: default;
+      }
+      .ini-painel li .n {
+        width: 20px;
+        color: #a9a196;
+        font-weight: 800;
+      }
+      .ini-painel li .nm {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+      .ini-painel li .ac {
+        display: flex;
+        gap: 3px;
+      }
+      .ini-painel li .ac button {
+        min-width: 26px;
+        min-height: 26px;
+        padding: 0;
+      }
+      .ini-painel .fora {
+        margin-top: 10px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .ini-painel .fora p {
+        width: 100%;
+        margin: 0;
+        color: #a9a196;
+        font-size: 12.5px;
+      }
+      .ini-painel .fora button {
+        padding: 2px 8px;
+      }
+      .ini-painel .pe {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .ini-painel .pe .pri,
+      .ini-barra .pri {
+        margin-left: auto;
+        background: var(--red, #e5262f);
+        border-color: var(--red, #e5262f);
+        color: #fff;
+        font-weight: 800;
+        padding: 0 14px;
+      }
+      /* barrinha da vez: fica no telão (Apresentar) pro mestre passar a vez sem abrir o painel */
+      .ini-barra {
+        position: fixed;
+        left: 50%;
+        bottom: 14px;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 8px;
+        background: #0e0d10;
+        color: #ece6da;
+        border: 2px solid #2c2a30;
+        clip-path: polygon(0 8%, 100% 0, 98% 100%, 2% 92%);
+        font:
+          700 15px 'Zen Kaku Gothic New',
+          sans-serif;
+        opacity: 0.55;
+        transition: opacity 0.2s;
+      }
+      .ini-barra:hover,
+      .ini-barra:focus-within {
+        opacity: 1;
+      }
+      body.show .ini-barra:not([hidden]) {
+        display: flex;
+      }
+      .ini-barra button {
+        font: inherit;
+        color: inherit;
+        background: #232127;
+        border: 1px solid #3a3740;
+        min-height: 36px;
+        min-width: 36px;
+        cursor: pointer;
+      }
+      .ini-barra .kj {
+        color: var(--red, #e5262f);
+        font-size: 18px;
+      }
+      body.show .ini-painel {
         display: none;
       }
     </style>

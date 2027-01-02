@@ -4993,3 +4993,82 @@ html.calmo .peca.fantasma {
     min-height: 64px;
   }
 }
+
+/* ===== aviso "Sua vez" (iniciativa) =====
+   Discreto: cartão pequeno no canto de cima, papel recortado torto, some sozinho. */
+.aviso-vez {
+  position: fixed;
+  z-index: 950;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  width: min(330px, calc(100vw - 24px));
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px 14px;
+  background: #ece6da;
+  color: #0e0d10;
+  clip-path: polygon(0 4%, 96% 0, 100% 86%, 93% 100%, 3% 96%);
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  animation: vez-entra 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.aviso-vez .av-kj {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--red, #e5262f);
+  color: #fff;
+  font:
+    900 22px/1 'Zen Kaku Gothic New',
+    serif;
+  clip-path: polygon(6% 0, 100% 8%, 92% 100%, 0 90%);
+}
+.aviso-vez p {
+  margin: 0;
+}
+.aviso-vez .av-tit {
+  font:
+    900 18px/1.1 'Dela Gothic One',
+    'Zen Kaku Gothic New',
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+.aviso-vez .av-tit span {
+  font:
+    700 13px 'Zen Kaku Gothic New',
+    sans-serif;
+  color: #5b554d;
+}
+.aviso-vez .av-dica {
+  margin-top: 4px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #2a2724;
+}
+.aviso-vez .av-tempo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--red, #e5262f);
+  transform-origin: left;
+  animation: vez-tempo var(--dur) linear forwards;
+}
+@keyframes vez-entra {
+  from {
+    transform: translateY(-24px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+@keyframes vez-tempo {
+  to {
+    transform: scaleX(0);
+  }
+}
+html.calmo .aviso-vez {
+  animation: none;
+}
