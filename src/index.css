@@ -5261,3 +5261,30 @@ html.calmo .ho-folha {
   margin-top: 5px;
   font: 700 12.5px/1.2 var(--f-texto, sans-serif);
 }
+
+/* handout com transparência (PNG recortado): sem papel nem moldura; a luz é recortada no formato do
+   desenho (máscara parada, só o gradiente por baixo muda) e a sombra vira uma mancha no chão. */
+.ho-folha.vazado {
+  background: none;
+  padding: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.ho-folha.vazado .ho-luz {
+  -webkit-mask: var(--recorte) center / contain no-repeat;
+  mask: var(--recorte) center / contain no-repeat;
+}
+.ho-folha.vazado::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -28px;
+  height: 36px;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 70%);
+  transform: translateZ(-40px);
+  pointer-events: none;
+}
+.ho-folha.vazado .ho-titulo {
+  top: -14px;
+}

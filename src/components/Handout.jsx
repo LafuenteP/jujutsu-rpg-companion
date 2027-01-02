@@ -60,6 +60,27 @@ export default function Handout() {
 }
 
 /**
+ * Diz se a imagem tem partes transparentes (PNG recortado). Aí a folha fica sem o papel por trás e a
+ * luz só aparece onde tem desenho.
+ *
+ * @param {HTMLImageElement} img Imagem já carregada.
+ * @returns {boolean}
+ */
+function temTransparencia(img) {
+  try {
+    const c = document.createElement('canvas')
+    c.width = c.height = 48
+    const g = c.getContext('2d', { willReadFrequently: true })
+    g.drawImage(img, 0, 0, 48, 48)
+    const px = g.getImageData(0, 0, 48, 48).data
+    for (let i = 3; i < px.length; i += 4) if (px[i] < 250) return true
+  } catch {
+    // imagem de outro site sem permissão de leitura: trata como opaca
+  }
+  return false
+}
+
+/**
  * Folha em tela cheia que inclina e pega luz.
  *
  * @param {{h: {titulo?: string, url: string}, fechar: Function}} props
@@ -67,6 +88,8 @@ export default function Handout() {
 function Visualizador({ h, fechar }) {
   const folha = useRef(null)
   const [zoom, setZoom] = useState(false)
+  const [vazado, setVazado] = useState(false)
+  const [semCors, setSemCors] = useState(false)
   const alvo = useRef({ x: 0, y: 0 }) // posição do ponteiro de −1 a 1
   const atual = useRef({ x: 0, y: 0 })
   const tocando = useRef(false)
@@ -138,8 +161,21 @@ function Visualizador({ h, fechar }) {
       <button className="ho-fecha" onClick={fechar} aria-label="Fechar">
         ×
       </button>
-      <div className="ho-folha" ref={folha}>
-        <img src={h.url} alt={h.titulo || 'Handout'} draggable="false" onClick={() => setZoom((z) => !z)} />
+      <div
+        className={`ho-folha ${vazado ? 'vazado' : ''}`}
+        ref={folha}
+        style={vazado ? { '--recorte': `url("${h.url}")` } : undefined}
+      >
+        <img
+          src={h.url}
+          // pra ler a transparência precisa de CORS; se o servidor recusar, carrega sem (fica como opaca)
+          crossOrigin={semCors ? undefined : 'anonymous'}
+          onError={() => !semCors && setSemCors(true)}
+          onLoad={(e) => setVazado(temTransparencia(e.currentTarget))}
+          alt={h.titulo || 'Handout'}
+          draggable="false"
+          onClick={() => setZoom((z) => !z)}
+        />
         <i className="ho-luz" aria-hidden="true" />
         {h.titulo && <span className="ho-titulo">{h.titulo}</span>}
       </div>
