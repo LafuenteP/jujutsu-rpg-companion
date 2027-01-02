@@ -5072,3 +5072,192 @@ html.calmo .peca.fantasma {
 html.calmo .aviso-vez {
   animation: none;
 }
+
+/* ===== handouts: folha em tela cheia que inclina e pega luz =====
+   Só transform e gradiente (nada de filter/mix-blend), recalculados 1x por quadro em Handout.jsx. */
+.handout {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  display: grid;
+  place-items: center;
+  padding: 56px 18px 48px;
+  background: radial-gradient(circle at 50% 40%, rgba(30, 28, 34, 0.92), rgba(6, 6, 8, 0.97));
+  perspective: 1100px;
+  touch-action: none;
+  animation: ho-fundo 0.25s ease-out;
+}
+.ho-folha {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lx: 50%;
+  --ly: 50%;
+  position: relative;
+  max-width: min(92vw, 900px);
+  max-height: calc(100dvh - 120px);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  will-change: transform;
+  background: #ece6da;
+  padding: 10px;
+  box-shadow:
+    var(--sx, 0px) var(--sy, 24px) 40px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: ho-entra 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+  overflow: hidden;
+}
+.ho-folha img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 140px);
+  object-fit: contain;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform 0.3s;
+}
+.handout.zoom .ho-folha img {
+  cursor: zoom-out;
+  transform: scale(2) translate(var(--zx, 0), var(--zy, 0));
+}
+/* a luz: um brilho que segue a inclinação, mais um reflexo em faixa */
+.ho-luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--lx) var(--ly), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 45%),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) calc(var(--lx) - 22%),
+      rgba(255, 255, 255, 0.14) var(--lx),
+      rgba(255, 255, 255, 0) calc(var(--lx) + 22%)
+    );
+}
+.ho-titulo {
+  position: absolute;
+  left: -4px;
+  top: 14px;
+  padding: 4px 12px 4px 14px;
+  background: var(--red, #e5262f);
+  color: #fff;
+  font: 900 14px/1.2 var(--f-titulo, sans-serif);
+  clip-path: polygon(0 0, 100% 6%, 96% 100%, 0 92%);
+  transform: translateZ(30px);
+  max-width: 80%;
+}
+.ho-fecha {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  color: #ece6da;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #3a3740;
+  cursor: pointer;
+  z-index: 2;
+}
+.ho-dica {
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #a9a196;
+  font-size: 13px;
+  margin: 0;
+  pointer-events: none;
+}
+@keyframes ho-fundo {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ho-entra {
+  from {
+    transform: translateY(40px) rotateX(35deg) scale(0.85);
+    opacity: 0;
+  }
+}
+html.calmo .handout,
+html.calmo .ho-folha {
+  animation: none;
+}
+/* Mesa: lista de handouts */
+.ho-lista {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ho-lista li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ho-lista input {
+  flex: 1;
+  min-width: 140px;
+}
+.ho-mini {
+  padding: 0;
+  border: 1px solid var(--line, #2c2a30);
+  background: none;
+  cursor: zoom-in;
+  width: 56px;
+  height: 56px;
+}
+.ho-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ho-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ho-msg {
+  margin: 8px 0 0;
+}
+/* ficha: handouts recebidos */
+.ho-recebidos {
+  margin: 18px 0;
+}
+.ho-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.ho-grade button {
+  padding: 6px 6px 8px;
+  background: #ece6da;
+  color: #0e0d10;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  clip-path: polygon(0 2%, 100% 0, 98% 100%, 2% 97%);
+}
+.ho-grade button:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+.ho-grade button:nth-child(odd) {
+  transform: rotate(-1.2deg);
+}
+.ho-grade img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+.ho-grade span {
+  display: block;
+  margin-top: 5px;
+  font: 700 12.5px/1.2 var(--f-texto, sans-serif);
+}

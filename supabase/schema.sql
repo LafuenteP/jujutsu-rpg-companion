@@ -130,3 +130,22 @@ exception when duplicate_object then null; end $$;
 -- cinematicas: foto + frase por personagem e momento, só o mestre lê.
 -- eventos: o mestre insere e a turma recebe ao vivo (a foto vai junto só na hora).
 -- (ver migração "cinematicas" no Supabase)
+
+-- handouts: imagens que o mestre mostra pra mesa (arquivo no bucket `tabuleiro`, em <mesa>/handouts/).
+-- O jogador só enxerga os que já foram mostrados; "mostrar" também grava um evento `handout`.
+create table public.handouts (
+  id uuid primary key default gen_random_uuid(),
+  mesa_id uuid not null references public.mesas(id) on delete cascade,
+  titulo text not null default '',
+  url text not null,
+  mostrado_em timestamptz,
+  criado_em timestamptz not null default now()
+);
+alter table public.handouts enable row level security;
+create policy "mestre cuida dos handouts" on public.handouts for all
+  using (sou_mestre() and mesa_id = minha_mesa())
+  with check (sou_mestre() and mesa_id = minha_mesa());
+create policy "turma ve handouts mostrados" on public.handouts for select
+  using (mesa_id = minha_mesa() and mostrado_em is not null);
+create policy "mestre apaga artes do tabuleiro" on storage.objects for delete
+  using (bucket_id = 'tabuleiro' and sou_mestre() and (storage.foldername(name))[1] = minha_mesa()::text);

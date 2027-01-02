@@ -1,7 +1,7 @@
 /**
  * Mesa do mestre: todas as fichas da turma ao vivo, Pontos de Treino e as ferramentas do mestre
  */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { levarProTabuleiro } from '../lib/tabuleiro'
 import { supabase } from '../lib/supabase'
@@ -9,6 +9,7 @@ import { useSessao } from '../lib/sessao'
 import { estiloRetrato } from '../lib/retrato'
 import { reduzirImagem } from '../lib/imagem'
 import { previaCinematica } from '../components/Cinematica'
+import { abrirHandout } from '../components/Handout'
 
 const FERRAMENTAS = [
   { kj: '域', nome: 'Painéis de Zona', href: '/ferramentas/zonas.html' },
@@ -141,6 +142,7 @@ export default function Mesa() {
           </section>
         </>
       )}
+      <CaixaHandouts mesa={perfil?.mesa_id} />
       <EnviarVideos />
       {cine && (
         <EditorCine
@@ -587,6 +589,137 @@ function EnviarVideos() {
         <ul className="env-log">
           {log.map((x, i) => (
             <li key={i}>{x}</li>
+          ))}
+        </ul>
+      )}
+    </details>
+  )
+}
+
+/**
+ * Caixa "Handouts" da Mesa: sobe imagens, mostra uma prévia só pro mestre e manda pra tela de todos.
+ *
+ * @param {{mesa: string}} props
+ */
+function CaixaHandouts({ mesa }) {
+  const [lista, setLista] = useState([])
+  const [msg, setMsg] = useState('')
+  const [arrastando, setArrastando] = useState(false)
+  const buscar = useCallback(async () => {
+    if (!mesa) return
+    const { data } = await supabase
+      .from('handouts')
+      .select('id,titulo,url,mostrado_em')
+      .eq('mesa_id', mesa)
+      .order('criado_em', { ascending: false })
+    setLista(Array.isArray(data) ? data : [])
+  }, [mesa])
+  useEffect(() => {
+    buscar()
+  }, [buscar])
+  const enviar = async (arqs) => {
+    for (const a of arqs) {
+      if (!a.type.startsWith('image/')) {
+        setMsg(`✗ ${a.name}: só imagem`)
+        continue
+      }
+      setMsg(`… enviando ${a.name}`)
+      try {
+        // handout pesado demora no celular: lado maior até 1800 px, em WebP
+        const blob = await (await fetch(await reduzirImagem(a, 1800, 1800, 0.88))).blob()
+        // nome aleatório: o bucket é público, então o endereço não pode ser adivinhado antes da hora
+        const caminho = `${mesa}/handouts/${crypto.randomUUID()}.webp`
+        const up = await supabase.storage
+          .from('tabuleiro')
+          .upload(caminho, blob, { contentType: 'image/webp', upsert: false })
+        if (up.error) throw up.error
+        const url = supabase.storage.from('tabuleiro').getPublicUrl(caminho).data.publicUrl
+        const titulo = a.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')
+        const { error } = await supabase.from('handouts').insert({ mesa_id: mesa, titulo, url })
+        if (error) throw error
+        setMsg(`✓ ${titulo}`)
+      } catch (e) {
+        setMsg(`✗ ${a.name}: ${e.message}`)
+      }
+    }
+    buscar()
+  }
+  const mostrar = async (h) => {
+    const agora = new Date().toISOString()
+    const { error } = await supabase.from('handouts').update({ mostrado_em: agora }).eq('id', h.id)
+    if (!error)
+      await supabase
+        .from('eventos')
+        .insert({ mesa_id: mesa, tipo: 'handout', dados: { id: h.id, titulo: h.titulo, url: h.url } })
+    setMsg(error ? '✗ ' + error.message : `✓ "${h.titulo}" apareceu pra mesa`)
+    buscar()
+  }
+  const renomear = async (h, titulo) => {
+    if (titulo === h.titulo) return
+    await supabase.from('handouts').update({ titulo }).eq('id', h.id)
+    buscar()
+  }
+  const apagar = async (h) => {
+    if (!confirm(`Apagar o handout "${h.titulo}"?`)) return
+    const caminho = h.url.split('/object/public/tabuleiro/')[1]
+    if (caminho) await supabase.storage.from('tabuleiro').remove([caminho])
+    await supabase.from('handouts').delete().eq('id', h.id)
+    buscar()
+  }
+  return (
+    <details className="env-videos ho-caixa">
+      <summary>
+        <span className="etiqueta">Handouts</span>{' '}
+        <small className="mute">cartas, mapas e documentos que abrem na tela de todos</small>
+      </summary>
+      <label
+        className={`env-alvo ${arrastando ? 'sobre' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault()
+          setArrastando(true)
+        }}
+        onDragLeave={() => setArrastando(false)}
+        onDrop={(e) => {
+          e.preventDefault()
+          setArrastando(false)
+          enviar([...e.dataTransfer.files])
+        }}
+      >
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            enviar([...e.target.files])
+            e.target.value = ''
+          }}
+        />
+        <b>Arraste aqui</b> as imagens dos handouts, ou toque pra escolher. Ninguém vê até você mostrar.
+      </label>
+      {msg && <p className="mute ho-msg">{msg}</p>}
+      {lista.length > 0 && (
+        <ul className="ho-lista">
+          {lista.map((h) => (
+            <li key={h.id}>
+              <button className="ho-mini" onClick={() => abrirHandout(h)} aria-label="Prévia (só você vê)">
+                <img src={h.url} alt="" loading="lazy" />
+              </button>
+              <input
+                defaultValue={h.titulo}
+                aria-label="Título do handout"
+                onBlur={(e) => renomear(h, e.target.value.trim())}
+              />
+              <span className="ho-acoes">
+                {h.mostrado_em && <small className="mute">já mostrado</small>}
+                <button className="btn" onClick={() => mostrar(h)}>
+                  Mostrar pra mesa
+                </button>
+                <button className="btn ghost" onClick={() => apagar(h)} aria-label="Apagar">
+                  ×
+                </button>
+              </span>
+            </li>
           ))}
         </ul>
       )}

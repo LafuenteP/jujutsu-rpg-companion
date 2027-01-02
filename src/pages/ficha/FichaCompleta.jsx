@@ -8,6 +8,7 @@ import { ATRIBUTOS, DADOS, PERICIAS, md } from '../../data/regras'
 import { AJUSTE_PADRAO, estiloRetrato } from '../../lib/retrato'
 import { useSessao } from '../../lib/sessao'
 import BlocoGolpes from './Golpes'
+import { HandoutsRecebidos } from '../../components/Handout'
 
 /** Cor de cada raridade de técnica (comum → lendária). */
 const RARIDADE = ['#a9a6b2', '#4cc76a', '#3f8cff', '#b05cff', '#f5c242']
@@ -207,6 +208,7 @@ export default function FichaCompleta({ p, salvar, estado }) {
         </section>
       </div>
 
+      <HandoutsRecebidos />
       <Inventario d={d} salvar={salvar} />
     </div>
   )
