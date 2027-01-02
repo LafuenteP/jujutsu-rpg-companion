@@ -166,17 +166,20 @@ function Visualizador({ h, fechar }) {
         ref={folha}
         style={vazado ? { '--recorte': `url("${h.url}")` } : undefined}
       >
-        <img
-          src={h.url}
-          // pra ler a transparência precisa de CORS; se o servidor recusar, carrega sem (fica como opaca)
-          crossOrigin={semCors ? undefined : 'anonymous'}
-          onError={() => !semCors && setSemCors(true)}
-          onLoad={(e) => setVazado(temTransparencia(e.currentTarget))}
-          alt={h.titulo || 'Handout'}
-          draggable="false"
-          onClick={() => setZoom((z) => !z)}
-        />
-        <i className="ho-luz" aria-hidden="true" />
+        {/* imagem e luz juntas: o zoom aumenta as duas, e a luz continua no lugar do desenho */}
+        <div className="ho-img">
+          <img
+            src={h.url}
+            // pra ler a transparência precisa de CORS; se o servidor recusar, carrega sem (fica como opaca)
+            crossOrigin={semCors ? undefined : 'anonymous'}
+            onError={() => !semCors && setSemCors(true)}
+            onLoad={(e) => setVazado(temTransparencia(e.currentTarget))}
+            alt={h.titulo || 'Handout'}
+            draggable="false"
+            onClick={() => setZoom((z) => !z)}
+          />
+          <i className="ho-luz" aria-hidden="true" />
+        </div>
         {h.titulo && <span className="ho-titulo">{h.titulo}</span>}
       </div>
       <p className="ho-dica">

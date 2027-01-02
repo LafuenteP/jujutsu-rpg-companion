@@ -5114,11 +5114,16 @@ html.calmo .aviso-vez {
   cursor: zoom-in;
   user-select: none;
   -webkit-user-drag: none;
+}
+.ho-img {
+  position: relative;
   transition: transform 0.3s;
+}
+.handout.zoom .ho-img {
+  transform: scale(2) translate(var(--zx, 0), var(--zy, 0));
 }
 .handout.zoom .ho-folha img {
   cursor: zoom-out;
-  transform: scale(2) translate(var(--zx, 0), var(--zy, 0));
 }
 /* a luz: um brilho que segue a inclinação, mais um reflexo em faixa */
 .ho-luz {
